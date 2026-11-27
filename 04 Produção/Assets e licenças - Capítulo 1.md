@@ -15,7 +15,8 @@ Tudo que o Capítulo 1 em **3D** precisa, com a ferramenta sugerida e a licença
 
 ---
 
-## Guia de estilo (fechar na fase 0)
+## Guia de estilo
+O guia completo, com o prompt-base para imagens e a configuração de exportação dos modelos, está em [[Guia de estilo visual]]. Resumo:
 - **Visual:** 3D estilizado e colorido, no clima de battle royale de celular: proporção de herói, formas simples, cores fortes, texturas pintadas à mão em vez de fotorrealismo.
 - **Clima:** cidade à noite, telhados com caixas d'água, becos com barris em chamas, carros parados, neon. Luz quente do fogo contra o azul da noite.
 - **Kaze:** cor de destaque **verde-água / ciano** (o "vento cortante"), lenço ou faixa longa que balança, roupa escura com detalhes ciano, jetpack compacto nas costas.

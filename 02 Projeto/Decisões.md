@@ -7,6 +7,10 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-27 · Estilo visual e exportação dos modelos
+- **Decisão:** hero shooter 3D estilizado (proporções levemente exageradas, cores saturadas, texturas pintadas à mão, contorno leve), no clima do El Hero sem copiar a arte original. Ver [[Guia de estilo visual]].
+- **Modelos:** exportar do site de imagem para 3D em FBX, preset Mixamo, textura 2k, altura 1,75 m (heróis); rig e animações no Mixamo; GLB no jogo.
+
 ## 2026-11-27 · Motor, publicação, beco e chefe
 - **Decisão:** as escolhas técnicas ficam com a IA, pelo que roda melhor, fica bonito e a IA mexe melhor. Motor **Three.js**; publicação grátis na **Vercel**.
 - **Roteiro:** a escolha no beco é falsa, as duas opções levam a salvar o senhor. O chefe é um gangster enorme e valentão: o **Marretão**, aprovado pelo Rubens em 27/11/2026. Conceito em [[Chefe - Marretão]].

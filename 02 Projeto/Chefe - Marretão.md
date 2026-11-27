@@ -57,20 +57,28 @@ Voz: **Açougueirão** (ElevenLabs, ID `PSkrmGGNwoOIKXqzUWs9`), a mesma dos capa
 > As provocações mexem com a vila do Kaze de propósito, para o jogador querer vencer. Manter o tom de vilão de quadrinho, sem palavrão pesado.
 
 ## Prompts de imagem para a arte de referência
-Use o mesmo gerador das folhas de personagem. Geradores costumam entender melhor em inglês; a versão em português está abaixo para referência.
+Sempre com o prompt-base do [[Guia de estilo visual]] na frente (já incluído abaixo). A imagem vai para o site de imagem para 3D, então: corpo inteiro, de frente, pose em A, fundo liso.
 
-**Folha de personagem (inglês, para colar):**
+**1. Corpo do Marretão, sem armas (para virar modelo 3D):**
 ```text
-Character design sheet of an original video game boss, a huge brutish street gang enforcer named "Marretão". Stylized 3D game art style, bold colors, hand-painted textures, mobile battle royale look, clean readable silhouette. Inverted-triangle body: gigantic shoulders and forearms, small shaved head, about twice as wide as a normal man. Scar across the left eye, yellow bandana covering nose and mouth, thick gold chains, torn red tank top under a sleeveless black leather jacket with a painted emblem of a flame inside a clenched fist, welded metal bracers, flame tattoos on the arms, baggy cargo pants, steel-toe boots, knee pads made from cut tires. Carries a demolition sledgehammer with a concrete head in his right hand; an improvised rotary machine gun mounted on his left arm, fed by tubes from a makeshift ammo box on his back with a glowing orange light. Full body, T-pose, front view and back view side by side, neutral plain light gray background, even lighting, no text, no logos.
+Stylized 3D hero shooter game character, single character only, full body visible from head to feet, front view, symmetrical A-pose with arms slightly away from the body, standing straight, neutral expression, slightly exaggerated proportions, bold saturated colors, hand-painted textures with soft baked shading, clean readable silhouette, simple large shapes, matte materials, soft even studio lighting, no strong shadows, plain light gray background, centered, no props on the ground, no text, no logos, no watermark. A huge brutish street gang enforcer named Marretão, villain boss, about 2.3 meters tall, inverted-triangle body with gigantic shoulders and forearms, forearms bigger than his thighs, small shaved head, scar across the left eye, yellow bandana covering nose and mouth, thick gold chains, torn red tank top under a sleeveless black leather jacket with a painted emblem of a flame inside a clenched fist on the back, welded metal bracers, flame tattoos on the arms, baggy cargo pants, steel-toe boots, knee pads made from cut tires, a makeshift ammo box with a glowing orange light strapped to his back. Empty hands.
 ```
 
-**Pose de ação (para a tela do chefe e o quadrinho):**
+**2. Marreta (objeto separado, para prender na mão depois):**
 ```text
-Same character, "Marretão", the huge street gang enforcer described above, dramatic low-angle action pose in a dark city alley at night, raising the sledgehammer over his head, sparks, burning oil barrels behind him lighting the scene in orange, blue night shadows, rain-wet asphalt reflections, stylized 3D game key art, bold colors, comic book energy, no text, no logos.
+Stylized 3D game prop, single object only, front three-quarter view, centered, bold saturated colors, hand-painted textures with soft baked shading, simple large shapes, matte materials, soft even studio lighting, plain light gray background, no text, no logos. A huge demolition sledgehammer with a rough concrete block head reinforced with rusty rebar, long thick wooden handle wrapped with red tape.
 ```
 
-**Em português (referência):** folha de personagem de um chefe original de videogame, um capanga de gangue enorme e valentão chamado Marretão; estilo 3D estilizado de jogo, cores fortes, texturas pintadas à mão; corpo em triângulo invertido; cicatriz no olho esquerdo, bandana amarela, correntes, regata vermelha rasgada, jaqueta de couro sem mangas com o símbolo de uma chama dentro de um punho; marreta de demolição na mão direita e metralhadora giratória improvisada no braço esquerdo, ligada a uma caixa de munição com luz laranja nas costas; corpo inteiro, pose em T, frente e costas, fundo cinza liso, sem texto e sem logos.
+**3. "Moedor" (metralhadora giratória do braço, objeto separado):**
+```text
+Stylized 3D game prop, single object only, side view, centered, bold saturated colors, hand-painted textures with soft baked shading, simple large shapes, matte materials, soft even studio lighting, plain light gray background, no text, no logos. An improvised rotary machine gun made to be mounted on a forearm, six welded barrels, scrap metal plates, yellow and red paint, a feed tube coming out of the back, a strap to tie it to the arm.
+```
 
-Dica: gere 4 a 8 variações, escolha uma e use essa imagem como referência em todas as próximas (pose de ação, quadrinhos e Tripo).
+**4. Pose de ação (só para a tela do chefe e os quadrinhos, não vai para o 3D):**
+```text
+Stylized 3D hero shooter game key art, bold saturated colors, hand-painted look, slightly exaggerated proportions. Marretão, the huge street gang enforcer described above, dramatic low-angle action pose in a dark Brazilian city alley at night, raising a concrete sledgehammer over his head, sparks, burning oil barrels behind him lighting the scene in orange, blue night shadows, wet asphalt reflections, no text, no logos.
+```
+
+Dica: gere 4 a 8 variações do corpo, escolha a de silhueta mais limpa e use essa imagem como referência para as outras. Exporte como manda o guia: FBX, preset Mixamo, textura 2k, altura 2,3 m.
 
 Relacionado: [[Capítulo 1 - Kaze]], [[Plano de produção - Capítulo 1]], [[Assets e licenças - Capítulo 1]]
