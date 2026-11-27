@@ -20,6 +20,8 @@ export class CameraOmbro {
   private desejada = new THREE.Vector3();
   private rot = new THREE.Euler(0, 0, 0, 'YXZ');
   private q = new THREE.Quaternion();
+  /** Transição de entrada: de um enquadramento fixo até o ombro. */
+  private intro: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; t: number; duracao: number } | null = null;
 
   constructor(
     private camera: THREE.PerspectiveCamera,
@@ -34,6 +36,19 @@ export class CameraOmbro {
     this.yaw -= dx * sens;
     this.pitch -= dy * sens * (config.entrada.inverterY ? -1 : 1);
     this.limitarPitch();
+  }
+
+  /**
+   * Começa num enquadramento fixo (ex.: o do último quadrinho), fica parada
+   * por `espera` segundos e desliza até o ombro em `duracao` segundos.
+   */
+  iniciarIntro(posicao: THREE.Vector3, alvo: THREE.Vector3, fov: number, duracao: number, espera = 0): void {
+    const m = new THREE.Matrix4().lookAt(posicao, alvo, new THREE.Vector3(0, 1, 0));
+    this.intro = { pos: posicao.clone(), quat: new THREE.Quaternion().setFromRotationMatrix(m), fov, t: -espera, duracao };
+  }
+
+  get emIntro(): boolean {
+    return this.intro !== null;
   }
 
   /** Recuo da arma: sobe a mira. */
@@ -74,5 +89,17 @@ export class CameraOmbro {
 
     this.camera.position.copy(this.pivo).addScaledVector(dir, ate);
     this.camera.quaternion.copy(this.q);
+
+    if (this.intro) {
+      const i = this.intro;
+      i.t += dt;
+      const x = THREE.MathUtils.clamp(i.t / i.duracao, 0, 1);
+      const k = x * x * (3 - 2 * x); // suave no começo e no fim
+      this.camera.position.lerpVectors(i.pos, this.camera.position, k);
+      this.camera.quaternion.slerpQuaternions(i.quat, this.q, k);
+      this.camera.fov = THREE.MathUtils.lerp(i.fov, fov, k);
+      this.camera.updateProjectionMatrix();
+      if (x >= 1) this.intro = null;
+    }
   }
 }

@@ -1,0 +1,71 @@
+{
+  "id": "final",
+  "titulo": "Final e gancho",
+  "_comentario": "Falas exatas de 02 Projeto/Capítulo 1 - Kaze.md. O quadro com estilo \"destaque\" não usa balão: a fala aparece grande e sozinha, com pausa, e depois entra o gancho.",
+  "quadros": [
+    {
+      "id": "kaze-ajudando",
+      "nome": "Kaze ajudando o civil",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#3f7a5a",
+      "pos": { "x": 2, "y": 8, "w": 23, "h": 62 },
+      "entrada": "deslizar",
+      "direcao": "baixo",
+      "tipo": "fala",
+      "quem": "Kaze",
+      "fala": "Vem aqui, senhor, já acabou, tá tudo bem.",
+      "balao": { "x": 6, "y": 6, "w": 88 },
+      "voz": "assets/audio/voz/kaze_final_1.ogg",
+      "duracaoMinima": 6
+    },
+    {
+      "id": "senhor-desconfiado",
+      "nome": "O senhor",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#7a6a3a",
+      "pos": { "x": 26.5, "y": 8, "w": 23, "h": 62 },
+      "entrada": "deslizar",
+      "direcao": "baixo",
+      "tipo": "fala",
+      "quem": "Senhor",
+      "fala": "Você... você é um deles...?",
+      "balao": { "x": 6, "y": 6, "w": 88 },
+      "voz": "assets/audio/voz/senhor_final_2.ogg",
+      "duracaoMinima": 5
+    },
+    {
+      "id": "kaze-confuso",
+      "nome": "Kaze confuso",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#4a5a8a",
+      "pos": { "x": 51, "y": 8, "w": 23, "h": 62 },
+      "entrada": "deslizar",
+      "direcao": "baixo",
+      "tipo": "fala",
+      "quem": "Kaze",
+      "fala": "Eles quem?",
+      "balao": { "x": 6, "y": 6, "w": 88 },
+      "voz": "assets/audio/voz/kaze_final_3.ogg",
+      "duracaoMinima": 4
+    },
+    {
+      "id": "kaze-surpreso",
+      "nome": "Kaze surpreso",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#8a3a5a",
+      "pos": { "x": 75.5, "y": 8, "w": 22.5, "h": 62 },
+      "entrada": "zoom",
+      "tipo": "fala",
+      "estilo": "destaque",
+      "quem": "Senhor",
+      "fala": "Você é um dos El Heros?",
+      "voz": "assets/audio/voz/senhor_final_4.ogg",
+      "duracaoMinima": 4
+    }
+  ],
+  "gancho": { "texto": "CONTINUA NO CAPÍTULO 2" }
+}

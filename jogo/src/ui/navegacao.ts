@@ -47,6 +47,7 @@ export function ligarNavegacao(jogo: Jogo): void {
     const dentro = ativo && tela.contains(ativo) ? ativo : null;
     if (lateral && dentro?.hasAttribute('data-setas-laterais')) return;
     if (vertical && tela.dataset.setas === 'rolagem') return;
+    if (tela.dataset.setas === 'nenhuma') return;
 
     const lista = [...tela.querySelectorAll<HTMLElement>(FOCAVEIS)].filter((el) => el.offsetParent !== null);
     if (!lista.length) return;

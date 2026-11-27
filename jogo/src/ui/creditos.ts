@@ -11,6 +11,8 @@ interface ItemCredito {
 const VELOCIDADE = 28;
 /** Depois de rolar na mão (roda ou setas), espera isso antes de voltar a rolar sozinho. */
 const PAUSA_MANUAL = 3;
+/** Depois do fim da rolagem, espera isso antes de ir para o título (só vindo do final). */
+const ESPERA_NO_FIM = 3;
 
 /**
  * 4. Créditos, lidos de src/data/creditos.json, com rolagem automática lenta.
@@ -20,6 +22,9 @@ export class Creditos extends Tela {
   private rolagem: HTMLElement | null = null;
   private posicao = 0;
   private esperaManual = 0;
+  /** Vindo do final do capítulo: ao terminar a rolagem, vai sozinho para esta tela. */
+  private aoFim: 'Titulo' | null = null;
+  private tempoNoFim = 0;
   private aoTeclar = (e: KeyboardEvent) => {
     if (!this.rolagem || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
@@ -60,6 +65,8 @@ export class Creditos extends Tela {
   entrar(dados?: unknown): void {
     this.posicao = 0;
     this.esperaManual = 0;
+    this.tempoNoFim = 0;
+    this.aoFim = (dados as { aoFim?: 'Titulo' } | undefined)?.aoFim ?? null;
     super.entrar(dados);
     window.addEventListener('keydown', this.aoTeclar);
   }
@@ -85,7 +92,11 @@ export class Creditos extends Tela {
       return;
     }
     const fim = r.scrollHeight - r.clientHeight;
-    if (this.posicao >= fim) return;
+    if (this.posicao >= fim - 1) {
+      this.tempoNoFim += dt;
+      if (this.aoFim && this.tempoNoFim >= ESPERA_NO_FIM) this.jogo.maquina.trocar(this.aoFim);
+      return;
+    }
     this.posicao = Math.min(fim, this.posicao + VELOCIDADE * dt);
     r.scrollTop = this.posicao;
   }

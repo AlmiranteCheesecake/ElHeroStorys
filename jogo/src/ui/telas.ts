@@ -5,25 +5,26 @@ import { ASSETS_FASE1, ASSETS_TITULO, MUSICA_MENU } from '../data/assets';
 import { CenaTitulo } from './cenaTitulo';
 import { Configuracoes } from './configuracoes';
 import { Creditos } from './creditos';
+import { TelaQuadrinhos, type DadosQuadrinhos } from './quadrinhos';
+import type { Camera3d } from '../data/quadrinhos';
 import { botao, botaoVoltar, botoes, el, Tela, TelaSimples } from './tela';
 
 /**
  * Telas de menu, na ordem do fluxo da nota [[Wireframes - Capítulo 1]].
- * Carregando, Título, Seleção de capítulo, Configurações e Créditos já têm
- * layout; Quadrinhos, Pausa e Derrota ainda mostram só o nome e os botões.
+ * Pausa e Derrota ainda mostram só o nome e os botões.
  */
 
 export const AVISO_FAN_GAME =
   'Fan game sem fins lucrativos, feito por fã, sem vínculo oficial com o El Gato, a EL COMPANY ou a Moonite Games.';
 
-/** Dados que a tela de Quadrinhos recebe. */
-export interface DadosQuadrinhos {
-  qual: 'abertura' | 'final';
-}
+export type { DadosQuadrinhos };
 
-/** Dados que a Fase1 e a Derrota recebem: de qual trecho começar. */
+/** Dados que a Fase1 e a Derrota recebem. */
 export interface DadosFase {
+  /** De qual trecho começar (checkpoint). */
   trecho?: number;
+  /** Vindo da abertura: a câmera começa neste enquadramento e desliza até o ombro. */
+  intro?: Camera3d;
 }
 
 const DICAS = [
@@ -204,19 +205,7 @@ export function criarTelas(jogo: Jogo) {
     new Creditos(jogo),
 
     // Reutilizável: abertura (antes da fase) e final (depois do chefe).
-    new TelaSimples(
-      'Quadrinhos',
-      jogo,
-      'Quadrinhos',
-      (dados) =>
-        (dados as DadosQuadrinhos | undefined)?.qual === 'final'
-          ? [{ texto: 'Créditos', acao: () => m.trocar('Creditos') }]
-          : [{ texto: 'Começar a fase', acao: () => m.trocar('Fase1', { trecho: 0 } satisfies DadosFase) }],
-      (dados) =>
-        (dados as DadosQuadrinhos | undefined)?.qual === 'final'
-          ? 'Quadrinhos finais. Continua no Capítulo 2...'
-          : 'Quadrinhos de abertura.',
-    ),
+    new TelaQuadrinhos(jogo),
 
     // Empilhada por cima da Fase1. Esc também continua.
     new TelaSimples(

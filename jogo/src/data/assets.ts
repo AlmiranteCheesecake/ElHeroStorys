@@ -1,4 +1,5 @@
 import type { ItemPrecarga } from '../core/precarga';
+import { arquivosDe, QUADRINHOS } from './quadrinhos';
 
 /**
  * Arquivos pré-carregados, em duas levas (nota de wireframes, seção 0):
@@ -17,8 +18,18 @@ export const ASSETS_TITULO: ItemPrecarga[] = [
   // { url: 'assets/modelos/kaze.glb', tipo: 'modelo' },
 ];
 
+/** Vozes e imagens dos quadrinhos (abertura e final), lidas dos JSON. */
+const ASSETS_QUADRINHOS: ItemPrecarga[] = Object.values(QUADRINHOS).flatMap((q) => {
+  const { voz, imagem } = arquivosDe(q);
+  return [
+    ...voz.map((url): ItemPrecarga => ({ url, tipo: 'audio', opcional: true })),
+    ...imagem.map((url): ItemPrecarga => ({ url, tipo: 'arquivo', opcional: true })),
+  ];
+});
+
 export const ASSETS_FASE1: ItemPrecarga[] = [
   { url: MUSICA_HISTORIA, tipo: 'audio', opcional: true },
   { url: MUSICA_LUTA, tipo: 'audio', opcional: true },
+  ...ASSETS_QUADRINHOS,
   // { url: 'assets/modelos/cenario/beco.glb', tipo: 'modelo' },
 ];

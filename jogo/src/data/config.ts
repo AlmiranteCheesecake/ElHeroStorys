@@ -112,6 +112,21 @@ export const config = {
     voz: 1,
   },
 
+  quadrinhos: {
+    /** Velocidade do texto no balão (letras por segundo). */
+    letrasPorSegundo: 32,
+    /** Segurar Esc por este tempo pula o quadrinho inteiro (s). */
+    segurarEscParaPular: 0.8,
+    /** Final: pausa depois da fala em destaque, antes do "Continua" (s). */
+    pausaDestaque: 2.5,
+    /** Final: tempo do "CONTINUA NO CAPÍTULO 2" na tela antes dos créditos (s). */
+    tempoGancho: 4,
+    /** Abertura: tempo em que o último quadro se dissolve sobre o 3D (s). */
+    dissolver: 1.4,
+    /** Abertura: tempo da câmera indo do enquadramento do quadro até o ombro (s). */
+    deslizarCamera: 2.8,
+  },
+
   grafico: {
     /** Limite de resolução para PCs mais fracos. */
     pixelRatioMaximo: 2,

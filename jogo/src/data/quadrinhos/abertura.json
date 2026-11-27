@@ -1,0 +1,71 @@
+{
+  "id": "abertura",
+  "titulo": "Abertura: Um novo herói...",
+  "_comentario": "Falas exatas de 02 Projeto/Capítulo 1 - Kaze.md. pos = % da página 16:9; balao = % dentro do quadro. imagem null = retângulo provisório com corProvisoria. voz: arquivos em public/assets/audio/voz (se faltar, o quadro segue sem voz).",
+  "quadros": [
+    {
+      "id": "kaze-crianca",
+      "nome": "Kaze criança",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#8a6a4a",
+      "pos": { "x": 3, "y": 5, "w": 46, "h": 78 },
+      "entrada": "deslizar",
+      "direcao": "esquerda",
+      "tipo": "narracao",
+      "quem": "Kaze",
+      "fala": "Eu só tinha 12 anos, quando eles...",
+      "balao": { "x": 6, "y": 70, "w": 70 },
+      "voz": "assets/audio/voz/kaze_abertura_1.ogg",
+      "duracaoMinima": 8
+    },
+    {
+      "id": "vila-em-chamas",
+      "nome": "Aldeia em chamas",
+      "pagina": 1,
+      "imagem": null,
+      "corProvisoria": "#b8401f",
+      "pos": { "x": 51, "y": 5, "w": 46, "h": 78 },
+      "entrada": "zoom",
+      "tipo": "narracao",
+      "quem": "Kaze",
+      "fala": "Aqueles malditos gângsters destruíram minha vila.",
+      "balao": { "x": 24, "y": 6, "w": 70 },
+      "voz": "assets/audio/voz/kaze_abertura_2.ogg",
+      "duracaoMinima": 9
+    },
+    {
+      "id": "kaze-treinando",
+      "nome": "Kaze treinando tiro",
+      "pagina": 2,
+      "imagem": null,
+      "corProvisoria": "#2f5c8a",
+      "pos": { "x": 3, "y": 5, "w": 94, "h": 78 },
+      "entrada": "deslizar",
+      "direcao": "direita",
+      "tipo": "narracao",
+      "quem": "Kaze",
+      "fala": "Desde então, eu treinei, treinei e treinei.",
+      "balao": { "x": 4, "y": 72, "w": 40 },
+      "voz": "assets/audio/voz/kaze_abertura_3.ogg",
+      "duracaoMinima": 9
+    },
+    {
+      "id": "kaze-no-predio",
+      "nome": "Kaze em cima de um prédio, olhando o território da gangue: barris em chamas, valentões",
+      "pagina": 3,
+      "imagem": null,
+      "corProvisoria": "#3a2f6b",
+      "pos": { "x": 3, "y": 5, "w": 94, "h": 78 },
+      "entrada": "zoom",
+      "tipo": "fala",
+      "quem": "Kaze",
+      "fala": "E agora, eu sei bem onde vocês estão.",
+      "balao": { "x": 56, "y": 10, "w": 38 },
+      "voz": "assets/audio/voz/kaze_abertura_4.ogg",
+      "duracaoMinima": 10,
+      "_camera3d": "Enquadramento 3D igual ao do quadro, relativo aos pés do Kaze no checkpoint do tutorial. A câmera começa aqui e desliza até o ombro.",
+      "camera3d": { "posicao": [2.5, 3.2, 6.5], "alvo": [0, 1.2, -12], "fov": 55 }
+    }
+  ]
+}

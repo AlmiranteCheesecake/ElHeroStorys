@@ -55,6 +55,21 @@ export class Fase1 implements Estado {
     this.arma.aoAtirar = () => this.camera?.recuar(config.arma.recuo);
     this.arma.aoAcertar = ({ ponto }) => this.marcar(ponto);
 
+    // Vindo da abertura: a câmera começa no enquadramento do último quadro.
+    const intro = (dados as DadosFase | undefined)?.intro;
+    if (intro) {
+      const [px, py, pz] = intro.posicao;
+      const [ax, ay, az] = intro.alvo;
+      this.camera.iniciarIntro(
+        inicio.clone().add(new THREE.Vector3(px, py, pz)),
+        inicio.clone().add(new THREE.Vector3(ax, ay, az)),
+        intro.fov,
+        config.quadrinhos.deslizarCamera,
+        // Parada enquanto o quadro se dissolve por cima, para os dois enquadramentos baterem.
+        config.quadrinhos.dissolver,
+      );
+    }
+
     // Atualiza os colisores uma vez, para o raio da câmera já enxergar o mapa.
     this.fisica.mundo.step();
 
@@ -97,9 +112,9 @@ export class Fase1 implements Estado {
     this.ui?.classList.remove('escondida');
   }
 
-  /** Clique no canvas trava o mouse; sem ele a fase não lê o mouse. */
+  /** Clique no canvas trava o mouse; sem ele a fase não lê o mouse. Parado durante a câmera de entrada. */
   private get jogando(): boolean {
-    return this.ativa && this.jogo.entrada.travado;
+    return this.ativa && this.jogo.entrada.travado && !this.camera?.emIntro;
   }
 
   passoFixo(dt: number): void {

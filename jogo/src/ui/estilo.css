@@ -432,3 +432,218 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .botao, .card { transition: none; }
 }
+
+/* ---------- 5 e 11. Quadrinhos ---------- */
+.tela-quadrinhos {
+  background: #07080f;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Página 16:9 que cabe na tela; os quadros usam % dela. */
+.pagina-quadrinhos {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transition: opacity 0.8s, filter 0.8s;
+}
+
+.pagina-apagada { opacity: 0.12; filter: blur(2px); }
+
+.quadro {
+  position: absolute;
+  overflow: hidden;
+  border: 4px solid #f4f1e8;
+  border-radius: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  animation: 0.6s ease-out both;
+}
+
+.quadro-arte, .quadro-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Provisório: retângulo colorido com o nome do quadro. */
+.quadro-provisorio {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 12px, transparent 12px 24px),
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--cor) 80%, #fff), var(--cor) 70%);
+}
+
+.quadro-nome {
+  max-width: 80%;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(0.8rem, 1.6vw, 1.3rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Entradas */
+.entrada-aparecer { animation-name: quadro-aparecer; }
+.entrada-deslizar { animation-name: quadro-deslizar-esquerda; }
+.entrada-deslizar[data-direcao='direita'] { animation-name: quadro-deslizar-direita; }
+.entrada-deslizar[data-direcao='cima'] { animation-name: quadro-deslizar-cima; }
+.entrada-deslizar[data-direcao='baixo'] { animation-name: quadro-deslizar-baixo; }
+.entrada-zoom { animation-name: quadro-aparecer; }
+.entrada-zoom .quadro-arte { animation: quadro-zoom-lento 12s ease-out both; }
+
+@keyframes quadro-aparecer { from { opacity: 0; } }
+@keyframes quadro-deslizar-esquerda { from { opacity: 0; transform: translateX(-12%); } }
+@keyframes quadro-deslizar-direita { from { opacity: 0; transform: translateX(12%); } }
+@keyframes quadro-deslizar-cima { from { opacity: 0; transform: translateY(-12%); } }
+@keyframes quadro-deslizar-baixo { from { opacity: 0; transform: translateY(12%); } }
+@keyframes quadro-zoom-lento { from { transform: scale(1.18); } to { transform: scale(1); } }
+
+.quadro-saindo { transition: opacity 0.35s; opacity: 0; }
+
+/* Balões */
+.balao {
+  position: absolute;
+  padding: 0.6em 0.9em;
+  font-size: clamp(0.8rem, 1.5vw, 1.25rem);
+  line-height: 1.3;
+  color: #111;
+  animation: balao-entrar 0.25s 0.3s ease-out both;
+}
+
+.balao-texto { margin: 0; }
+.texto-oculto { visibility: hidden; }
+
+/* Fala: balão branco com rabicho. */
+.balao-fala {
+  background: #fff;
+  border: 3px solid #111;
+  border-radius: 1.2em;
+}
+
+.balao-fala::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  bottom: -14px;
+  border: 8px solid transparent;
+  border-top: 12px solid #111;
+  border-bottom: 0;
+}
+
+.balao-quem {
+  display: block;
+  font-size: 0.65em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a33;
+}
+
+/* Narração: caixa amarela retangular (recordatório). */
+.balao-narracao {
+  background: #ffe9a8;
+  border: 3px solid #111;
+  border-radius: 2px;
+  font-style: italic;
+}
+
+@keyframes balao-entrar { from { opacity: 0; transform: scale(0.9); } }
+
+.legenda-quadrinhos {
+  position: absolute;
+  left: 50%;
+  bottom: 3.2rem;
+  max-width: min(50rem, 90vw);
+  font-size: 0.95rem;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  transform: translateX(-50%);
+  text-align: center;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 4px;
+}
+
+.rodape-quadrinhos {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.dica-quadrinhos {
+  position: relative;
+  font-size: 0.8rem;
+  color: var(--suave);
+}
+
+.barra-esc {
+  --progresso: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  background: var(--destaque);
+  transform: scaleX(var(--progresso));
+  transform-origin: left;
+}
+
+.botao-pular { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+/* Final: fala grande e sozinha, depois o gancho. */
+.fala-destaque, .gancho {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  width: min(60rem, 92vw);
+  text-align: center;
+  pointer-events: none;
+}
+
+.fala-destaque {
+  top: 38%;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 900;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+}
+
+.gancho {
+  top: 60%;
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: var(--destaque);
+  animation: gancho-entrar 1.6s ease-out both;
+}
+
+@keyframes gancho-entrar { from { opacity: 0; letter-spacing: 0.6em; } }
+
+/* Abertura -> jogo: a página se dissolve por cima da fase 3D. */
+.camada-dissolver {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: #07080f;
+  animation: dissolver 1.4s ease-in forwards;
+}
+
+@keyframes dissolver {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0; filter: blur(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quadro, .entrada-zoom .quadro-arte, .gancho { animation-duration: 0.01s; }
+}
