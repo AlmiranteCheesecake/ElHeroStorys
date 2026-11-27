@@ -14,7 +14,7 @@ atualizado: 2026-11-27
 Capítulo 1, a origem do Kaze: [[Capítulo 1 - Kaze]].
 
 ## Ainda em aberto
-- 2D ou 3D, e com isso a engine (Phaser 3 ou Unity WebGL). Ver [[Capítulo 1 - Kaze#Em aberto]]
+- Motor: Three.js (recomendado) ou Unity. O jogo é 3D (decidido em 27/11/2026). Ver [[Plano de produção - Capítulo 1]]
 - Estilo visual e nome final
 
 Registre as escolhas em [[Decisões]]. Sugestões vindas da pesquisa em [[Ideias para o fan game]].

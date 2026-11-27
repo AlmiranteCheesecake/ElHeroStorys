@@ -49,8 +49,8 @@ Lista completa, com ferramenta e licença de cada item, em [[Assets e licenças 
 
 | Item | Sugestão | Observação |
 |---|---|---|
-| Motor | **Phaser 3** (2D) | Roda direto no navegador e carrega rápido. Alternativa: **Unity WebGL**, o mesmo motor do Super Hero, mas com build pesado e carregamento lento. |
-| Arte do Kaze e cenários | Sprites próprios. Pacotes gratuitos como o [Kenney.nl](https://kenney.nl) (CC0), adaptados, ou desenho do zero | Não usar arte do jogo original. |
+| Motor | **Three.js** (3D, navegador) | Decidido 3D em 27/11/2026. Alternativa: **Unity WebGL**. Ver [[Plano de produção - Capítulo 1]]. |
+| Arte do Kaze e cenários | Modelos 3D: Tripo, Blender e Mixamo; kits gratuitos como o [Kenney.nl](https://kenney.nl) e o Quaternius (CC0) | Não usar arte do jogo original. |
 | Quadrinhos | Painéis em HTML/CSS ou imagens geradas por IA | Manter o mesmo estilo em todos os quadros. |
 | Voz | Texto para voz, como o ElevenLabs | Usar voz de biblioteca. Nunca clonar a voz do El Gato ou de outra pessoa real. |
 | Música e efeitos | Freesound, Pixabay e outras bibliotecas com licença livre | Registrar cada crédito na tela de Créditos. |
@@ -62,7 +62,7 @@ Lista completa, com ferramenta e licença de cada item, em [[Assets e licenças 
 - **Nomes:** usar Kaze e os outros personagens só como homenagem, com o aviso de fan game. Ver [[Ideias para o fan game]].
 
 ## Em aberto
-- [ ] **2D ou 3D?** 2D (estilo quadrinho, mais rápido de fazer, combina com Phaser) ou 3D (mais parecido com o jogo original, puxa para Unity WebGL). Recomendação: 2D com Phaser 3, com prós, contras e como o plano muda em cada caso em [[Plano de produção - Capítulo 1#2. Decisão 2D ou 3D]]. Quando decidir, registre em [[Decisões]].
+- [x] **2D ou 3D?** Decidido em 27/11/2026: **3D em terceira pessoa**, para ficar parecido com o jogo original. Motor recomendado: Three.js. Ver [[Plano de produção - Capítulo 1]] e [[Decisões]].
 
 ## Outros roteiros que foram considerados
 O segurança no primeiro dia de trabalho; a vingança que virou missão; o último round de um veterano; o hacker que virou herói; o último de uma linhagem; a corrida contra o tempo num desastre; o traidor arrependido; um dia comum no morro. O escolhido foi a origem do Kaze acima.

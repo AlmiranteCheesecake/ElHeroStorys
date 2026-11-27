@@ -7,15 +7,20 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
-## 2026-11-27 · Plano de produção do Capítulo 1 (proposta)
-- **Contexto:** o Capítulo 1 precisa de um plano de produção para sair como demo curta e polida.
-- **Proposta:** seguir [[Plano de produção - Capítulo 1]]: wireframes primeiro, greybox jogável, fluxo completo, arte e áudio, polimento e lançamento, em cerca de 4 semanas.
-- **Recomendação em aberto:** 2D com Phaser 3 (visão lateral, estilo HQ). Alternativa: 3D com Three.js, cerca de 7 a 8 semanas. Aguardando a decisão do Rubens.
+## 2026-11-27 · O Capítulo 1 é em 3D
+- **Contexto:** a dúvida era 2D (mais rápido) ou 3D (mais parecido com o jogo original).
+- **Decisão (Rubens):** 3D em terceira pessoa. O objetivo é ficar parecido com o jogo original, mesmo sendo curto. O público joga em PC bom, então o peso do 3D não é problema.
+- **Consequências:** motor recomendado Three.js (alternativa: Unity); cronograma de cerca de 6 a 7 semanas; o caminho da arte 3D (Tripo, Blender, Mixamo) é testado na primeira semana. Ver [[Plano de produção - Capítulo 1]].
+- **Em aberto:** confirmar Three.js ou Unity.
+
+## 2026-11-27 · Plano de produção do Capítulo 1
+- **Contexto:** o Capítulo 1 precisa de um plano para sair como demo curta e polida.
+- **Decisão:** seguir [[Plano de produção - Capítulo 1]]: wireframes primeiro, teste do caminho da arte, greybox jogável, fluxo completo, arte e áudio, polimento e lançamento.
 
 ## 2026-11-27 · Primeiro capítulo é a origem do Kaze
 - **Contexto:** a primeira versão conta a história de um personagem antes de virar herói.
 - **Decisão:** Capítulo 1, "Um novo herói...", com o Kaze ("Vento cortante"). Roteiro em [[Capítulo 1 - Kaze]].
-- **Em aberto:** 2D ou 3D.
+- **Em aberto:** 2D ou 3D (resolvido: 3D, ver acima).
 
 ## 2026-11-27 · Guardar o contexto num vault Obsidian versionado em git
 - **Contexto:** a pesquisa sobre El Gato, El Hero e Super Hero Royale estava só numa página do Claude.

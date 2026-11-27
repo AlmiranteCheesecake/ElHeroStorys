@@ -9,7 +9,16 @@ Rascunho de cada tela, na ordem em que o jogador vê. É o primeiro passo da [[P
 
 **Como usar:** redesenhe cada tela no **Excalidraw** (plugin do Obsidian) em `04 Produção/wireframes/`, um arquivo por tela, com o mesmo nome da seção. Os desenhos abaixo são a referência. Formato de tela: **16:9** (1280 x 720 como base, escalando para qualquer tamanho).
 
-Legenda: `[ Botão ]` · `(ícone)` · `~~~` arte de fundo · `▓▓▓░░` barra · `…` texto
+Legenda: `[ Botão ]` · `(ícone)` · `~~~` arte de fundo · `▓▓▓░░` barra · `…` texto · `+` mira no centro da tela
+
+**Câmera do jogo:** 3D em terceira pessoa, por cima do ombro direito do Kaze. Nas telas de fase, o Kaze aparece à esquerda do centro e a mira fica no centro.
+
+**Layout do HUD (igual em todas as fases)**
+- Canto superior esquerdo: objetivo atual (ex.: "Passe pelo muro").
+- Canto inferior esquerdo: vida.
+- Canto inferior direito: arma e munição; acima, os ícones de habilidade (jetpack com combustível, escudo com recarga).
+- Centro: mira, que abre ao atirar e fecha ao mirar.
+- Topo central: barra do chefe (só na luta).
 
 ## Fluxo das telas
 ```
@@ -40,7 +49,7 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 │                                                          │
 └──────────────────────────────────────────────────────────┘
 ```
-- Precisa sumir em poucos segundos. Carregar primeiro só o que a tela de título usa; o resto carrega enquanto o jogador está no menu.
+- Mostrar o progresso real dos modelos e texturas. Carregar primeiro só o que a tela de título usa; o resto carrega enquanto o jogador está no menu.
 
 ## 1. Título
 ```
@@ -59,7 +68,7 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 │ oficial com o El Gato, a EL COMPANY ou a Moonite Games.  │
 └──────────────────────────────────────────────────────────┘
 ```
-- Fundo com movimento leve (parallax ou vento) e música de menu.
+- Fundo em 3D: o Kaze parado num telhado, câmera girando devagar, vento no lenço, cidade à noite. Música de menu.
 - Botões funcionam com mouse e teclado (setas + Enter).
 - O aviso de fan game fica sempre visível, em letra pequena mas legível.
 
@@ -91,12 +100,16 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 │   Efeitos             ▓▓▓▓▓▓▓▓░░  80                     │
 │   Vozes               ▓▓▓▓▓▓▓▓▓▓ 100                     │
 │   Sensibilidade mira  ▓▓▓▓▓░░░░░  50                     │
+│   Inverter eixo Y     [ Não      ▾ ]                     │
+│   Campo de visão      ▓▓▓▓▓▓░░░░  75°                    │
+│   Qualidade gráfica   [ Alta     ▾ ]                     │
 │   Legendas            [ Ligadas  ▾ ]                     │
 │   Tela cheia          [ Desligada ▾ ]                    │
 │   Tremor de tela      [ Ligado   ▾ ]                     │
 │                                                          │
-│   Controles: A/D andar · ESPAÇO pular/jetpack ·          │
-│   mouse mirar · clique atirar · Q escudo · Esc pausa     │
+│   Controles: WASD andar · Shift correr · mouse câmera ·  │
+│   ESPAÇO pular (segurar no ar: jetpack) · clique atirar ·│
+│   botão direito mirar · R recarregar · Q escudo · Esc    │
 └──────────────────────────────────────────────────────────┘
 ```
 - Tudo salvo no navegador e lembrado na próxima vez.
@@ -115,7 +128,7 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 │   Música .......................... (faixa · autor · lic)│
 │   Efeitos sonoros ................. (fonte · licença)    │
 │   Fontes .......................... (nome · OFL)         │
-│   Feito com ....................... Phaser, Claude Code  │
+│   Feito com ...................... Three.js, Claude Code │
 │                                                          │
 │   Fan game sem fins lucrativos, sem vínculo oficial.     │
 └──────────────────────────────────────────────────────────┘
@@ -142,73 +155,81 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 - A voz toca junto com o balão. Clique avança; "Pular" vai direto para o jogo.
 - Duração alvo: 40 a 60 segundos para os 4 quadros.
 - Quadros: 1 Kaze criança · 2 vila em chamas · 3 Kaze treinando tiro · 4 Kaze no topo do prédio, olhando o território da gangue (barris em chamas, valentões).
-- O quadro 4 pode virar a primeira cena jogável: a câmera "sai" do quadrinho e o Kaze já está no telhado.
+- O quadro 4 pode virar a primeira cena jogável: a câmera 3D "sai" do quadrinho e encaixa atrás do Kaze no telhado.
 
 ## 6. Tutorial (no telhado)
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ (♥♥♥♥♥)  Vida ▓▓▓▓▓▓▓▓▓▓            Munição  24 / ∞      │
+│ Objetivo: aprenda a se mover                             │
 │                                                          │
 │        ┌──────────────────────────────┐                  │
-│        │  A / D para andar            │  ← dica do       │
-│        └──────────────────────────────┘    tutorial      │
-│                                                          │
-│    KAZE ──►                (alvo)   (alvo)       ⊕ mira  │
-│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  telhado  ▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀  │
-│ ~~~~~~~~~~ cidade ao fundo (parallax) ~~~~~~~~~~~~~~~~~~ │
+│        │  WASD para andar             │  ← dica do       │
+│        │  mouse para olhar em volta   │    tutorial      │
+│        └──────────────────────────────┘                  │
+│                                +                (alvo)   │
+│        ▄█▄  ← Kaze de costas,                (alvo)      │
+│        ███     ombro direito              ~ caixa d'água │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ telhado ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ Vida ▓▓▓▓▓▓▓▓▓▓                         (fuzil) 30 / 90  │
 └──────────────────────────────────────────────────────────┘
 ```
-- Ordem: andar → pular → mirar com o mouse → atirar em alvos (garrafas, placas).
+- Ordem: andar e olhar → correr → pular → mirar com o botão direito → atirar em 3 alvos (garrafas, placas) → recarregar.
 - Cada dica some quando o jogador faz a ação. Nada de texto longo.
+- A câmera começa saindo do último quadro do quadrinho e encaixa atrás do Kaze.
 - Duração alvo: 1 a 2 minutos.
 
 ## 7. O muro (jetpack)
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ (♥) ▓▓▓▓▓▓▓▓▓▓   Jetpack ▓▓▓▓▓▓░░░░          Munição 24  │
-│                                  ┃                       │
-│        ┌─────────────────────┐   ┃█████  muro alto       │
-│        │ Segure ESPAÇO no ar │   ┃█████                  │
-│        │ para usar o jetpack │   ┃█████                  │
-│        └─────────────────────┘   ┃█████                  │
-│     KAZE  ⇧ fumaça               ┃█████                  │
+│ Objetivo: passe pelo muro                                │
+│                             ┌────────────────────────────┤
+│                             │████████  muro alto  ███████│
+│     ┌─────────────────────┐ │████████████████████████████│
+│     │ Segure ESPAÇO no ar │ │████████████████████████████│
+│     │ para usar o jetpack │ │████████████████████████████│
+│     └─────────────────────┘ │████████████████████████████│
+│        ▄█▄  ⇧⇧ fumaça       │████████████████████████████│
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ Vida ▓▓▓▓▓▓▓▓▓▓      (jetpack ▓▓▓▓░░)  (fuzil) 30 / 90   │
 └──────────────────────────────────────────────────────────┘
 ```
-- A barra de combustível do jetpack aparece pela primeira vez aqui e recarrega no chão.
+- O ícone do jetpack, com o combustível, aparece pela primeira vez aqui e recarrega no chão.
+- A câmera se afasta um pouco durante o voo para o jogador ver o topo do muro.
 - O muro só dá para passar com o jetpack. Do outro lado, a primeira briga.
 
 ## 8. Tiroteio longo (com escudo de balas no meio)
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ (♥) ▓▓▓▓▓▓░░░░   Jetpack ▓▓▓▓▓▓▓▓▓▓   Escudo (Q) ◔ 6s    │
-│                                                          │
-│                       ┌───────────────────────────────┐  │
-│                       │ Q: escudo de balas (bloqueia  │  │
-│                       │ tiros por 3 segundos)         │  │
-│                       └───────────────────────────────┘  │
-│   KAZE ╞═ )))              ← ← ←  ☻ capanga  ☻ capanga   │
-│  ▀▀▀▀▀▀▀▀▀  [caixa]   ▀▀▀▀▀▀▀▀▀  (barril em chamas) ▀▀▀  │
-│                                                          │
+│ Objetivo: limpe a rua (onda 2/3)                         │
+│                     ┌───────────────────────────────┐    │
+│                     │ Q: escudo de balas (bloqueia  │    │
+│                     │ tiros de frente por 3 s)      │    │
+│                     └───────────────────────────────┘    │
+│                                +      ☻ capanga          │
+│      ▄█▄ ╔══╗ escudo                       ☻ capanga     │
+│      ███ ╚══╝          [carro parado]   (barril em chamas)│
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ Vida ▓▓▓▓▓▓░░░░  (jetpack ▓▓▓▓▓▓) (escudo ◔ 6s) 18 / 60  │
 │                     Checkpoint ✓                         │
 └──────────────────────────────────────────────────────────┘
 ```
-- Duração alvo: 3 a 4 minutos, em 3 ondas, cada uma um pouco mais difícil.
-- O escudo é ensinado no meio, numa onda que atira muito: o jogador sente que precisa dele.
-- Ícone do escudo mostra o tempo de recarga.
+- Duração alvo: 3 a 4 minutos, em 3 ondas, cada uma um pouco mais difícil. Rua com carros parados e caixas como cobertura.
+- Indicador de dano na borda da tela mostra de onde vêm os tiros.
+- Marcador de acerto (um "x" na mira) e som de acerto a cada tiro que pega.
+- O escudo é ensinado no começo da onda 2, que tem muitos atiradores: o jogador sente que precisa dele.
 - Checkpoints antes de cada onda e antes do chefe.
 
 ## 9. A escolha no beco
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ ~~~ beco escuro, gângsters correndo para a direita ~~~~~ │
+│ ~~~ beco escuro; ao fundo, gângsters fugindo ~~~~~~~~~~~ │
 │ ~~~ à esquerda, um senhor encurralado por um capanga ~~~ │
 │                                                          │
-│           (o jogo desacelera, câmera aproxima)           │
+│     (câmera de cinema: o jogo desacelera e mostra os     │
+│      dois lados, letterbox preto em cima e embaixo)      │
 │                                                          │
 │   ┌────────────────────────┐  ┌────────────────────────┐ │
-│   │ Ajudar o senhor        │  │ Seguir os gângsters    │ │
-│   │ (←)                    │  │ (→)                    │ │
+│   │ (←) Ajudar o senhor    │  │ Seguir os gângsters (→)│ │
 │   └────────────────────────┘  └────────────────────────┘ │
 │                                                          │
 │  Kaze: "...porque não quero que ninguém sofra o que eu   │
@@ -221,20 +242,23 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 ## 10. Chefe
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ (♥) ▓▓▓▓▓▓▓▓░░   Jetpack ▓▓▓▓▓▓▓▓   Escudo (Q) pronto    │
+│               BRUTAMONTES DA GANGUE                      │
+│      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░  fase 1/2        │
 │                                                          │
-│        BRUTAMONTES DA GANGUE                             │
-│        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░  fase 1/2       │
-│                                                          │
-│   KAZE ╞═                                ██████          │
-│                         ⚠ (aviso de ataque) ██ ☠ ██      │
-│   (senhor escondido)                     ██████          │
+│                                        ██████            │
+│                          +           ██ ☠ ████  ⚠ aviso  │
+│      ▄█▄                              ██████  de ataque  │
+│      ███                            (círculo vermelho    │
+│  (senhor escondido atrás da caçamba)  no chão: pancada)  │
 │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│ Vida ▓▓▓▓▓▓▓▓░░  (jetpack ▓▓▓▓▓▓) (escudo pronto) 24 / 60│
 └──────────────────────────────────────────────────────────┘
 ```
-- Nome e barra de vida grandes no topo. O nome é provisório (ver questões em aberto).
-- 2 a 3 ataques, cada um com aviso visual antes (brilho, ícone, som). Um deles pede o escudo, outro pede o jetpack.
-- Na metade da vida, segunda fase: mais rápido e um ataque novo.
+- Arena: o fundo do beco, com caçambas e escadas de incêndio para usar o jetpack.
+- Nome e barra de vida grandes no topo (o nome é provisório).
+- 3 ataques, cada um com aviso antes (brilho, círculo no chão, som): rajada de tiros (pede o escudo), pancada no chão com onda de choque (pede o jetpack), investida (pede sair de lado).
+- Na metade da vida, segunda fase: mais rápido e combinando ataques.
+- Entrada do chefe com uma câmera curta de apresentação (2 a 3 segundos), pulável.
 - Duração alvo: 2 a 3 minutos.
 
 ## 11. Quadrinhos finais (4 quadros) e gancho
@@ -290,6 +314,7 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 - [ ] Textos revisados (português, curtos)
 - [ ] Controles definidos e iguais em todas as telas
 - [ ] HUD testado com o maior número de elementos ao mesmo tempo (tela do chefe)
+- [ ] Câmera em terceira pessoa testada no greybox: o Kaze nunca tampa a mira
 - [ ] Aviso de fan game presente no título e nos créditos
 
 Relacionado: [[Plano de produção - Capítulo 1]], [[Capítulo 1 - Kaze]], [[Assets e licenças - Capítulo 1]]

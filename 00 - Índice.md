@@ -13,7 +13,7 @@ Fan game de tiro para navegador, inspirado no El Hero e no Super Hero Royale. Co
 - [[Ideias para o fan game]]: o que a pesquisa sugere para o jogo
 
 ## Produção (Capítulo 1)
-- [[Plano de produção - Capítulo 1]]: o que fazer, com quais ferramentas, em que ordem e onde fica cada coisa; recomendação 2D ou 3D
+- [[Plano de produção - Capítulo 1]]: o que fazer, com quais ferramentas, em que ordem e onde fica cada coisa; 3D em terceira pessoa com Three.js
 - [[Wireframes - Capítulo 1]]: rascunho de cada tela, na ordem do jogo
 - [[Assets e licenças - Capítulo 1]]: quadrinhos, voz, sprites, sons, música e UI, com ferramenta e licença; registro de créditos
 - [[Prompts para o Claude Code - Capítulo 1]]: prompts prontos para o Claude Code CLI, na ordem
