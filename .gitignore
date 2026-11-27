@@ -1,0 +1,22 @@
+# Obsidian: estado local de cada máquina
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+.trash/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Código do jogo (quando existir)
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+*.log
+.env
+.env.*
+!.env.example

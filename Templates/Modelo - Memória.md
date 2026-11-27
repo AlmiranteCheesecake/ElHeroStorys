@@ -1,0 +1,1 @@
+- **{{date:YYYY-MM-DD}}** · Fato · origem: `[EL GATO]` / `[OFICIAL]` / `[IMPRENSA]` / `[COMUNIDADE]` / `[ESTIMATIVA]` · link
