@@ -108,7 +108,18 @@ A posição de tudo (nascimento do Kaze, inimigos, coberturas, checkpoints, dica
 | Provocações e gritos dos capangas | Capangas | 4 a 6 |
 | Entrada e provocações do chefe | Chefe | 3 a 4 |
 
-**Vozes brasileiras candidatas para o Kaze** (ElevenLabs, biblioteca de vozes, todas pt-BR, masculinas e jovens). Ouça a amostra no link e escolha:
+**Vozes escolhidas pelo Rubens (27/11/2026)**
+
+| Personagem | Voz | Serviço | Link | Licença / cuidado |
+|---|---|---|---|---|
+| **Kaze** | "Megumi Fushiguro" (pt-BR), criada pelo usuário Wizardzinho | Fish Audio | https://fish.audio/m/796d87854a234dcc941875d4e4f6eb57 | ⚠️ Ver o risco abaixo. Uso comercial só com plano pago do Fish Audio |
+| **Capangas e Marretão** | "Açougueirão - Evil Cartoon Character" | ElevenLabs (biblioteca) | https://json2video.com/ai-voices/elevenlabs/voices/PSkrmGGNwoOIKXqzUWs9/ (ID `PSkrmGGNwoOIKXqzUWs9`) | Voz da biblioteca. Plano grátis: não comercial, com crédito "elevenlabs.io" |
+
+> [!warning] Risco: a voz do Kaze imita um dublador real
+> A própria página da voz diz: "Voz inspirada na dublagem brasileira de Megumi Fushiguro". O Megumi de Jujutsu Kaisen é dublado no Brasil por **Fabrício Vila Verde**, então essa voz é, na prática, um clone da voz de uma pessoa real, feito por um usuário, sem autorização conhecida do dublador. Riscos: o dublador ou o estúdio pedirem a retirada, reclamação da comunidade de dublagem (que é bem atenta a isso no Brasil), e quem conhece o anime reconhecer a voz na hora. Os termos do Fish Audio deixam a responsabilidade pelo uso com quem usa.
+> **Como reduzir:** se o jogo for mostrado em público, trocar por uma voz da biblioteca sem clone (Will, Borges ou Beto, abaixo) ou por uma voz criada do zero (por exemplo, o Voice Design da ElevenLabs, que gera uma voz nova a partir de uma descrição). Por enquanto, fica registrada como escolha do Rubens.
+
+**Outras vozes brasileiras candidatas para o Kaze** (ElevenLabs, biblioteca de vozes, todas pt-BR, masculinas e jovens). Ouça a amostra no link e escolha:
 
 | Voz | Jeito | Ouvir | ID na ElevenLabs |
 |---|---|---|---|
@@ -173,6 +184,8 @@ Preencha uma linha por asset quando ele entrar no jogo. A tela de Créditos é m
 |---|---|---|---|---|---|---|
 | Música do menu: "My Sensei At Their Max" | `audio/musica/menu.mp3` | AmethystMusic | https://pixabay.com/music/main-title-my-sensei-at-their-max-36914/ | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 | Música da história: "History Documentary" | `audio/musica/historia.mp3` | The_Mountain | https://pixabay.com/music/modern-classical-history-documentary-167616 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
+| Voz do Kaze: "Megumi Fushiguro" (pt-BR) | `audio/voz/kaze_*.ogg` | Wizardzinho (Fish Audio) | https://fish.audio/m/796d87854a234dcc941875d4e4f6eb57 | Termos do Fish Audio; ⚠️ imita dublador real | Conferir | 2026-11-27 |
+| Voz dos capangas e do Marretão: "Açougueirão" | `audio/voz/gangue_*.ogg`, `audio/voz/marretao_*.ogg` | ElevenLabs (biblioteca) | ID `PSkrmGGNwoOIKXqzUWs9` | Termos da ElevenLabs | Sim, no plano grátis ("elevenlabs.io") | 2026-11-27 |
 | Música de luta: "Spinning Head" | `audio/musica/luta.mp3` | Gvidon | https://pixabay.com/music/trap-spinning-head-271171 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 
 Relacionado: [[Plano de produção - Capítulo 1]], [[Wireframes - Capítulo 1]], [[Capítulo 1 - Kaze#Riscos]]

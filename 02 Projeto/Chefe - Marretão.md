@@ -45,6 +45,8 @@ Conceito do chefe do [[Capítulo 1 - Kaze]]. Aprovado pelo Rubens em 27/11/2026.
 4. **Derrota:** a caixa de munição explode, ele cai de joelhos, solta a marreta e tenta rastejar. O Kaze não acaba com ele: vira as costas e vai até o senhor. Começa o quadrinho final.
 
 ## Falas (para a voz por IA)
+Voz: **Açougueirão** (ElevenLabs, ID `PSkrmGGNwoOIKXqzUWs9`), a mesma dos capangas, com um tom mais grave e lento para ele.
+
 - Entrada: "Olha só... um moleque querendo bancar o herói."
 - Provocação: "Volta pra casa, moleque! Ah, é... cê não tem mais casa."
 - Provocação: "Vem! Vem que eu tô com saudade de quebrar alguém!"

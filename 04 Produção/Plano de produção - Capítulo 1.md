@@ -189,7 +189,7 @@ Corte de cima para baixo, só o necessário:
 | Câmera e mira em terceira pessoa ficarem ruins | Ajustar cedo, no greybox, com números em `config.ts` |
 | Asset com licença errada | Registrar cada asset em [[Assets e licenças - Capítulo 1]] no dia em que entra no jogo |
 | Usar algo do jogo original | Nada da Moonite Games ou da EL COMPANY |
-| Voz de pessoa real | Só vozes de biblioteca. Nunca clonar a voz de ninguém |
+| Voz de pessoa real | A voz escolhida para o Kaze imita o dublador brasileiro do Megumi (Jujutsu Kaisen). Risco registrado em [[Assets e licenças - Capítulo 1#5. Voz (IA, voz de biblioteca)]]; plano B é uma voz da biblioteca sem clone ou criada do zero |
 | Escopo crescer | Ideias novas vão para [[Ideias para o fan game]], não para o Capítulo 1 |
 
 Relacionado: [[Capítulo 1 - Kaze]], [[Decisões]], [[Visão do El Hero Storys]]
