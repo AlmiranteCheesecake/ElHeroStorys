@@ -26,8 +26,12 @@ export interface Estado {
   pausar?(): void;
   /** Volta ao topo depois que a tela empilhada fechou. */
   retomar?(): void;
+  /** Esc ou botão Voltar. */
+  voltar?(): void;
   passoFixo?(dt: number): void;
   atualizar?(dt: number, alfa: number): void;
+  /** Roda a cada quadro enquanto está coberta por outra tela (ex.: fundo 3D do título). */
+  atualizarFundo?(dt: number): void;
 }
 
 export class MaquinaEstados {
@@ -46,6 +50,11 @@ export class MaquinaEstados {
   /** Nomes da pilha, de baixo para cima (para a depuração). */
   get caminho(): string {
     return this.pilha.map((e) => e.nome).join(' > ');
+  }
+
+  /** Quantas telas estão empilhadas (1 = só a atual). */
+  get profundidade(): number {
+    return this.pilha.length;
   }
 
   tem(nome: NomeEstado): boolean {
@@ -74,6 +83,7 @@ export class MaquinaEstados {
   }
 
   atualizar(dt: number, alfa: number): void {
+    for (let i = 0; i < this.pilha.length - 1; i++) this.pilha[i].atualizarFundo?.(dt);
     this.atual?.atualizar?.(dt, alfa);
   }
 

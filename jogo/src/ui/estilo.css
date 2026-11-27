@@ -1,10 +1,13 @@
-/* Menus, HUD e quadrinhos em HTML/CSS por cima do canvas. Visual provisório. */
+/* Menus, HUD e quadrinhos em HTML/CSS por cima do canvas. Visual provisório,
+   seguindo o layout da nota de wireframes (base 1280 x 720, 16:9). */
 :root {
   --fundo: #0b0d16;
   --texto: #f2f4ff;
   --suave: #a9b0d0;
   --destaque: #ffb340;
-  --painel: rgba(10, 12, 24, 0.72);
+  --destaque-forte: #ff7a1a;
+  --painel: rgba(10, 12, 24, 0.78);
+  --linha: rgba(255, 255, 255, 0.18);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
 }
@@ -49,8 +52,8 @@ html, body {
 
 .titulo-tela {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 4rem);
-  letter-spacing: 0.04em;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -61,6 +64,9 @@ html, body {
   color: var(--suave);
 }
 
+.erro { color: #ff8080; }
+
+/* ---------- Botões (mouse e teclado: o foco é o destaque) ---------- */
 .botoes {
   display: flex;
   flex-direction: column;
@@ -71,22 +77,53 @@ html, body {
 .botao {
   padding: 0.8rem 1.4rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px solid var(--linha);
   border-radius: 6px;
   cursor: pointer;
+  transition: transform 0.08s, border-color 0.08s, color 0.08s, background 0.08s;
 }
 
-.botao:hover, .botao:focus-visible {
+.botao:focus-visible, .botao:focus, .seletor:focus, .card:focus {
+  outline: none;
   border-color: var(--destaque);
   color: var(--destaque);
-  outline: none;
+  background: rgba(255, 179, 64, 0.12);
+}
+
+.botao:focus { transform: scale(1.03); }
+.botao:active { transform: scale(0.98); }
+.botao:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+.botao-voltar {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- 0. Carregando ---------- */
+.tela-carregando { background: var(--fundo); }
+
+.logo-pequeno {
+  font-weight: 900;
+  font-size: 1.4rem;
+  letter-spacing: 0.12em;
+  color: var(--destaque);
+}
+
+.linha-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
 }
 
 .barra {
-  width: min(24rem, 80vw);
+  width: min(24rem, 70vw);
   height: 0.8rem;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
@@ -96,11 +133,233 @@ html, body {
 .barra-cheio {
   width: 0;
   height: 100%;
-  background: var(--destaque);
-  transition: width 0.2s;
+  background: linear-gradient(90deg, var(--destaque-forte), var(--destaque));
+  transition: width 0.15s;
 }
 
-/* Fase: sem fundo, para ver o 3D. Só os botões recebem clique. */
+.barra-pct {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--suave);
+}
+
+/* ---------- 1. Título ---------- */
+.tela-titulo {
+  background: linear-gradient(180deg, rgba(5, 6, 15, 0) 40%, rgba(5, 6, 15, 0.75) 100%);
+}
+
+.bloco-titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 8vh;
+}
+
+.titulo-jogo {
+  margin: 0;
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-shadow: 0 4px 0 var(--destaque-forte), 0 8px 24px rgba(0, 0, 0, 0.8);
+}
+
+.subtitulo {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--destaque);
+  text-shadow: 0 2px 6px #000;
+}
+
+.aviso-fan-game {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #d6dbf0;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* ---------- 2. Seleção de capítulo ---------- */
+.cards {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 14rem;
+  padding: 0.75rem;
+  font: inherit;
+  text-align: left;
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--linha);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.1s;
+}
+
+.card:focus { transform: translateY(-4px); }
+
+.card-arte {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  background: radial-gradient(circle at 50% 30%, #2f8cff, #10142a 75%);
+}
+
+.card-titulo { font-size: 1.1rem; }
+.card-sub { color: var(--suave); }
+.card-status { margin-top: 0.4rem; font-size: 0.8rem; color: var(--destaque); }
+
+.card-bloqueado { cursor: default; opacity: 0.6; }
+.card-bloqueado .card-arte { background: rgba(255, 255, 255, 0.06); color: var(--suave); }
+
+.botao-comecar { min-width: 14rem; }
+
+/* ---------- 3. Configurações ---------- */
+.topo-tela {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.lista-opcoes {
+  display: grid;
+  gap: 0.45rem;
+  width: min(36rem, 92vw);
+}
+
+.opcao {
+  display: grid;
+  grid-template-columns: 1fr 15rem;
+  align-items: center;
+  gap: 1rem;
+}
+
+.opcao-rotulo { color: var(--suave); }
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.slider input[type='range'] {
+  --cheio: 50%;
+  flex: 1;
+  height: 0.6rem;
+  margin: 0;
+  appearance: none;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--destaque) var(--cheio), rgba(255, 255, 255, 0.12) var(--cheio));
+  cursor: pointer;
+}
+
+.slider input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--texto);
+  border: 2px solid var(--fundo);
+}
+
+.slider input[type='range']::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--texto);
+  border: 2px solid var(--fundo);
+}
+
+.slider input[type='range']:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 4px;
+}
+
+.slider-valor {
+  min-width: 3.5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.seletor {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--linha);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.seletor-seta { color: var(--suave); }
+.seletor:focus .seletor-seta { color: var(--destaque); }
+
+.controles {
+  max-width: 36rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--suave);
+}
+
+/* ---------- 4. Créditos ---------- */
+.tela-creditos { justify-content: flex-start; padding-top: 1.5rem; }
+
+.rolagem-creditos {
+  flex: 1;
+  width: min(40rem, 92vw);
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.rolagem-creditos::-webkit-scrollbar { display: none; }
+
+.espaco-creditos { height: 45vh; }
+
+.secao-creditos { margin-bottom: 2.2rem; text-align: center; }
+
+.secao-creditos h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--destaque);
+}
+
+.item-credito {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.6rem;
+}
+
+.item-credito span { color: var(--suave); font-size: 0.9rem; }
+
+.aviso-creditos { text-align: center; color: var(--suave); font-size: 0.85rem; }
+
+/* ---------- Fase: sem fundo, para ver o 3D. Só os botões recebem clique. ---------- */
 .tela-fase {
   background: none;
   justify-content: flex-start;
@@ -147,7 +406,10 @@ html, body {
   box-shadow: 0 0 0 1px #000;
 }
 
-/* Painel de depuração (F1). O lil-gui fica no canto direito. */
+/* ---------- 12. Pausa: jogo escurecido ao fundo ---------- */
+.tela-pausa { background: rgba(5, 6, 12, 0.7); backdrop-filter: blur(3px); }
+
+/* ---------- Painel de depuração (F1). O lil-gui fica no canto direito. ---------- */
 .depuracao {
   position: fixed;
   top: 0.5rem;
@@ -166,3 +428,7 @@ html, body {
 }
 
 .lil-gui.root { z-index: 10; }
+
+@media (prefers-reduced-motion: reduce) {
+  .botao, .card { transition: none; }
+}

@@ -4,6 +4,7 @@ import type { Jogo } from '../core/jogo';
 export interface Botao {
   texto: string;
   acao: () => void;
+  classe?: string;
 }
 
 /** Cria um elemento HTML com classe e texto, atalho para montar telas. */
@@ -18,18 +19,27 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
-/** Monta uma lista de botões. O primeiro clique também destrava o áudio. */
+/** Um botão. O clique também destrava o áudio (o navegador exige um gesto). */
+export function botao(jogo: Jogo, b: Botao): HTMLButtonElement {
+  const elemento = el('button', `botao ${b.classe ?? ''}`.trim(), b.texto);
+  elemento.type = 'button';
+  elemento.addEventListener('click', () => {
+    jogo.audio.destravar();
+    b.acao();
+  });
+  return elemento;
+}
+
+/** Lista vertical de botões. */
 export function botoes(jogo: Jogo, lista: Botao[]): HTMLElement {
   const caixa = el('div', 'botoes');
-  for (const b of lista) {
-    const botao = el('button', 'botao', b.texto);
-    botao.addEventListener('click', () => {
-      jogo.audio.destravar();
-      b.acao();
-    });
-    caixa.append(botao);
-  }
+  for (const b of lista) caixa.append(botao(jogo, b));
   return caixa;
+}
+
+/** Botão "← Voltar" do canto superior esquerdo. */
+export function botaoVoltar(jogo: Jogo, acao: () => void): HTMLButtonElement {
+  return botao(jogo, { texto: '← Voltar', acao, classe: 'botao-voltar' });
 }
 
 /**
@@ -48,9 +58,10 @@ export abstract class Tela implements Estado {
 
   entrar(dados?: unknown): void {
     this.raiz = el('section', `tela tela-${this.nome.toLowerCase()}`);
+    this.raiz.dataset.estado = this.nome;
     this.montar(this.raiz, dados);
     this.jogo.ui.append(this.raiz);
-    this.raiz.querySelector('button')?.focus();
+    this.focarPrimeiro();
   }
 
   sair(): void {
@@ -64,10 +75,20 @@ export abstract class Tela implements Estado {
 
   retomar(): void {
     this.raiz?.classList.remove('escondida');
+    this.focarPrimeiro();
+  }
+
+  /** Foca o controle principal (marcado com data-principal) ou o primeiro botão. */
+  protected focarPrimeiro(): void {
+    const alvo =
+      this.raiz?.querySelector<HTMLElement>('[data-principal]') ??
+      this.raiz?.querySelector<HTMLElement>('button:not(:disabled):not(.botao-voltar)') ??
+      this.raiz?.querySelector<HTMLElement>('button');
+    alvo?.focus({ preventScroll: true });
   }
 }
 
-/** Tela simples: título, texto opcional e botões. */
+/** Tela simples: título, texto opcional e botões. `voltar` responde ao Esc. */
 export class TelaSimples extends Tela {
   constructor(
     nome: NomeEstado,
@@ -75,6 +96,7 @@ export class TelaSimples extends Tela {
     private titulo: string,
     private botoesDe: (dados?: unknown) => Botao[],
     private texto?: string | ((dados?: unknown) => string),
+    private aoVoltar?: () => void,
   ) {
     super(nome, jogo);
   }
@@ -84,5 +106,11 @@ export class TelaSimples extends Tela {
     const texto = typeof this.texto === 'function' ? this.texto(dados) : this.texto;
     if (texto) raiz.append(el('p', 'texto-tela', texto));
     raiz.append(botoes(this.jogo, this.botoesDe(dados)));
+  }
+
+  voltar(): void {
+    if (!this.aoVoltar) return;
+    this.jogo.audio.bip('voltar');
+    this.aoVoltar();
   }
 }

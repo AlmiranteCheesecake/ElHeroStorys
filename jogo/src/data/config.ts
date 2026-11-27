@@ -118,6 +118,15 @@ export const config = {
     /** Intensidade do bloom (brilho de fogo e neon). */
     bloom: 0.8,
     bloomLimiar: 0.85,
+    /**
+     * Presets da opção "Qualidade gráfica" (Configurações).
+     * escala multiplica a resolução; tamanhoSombra 0 = sem sombras.
+     */
+    qualidades: {
+      baixa: { escala: 0.75, tamanhoSombra: 0, posProcessamento: false },
+      media: { escala: 1, tamanhoSombra: 1024, posProcessamento: true },
+      alta: { escala: 1, tamanhoSombra: 2048, posProcessamento: true },
+    },
   },
 };
 

@@ -43,6 +43,45 @@ export class Audio {
     this.canais.voz.gain.value = config.audio.voz;
   }
 
+  /** Decodifica bytes já baixados (pré-carga) e guarda com a URL como nome. */
+  async decodificar(url: string, dados: ArrayBuffer): Promise<AudioBuffer> {
+    const buffer = await this.contexto.decodeAudioData(dados);
+    this.buffers.set(url, buffer);
+    return buffer;
+  }
+
+  tem(url: string): boolean {
+    return this.buffers.has(url);
+  }
+
+  /**
+   * Sons de interface provisórios, sintetizados (sem arquivo).
+   * Trocar pelos do Kenney Interface Sounds quando entrarem em public/assets/audio/sfx.
+   */
+  bip(tipo: 'passar' | 'clicar' | 'voltar'): void {
+    if (this.contexto.state !== 'running') return;
+    const agora = this.contexto.currentTime;
+    if (tipo === 'passar' && agora - this.ultimoBip < 0.03) return;
+    this.ultimoBip = agora;
+
+    const som = {
+      passar: { onda: 'triangle', de: 900, ate: 1100, dur: 0.045, vol: 0.12 },
+      clicar: { onda: 'square', de: 520, ate: 780, dur: 0.08, vol: 0.08 },
+      voltar: { onda: 'square', de: 600, ate: 330, dur: 0.09, vol: 0.08 },
+    }[tipo];
+    const osc = this.contexto.createOscillator();
+    const ganho = this.contexto.createGain();
+    osc.type = som.onda as OscillatorType;
+    osc.frequency.setValueAtTime(som.de, agora);
+    osc.frequency.exponentialRampToValueAtTime(som.ate, agora + som.dur);
+    ganho.gain.setValueAtTime(som.vol, agora);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, agora + som.dur);
+    osc.connect(ganho).connect(this.canais.efeitos);
+    osc.start(agora);
+    osc.stop(agora + som.dur + 0.02);
+  }
+  private ultimoBip = 0;
+
   async carregar(url: string): Promise<AudioBuffer> {
     const existente = this.buffers.get(url);
     if (existente) return existente;
@@ -65,8 +104,11 @@ export class Audio {
     return fonte;
   }
 
+  /** Toca em loop. Se já está tocando a mesma, não reinicia. */
   tocarMusica(url: string): void {
+    if (this.musicaUrl === url && this.musicaAtual) return;
     this.pararMusica();
+    this.musicaUrl = url;
     const fonte = this.tocar(url, 'musica');
     if (fonte) {
       fonte.loop = true;
@@ -77,5 +119,7 @@ export class Audio {
   pararMusica(): void {
     this.musicaAtual?.stop();
     this.musicaAtual = null;
+    this.musicaUrl = '';
   }
+  private musicaUrl = '';
 }

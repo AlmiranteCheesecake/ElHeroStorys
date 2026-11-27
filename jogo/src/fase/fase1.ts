@@ -59,6 +59,7 @@ export class Fase1 implements Estado {
     this.fisica.mundo.step();
 
     this.jogo.motor.trocarCena(this.cena);
+    this.jogo.audio.pararMusica();
     this.montarUi();
     this.ativa = true;
   }

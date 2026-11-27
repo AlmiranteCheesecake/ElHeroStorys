@@ -26,11 +26,16 @@ export class Carregador {
     this.gltf = new GLTFLoader(this.gerente).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
   }
 
-  /** Carrega um GLB (ex.: 'assets/modelos/kaze.glb'). Cada URL carrega uma vez só. */
-  modelo(url: string): Promise<GLTF> {
+  /**
+   * Carrega um GLB (ex.: 'assets/modelos/kaze.glb'). Cada URL carrega uma vez só.
+   * `progredir` recebe de 0 a 1 pelos bytes baixados.
+   */
+  modelo(url: string, progredir?: (f: number) => void): Promise<GLTF> {
     let p = this.cache.get(url);
     if (!p) {
-      p = this.gltf.loadAsync(import.meta.env.BASE_URL + url.replace(/^\//, ''));
+      p = this.gltf.loadAsync(import.meta.env.BASE_URL + url.replace(/^\//, ''), (e) => {
+        if (e.total) progredir?.(e.loaded / e.total);
+      });
       this.cache.set(url, p);
     }
     return p;

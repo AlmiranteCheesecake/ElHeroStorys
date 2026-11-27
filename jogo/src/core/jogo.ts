@@ -4,6 +4,7 @@ import { Carregador } from './carregador';
 import { Entrada } from './entrada';
 import { MaquinaEstados } from './estados';
 import { Motor } from './motor';
+import type { Precarga } from './precarga';
 
 /**
  * Contexto compartilhado por todas as telas: renderer, entrada, áudio,
@@ -17,6 +18,8 @@ export class Jogo {
   readonly maquina = new MaquinaEstados();
   /** Posição do Kaze para o painel de depuração (null fora da fase). */
   posicaoKaze: Vector3 | null = null;
+  /** Pré-carga da Fase 1, que roda em segundo plano enquanto o jogador está no menu. */
+  precargaFase: Precarga | null = null;
   /** Texto extra para a depuração (trecho atual, munição etc.). */
   infoDepuracao = '';
 

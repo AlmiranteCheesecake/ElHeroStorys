@@ -9,10 +9,12 @@ import {
   ToneMappingMode,
 } from 'postprocessing';
 import { config } from '../data/config';
+import type { Qualidade } from './settings';
 
 /**
  * Renderer do Three.js, câmera única e pós-processamento (pmndrs/postprocessing).
  * Cada tela 3D troca a cena com `trocarCena`; a câmera é compartilhada.
+ * A qualidade gráfica (Configurações) liga ou desliga sombras, resolução e pós.
  */
 export class Motor {
   readonly renderer: THREE.WebGLRenderer;
@@ -20,20 +22,21 @@ export class Motor {
   readonly composer: EffectComposer;
   readonly bloom: BloomEffect;
   private passoRender: RenderPass;
-  /** Cena vazia, usada pelas telas de menu. */
+  /** Cena vazia, usada pelas telas sem 3D. */
   readonly cenaVazia = new THREE.Scene();
   cena: THREE.Scene;
+
+  private qualidade: Qualidade = 'alta';
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       powerPreference: 'high-performance',
-      // Recomendado pelo postprocessing: antisserrilhado fica com o SMAA.
+      // O antisserrilhado fica com o SMAA. O depth fica ligado porque, na
+      // qualidade baixa, a cena é desenhada direto no canvas, sem pós.
       antialias: false,
       stencil: false,
-      depth: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, config.grafico.pixelRatioMaximo));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -55,26 +58,64 @@ export class Motor {
     );
 
     window.addEventListener('resize', () => this.redimensionar());
+    this.aplicarQualidade('alta');
+  }
+
+  private get preset() {
+    return config.grafico.qualidades[this.qualidade];
+  }
+
+  aplicarQualidade(q: Qualidade): void {
+    this.qualidade = q;
+    const p = this.preset;
+    this.renderer.shadowMap.enabled = p.tamanhoSombra > 0;
+    // Com pós, o tone mapping é do ToneMappingEffect; sem pós, do próprio renderer.
+    this.renderer.toneMapping = p.posProcessamento ? THREE.NoToneMapping : THREE.AgXToneMapping;
+    this.ajustarCena(this.cena);
     this.redimensionar();
+  }
+
+  /** Aplica o tamanho da sombra às luzes e recompila os materiais da cena. */
+  private ajustarCena(cena: THREE.Scene): void {
+    const t = this.preset.tamanhoSombra;
+    cena.traverse((o) => {
+      if (o instanceof THREE.DirectionalLight || o instanceof THREE.SpotLight || o instanceof THREE.PointLight) {
+        if (t > 0 && o.shadow.mapSize.x !== t) {
+          o.shadow.mapSize.set(t, t);
+          o.shadow.map?.dispose();
+          o.shadow.map = null;
+        }
+      }
+      if (o instanceof THREE.Mesh) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => (m.needsUpdate = true));
+      }
+    });
   }
 
   trocarCena(cena: THREE.Scene | null): void {
     this.cena = cena ?? this.cenaVazia;
     this.passoRender.mainScene = this.cena;
+    this.ajustarCena(this.cena);
   }
 
   redimensionar(): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, config.grafico.pixelRatioMaximo));
-    this.composer.setSize(w, h);
+    const ratio = Math.min(window.devicePixelRatio, config.grafico.pixelRatioMaximo) * this.preset.escala;
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
 
   renderizar(dt: number): void {
-    this.bloom.intensity = config.grafico.bloom;
-    this.bloom.luminanceMaterial.threshold = config.grafico.bloomLimiar;
-    this.composer.render(dt);
+    if (this.preset.posProcessamento) {
+      this.bloom.intensity = config.grafico.bloom;
+      this.bloom.luminanceMaterial.threshold = config.grafico.bloomLimiar;
+      this.composer.render(dt);
+    } else {
+      this.renderer.render(this.cena, this.camera);
+    }
   }
 }

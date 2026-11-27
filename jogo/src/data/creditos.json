@@ -1,0 +1,54 @@
+{
+  "_comentario": "Créditos do jogo. Fonte: 04 Produção/Assets e licenças - Capítulo 1.md. Valores marcados (exemplo) ainda precisam ser confirmados.",
+  "secoes": [
+    {
+      "titulo": "Criado por",
+      "itens": [{ "nome": "Rubens", "detalhe": "Ideia, roteiro e direção" }]
+    },
+    {
+      "titulo": "Inspirado em",
+      "itens": [{ "nome": "El Hero e Super Hero Royale", "detalhe": "do El Gato e equipe" }]
+    },
+    {
+      "titulo": "Arte",
+      "itens": [
+        { "nome": "Modelos 3D", "detalhe": "Tripo, Blender e Mixamo (exemplo)" },
+        { "nome": "Texturas e céu", "detalhe": "Poly Haven · CC0 (exemplo)" }
+      ]
+    },
+    {
+      "titulo": "Vozes",
+      "itens": [
+        { "nome": "Kaze", "detalhe": "\"Megumi Fushiguro\" (pt-BR), por Wizardzinho · Fish Audio" },
+        { "nome": "Capangas e Marretão", "detalhe": "\"Açougueirão\" · ElevenLabs (elevenlabs.io)" }
+      ]
+    },
+    {
+      "titulo": "Música",
+      "itens": [
+        { "nome": "\"My Sensei At Their Max\"", "detalhe": "AmethystMusic · Pixabay Content License" },
+        { "nome": "\"History Documentary\"", "detalhe": "The_Mountain · Pixabay Content License" },
+        { "nome": "\"Spinning Head\"", "detalhe": "Gvidon · Pixabay Content License" }
+      ]
+    },
+    {
+      "titulo": "Efeitos sonoros",
+      "itens": [
+        { "nome": "Kenney Audio", "detalhe": "CC0 (exemplo)" },
+        { "nome": "Freesound", "detalhe": "licença por arquivo (exemplo)" }
+      ]
+    },
+    {
+      "titulo": "Fontes",
+      "itens": [{ "nome": "Bangers e Inter", "detalhe": "Google Fonts · SIL Open Font License (exemplo)" }]
+    },
+    {
+      "titulo": "Feito com",
+      "itens": [
+        { "nome": "Three.js, Rapier e postprocessing", "detalhe": "código aberto" },
+        { "nome": "Claude Code", "detalhe": "Anthropic" }
+      ]
+    }
+  ],
+  "aviso": "Fan game sem fins lucrativos, sem vínculo oficial."
+}
