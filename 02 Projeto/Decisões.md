@@ -7,6 +7,11 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-27 · Base do jogo em jogo/
+- **Decisão:** o código fica em `jogo/` com Three.js 0.187, TypeScript 7, Vite 8, Rapier 0.21 (`@dimforge/rapier3d-compat`), postprocessing 6.39 e lil-gui. Física com passo fixo de 60 Hz; números de jogo todos em `jogo/src/data/config.ts`, ajustáveis ao vivo com F1.
+- **Detalhe técnico:** os decodificadores Draco e KTX2 vêm do próprio three e o Vite os inclui no build; não há CDN.
+- **Consequências:** na Vercel, o Root Directory do projeto é `jogo`. O Obsidian ignora `jogo/`. Provisórios são cápsulas e caixas, sem asset do jogo original.
+
 ## 2026-11-27 · Estilo visual e exportação dos modelos
 - **Decisão:** hero shooter 3D estilizado (proporções levemente exageradas, cores saturadas, texturas pintadas à mão, contorno leve), no clima do El Hero sem copiar a arte original. Ver [[Guia de estilo visual]].
 - **Modelos:** exportar do site de imagem para 3D em FBX, preset Mixamo, textura 2k, altura 1,75 m (heróis); rig e animações no Mixamo; GLB no jogo.

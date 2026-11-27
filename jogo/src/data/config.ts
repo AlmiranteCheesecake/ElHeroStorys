@@ -1,0 +1,124 @@
+// Todos os números de jogo ficam aqui. Ajuste sem mexer na lógica.
+// O painel de depuração (F1) edita este objeto ao vivo; os valores voltam
+// ao padrão quando a página recarrega.
+// Unidades: metros, segundos, graus. Valores marcados [ESTIMATIVA] são chutes
+// iniciais para o greybox; os de [WIREFRAME] vêm da nota de wireframes.
+
+export const config = {
+  fisica: {
+    /** Passo fixo da física, em Hz. */
+    frequencia: 60,
+    /** Máximo de passos por quadro, para não travar se o quadro demorar. */
+    maxPassosPorQuadro: 5,
+    /** Gravidade (m/s², negativa para baixo). [ESTIMATIVA] */
+    gravidade: -24,
+  },
+
+  kaze: {
+    /** Cápsula provisória. */
+    raio: 0.4,
+    meiaAltura: 0.5,
+    /** Velocidade andando (m/s). [ESTIMATIVA] */
+    velocidadeAndar: 5,
+    /** Velocidade correndo com Shift (m/s). [ESTIMATIVA] */
+    velocidadeCorrer: 8.5,
+    /** Velocidade andando enquanto mira com o botão direito (m/s). [ESTIMATIVA] */
+    velocidadeMirando: 3,
+    /** Velocidade vertical inicial do pulo (m/s). [ESTIMATIVA] */
+    velocidadePulo: 8.5,
+    /** Quanto do controle horizontal sobra no ar (0 a 1). [ESTIMATIVA] */
+    controleNoAr: 0.6,
+    /** Altura máxima de degrau que sobe sozinho (m). */
+    alturaDegrau: 0.35,
+    /** Inclinação máxima que dá para subir andando (graus). */
+    inclinacaoMaxima: 45,
+    /** Vida máxima. [ESTIMATIVA] */
+    vidaMaxima: 100,
+  },
+
+  jetpack: {
+    /** Combustível máximo (segundos de voo contínuo). [ESTIMATIVA] */
+    combustivelMaximo: 1.6,
+    /** Aceleração para cima enquanto segura Espaço no ar (m/s²). [ESTIMATIVA] */
+    empuxo: 40,
+    /** Velocidade máxima de subida (m/s). [ESTIMATIVA] */
+    velocidadeMaximaSubida: 7,
+    /** Recarga por segundo no chão (unidades de combustível/s). [WIREFRAME: recarrega no chão] */
+    recargaNoChao: 1.2,
+    /** Atraso antes de recarregar depois de pousar (s). [ESTIMATIVA] */
+    atrasoRecarga: 0.3,
+  },
+
+  escudo: {
+    /** Duração do escudo de balas (s). [WIREFRAME: 3 s] */
+    duracao: 3,
+    /** Recarga depois de usar (s). [WIREFRAME: HUD mostra 6 s] */
+    recarga: 6,
+    /** Fração do dano de frente que o escudo bloqueia (0 a 1). [WIREFRAME: bloqueia tiros de frente] */
+    bloqueio: 1,
+  },
+
+  arma: {
+    /** Dano por tiro. [ESTIMATIVA] */
+    dano: 12,
+    /** Cadência (tiros por segundo), estilo fuzil. [ESTIMATIVA] */
+    cadencia: 9,
+    /** Balas no pente. [ESTIMATIVA] */
+    pente: 30,
+    /** Munição de reserva inicial. [WIREFRAME: HUD mostra 18 / 60] */
+    reserva: 60,
+    /** Tempo de recarga (s). [ESTIMATIVA] */
+    tempoRecarga: 1.6,
+    /** Alcance do tiro (m). [ESTIMATIVA] */
+    alcance: 120,
+    /** Espalhamento do tiro sem mirar e mirando (graus). [ESTIMATIVA] */
+    espalhamento: 2.5,
+    espalhamentoMirando: 0.6,
+    /** Recuo vertical por tiro (graus). [ESTIMATIVA] */
+    recuo: 0.6,
+  },
+
+  camera: {
+    /** Campo de visão normal e mirando (graus). [ESTIMATIVA] */
+    fov: 70,
+    fovMirando: 50,
+    /** Distância atrás do Kaze, normal e mirando (m). [ESTIMATIVA] */
+    distancia: 4.2,
+    distanciaMirando: 2.2,
+    /** Deslocamento para o lado (por cima do ombro direito) e altura (m). */
+    ombro: 0.7,
+    altura: 1.5,
+    /** Limites do olhar para cima e para baixo (graus). */
+    pitchMinimo: -70,
+    pitchMaximo: 60,
+    /** Suavização da transição de mira (quanto maior, mais rápido). */
+    suavizacao: 12,
+  },
+
+  entrada: {
+    /** Sensibilidade do mouse (graus por pixel). [ESTIMATIVA] */
+    sensibilidade: 0.12,
+    /** Multiplicador da sensibilidade enquanto mira. */
+    sensibilidadeMirando: 0.6,
+    /** Inverter o eixo Y. */
+    inverterY: false,
+  },
+
+  audio: {
+    /** Volumes de 0 a 1. */
+    geral: 0.8,
+    musica: 0.6,
+    efeitos: 0.8,
+    voz: 1,
+  },
+
+  grafico: {
+    /** Limite de resolução para PCs mais fracos. */
+    pixelRatioMaximo: 2,
+    /** Intensidade do bloom (brilho de fogo e neon). */
+    bloom: 0.8,
+    bloomLimiar: 0.85,
+  },
+};
+
+export type Config = typeof config;

@@ -1,0 +1,168 @@
+/* Menus, HUD e quadrinhos em HTML/CSS por cima do canvas. Visual provisório. */
+:root {
+  --fundo: #0b0d16;
+  --texto: #f2f4ff;
+  --suave: #a9b0d0;
+  --destaque: #ffb340;
+  --painel: rgba(10, 12, 24, 0.72);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fundo);
+}
+
+#tela-jogo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tela {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: var(--painel);
+  pointer-events: auto;
+}
+
+.escondida { display: none !important; }
+
+.titulo-tela {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 4rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.texto-tela, .dica {
+  max-width: 40rem;
+  margin: 0;
+  text-align: center;
+  color: var(--suave);
+}
+
+.botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 16rem;
+}
+
+.botao {
+  padding: 0.8rem 1.4rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.botao:hover, .botao:focus-visible {
+  border-color: var(--destaque);
+  color: var(--destaque);
+  outline: none;
+}
+
+.barra {
+  width: min(24rem, 80vw);
+  height: 0.8rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.barra-cheio {
+  width: 0;
+  height: 100%;
+  background: var(--destaque);
+  transition: width 0.2s;
+}
+
+/* Fase: sem fundo, para ver o 3D. Só os botões recebem clique. */
+.tela-fase {
+  background: none;
+  justify-content: flex-start;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.tela-fase .botoes {
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.titulo-fase {
+  margin: 0;
+  font-size: 1.4rem;
+  text-shadow: 0 2px 4px #000;
+}
+
+.ajuda-fase {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--suave);
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  font-weight: 600;
+  text-shadow: 0 2px 4px #000;
+}
+
+.mira {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+
+/* Painel de depuração (F1). O lil-gui fica no canto direito. */
+.depuracao {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.depuracao-texto {
+  margin: 0;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+  color: #8f8;
+}
+
+.lil-gui.root { z-index: 10; }

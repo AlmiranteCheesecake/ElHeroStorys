@@ -1,0 +1,32 @@
+import type { Vector3 } from 'three';
+import { Audio } from './audio';
+import { Carregador } from './carregador';
+import { Entrada } from './entrada';
+import { MaquinaEstados } from './estados';
+import { Motor } from './motor';
+
+/**
+ * Contexto compartilhado por todas as telas: renderer, entrada, áudio,
+ * carregador de modelos e a máquina de estados.
+ */
+export class Jogo {
+  readonly motor: Motor;
+  readonly entrada: Entrada;
+  readonly audio = new Audio();
+  readonly carregador: Carregador;
+  readonly maquina = new MaquinaEstados();
+  /** Posição do Kaze para o painel de depuração (null fora da fase). */
+  posicaoKaze: Vector3 | null = null;
+  /** Texto extra para a depuração (trecho atual, munição etc.). */
+  infoDepuracao = '';
+
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    /** Camada de HTML por cima do canvas, onde ficam menus, HUD e quadrinhos. */
+    readonly ui: HTMLElement,
+  ) {
+    this.motor = new Motor(canvas);
+    this.entrada = new Entrada(canvas);
+    this.carregador = new Carregador(this.motor.renderer);
+  }
+}
