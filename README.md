@@ -14,6 +14,7 @@ Esta pasta é um vault do [Obsidian](https://obsidian.md): notas em Markdown lig
 | `01 Pesquisa/` | Pesquisa sobre El Gato, El Hero e Super Hero Royale (27/11/2026) |
 | `02 Projeto/` | Visão do fan game, decisões tomadas e ideias |
 | `03 Memórias/` | Memórias e contexto para continuar o trabalho depois |
+| `04 Produção/` | Plano de produção, wireframes, assets e licenças, prompts |
 | `Templates/` | Modelos para novas decisões e memórias |
 | `CLAUDE.md` | Instruções para assistentes de IA que trabalharem no projeto |
 

@@ -45,6 +45,8 @@ Primeira versão do El Hero Storys: a origem do **Kaze**, personagem do [[Super 
 **Ritmo sugerido:** fase curta e bem polida, como um "vertical slice": abertura rápida, tiroteio, uma virada no meio e um gancho no fim. Um capítulo fechado e polido vale mais que uma história grande e incompleta.
 
 ## O que precisamos (levantamento, nada feito ainda)
+Lista completa, com ferramenta e licença de cada item, em [[Assets e licenças - Capítulo 1]]. Plano e ordem de produção em [[Plano de produção - Capítulo 1]].
+
 | Item | Sugestão | Observação |
 |---|---|---|
 | Motor | **Phaser 3** (2D) | Roda direto no navegador e carrega rápido. Alternativa: **Unity WebGL**, o mesmo motor do Super Hero, mas com build pesado e carregamento lento. |
@@ -60,7 +62,7 @@ Primeira versão do El Hero Storys: a origem do **Kaze**, personagem do [[Super 
 - **Nomes:** usar Kaze e os outros personagens só como homenagem, com o aviso de fan game. Ver [[Ideias para o fan game]].
 
 ## Em aberto
-- [ ] **2D ou 3D?** 2D (estilo quadrinho, mais rápido de fazer, combina com Phaser) ou 3D (mais parecido com o jogo original, puxa para Unity WebGL). Quando decidir, registre em [[Decisões]].
+- [ ] **2D ou 3D?** 2D (estilo quadrinho, mais rápido de fazer, combina com Phaser) ou 3D (mais parecido com o jogo original, puxa para Unity WebGL). Recomendação: 2D com Phaser 3, com prós, contras e como o plano muda em cada caso em [[Plano de produção - Capítulo 1#2. Decisão 2D ou 3D]]. Quando decidir, registre em [[Decisões]].
 
 ## Outros roteiros que foram considerados
 O segurança no primeiro dia de trabalho; a vingança que virou missão; o último round de um veterano; o hacker que virou herói; o último de uma linhagem; a corrida contra o tempo num desastre; o traidor arrependido; um dia comum no morro. O escolhido foi a origem do Kaze acima.
