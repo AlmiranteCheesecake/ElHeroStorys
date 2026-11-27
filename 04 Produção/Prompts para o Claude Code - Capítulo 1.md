@@ -114,7 +114,8 @@ Na Fase1, com cápsulas e caixas:
 - Mira no centro que abre ao atirar e fecha ao mirar; marcador de acerto.
 - HUD em HTML: objetivo no canto superior esquerdo, vida no inferior esquerdo, arma e munição no inferior direito.
 - Trecho do tutorial no telhado: dicas uma por vez (andar e olhar → correr → pular → mirar → atirar em 3 alvos → recarregar), cada uma some quando o jogador faz a ação. Só depois dos alvos o caminho abre.
-- A fase é lida de um GLB montado no Blender (jogo/public/assets/modelos/fase1.glb). Use objetos vazios com nomes como spawn_kaze, alvo_01, checkpoint_01, dica_andar, inimigo_onda1_01, arena_chefe; malhas com nome que começa em col_ viram colisão. Por enquanto gere uma fase provisória pelo código seguindo essas convenções e documente as convenções em jogo/README.md para eu montar a fase real no Blender.
+- A fase é montada pelo código: crie um gerador de cidade em src/fase/cidade/ que monta prédios, telhados, ruas, calçadas, muros e becos a partir de peças simples com parâmetros (altura, janelas, varandas, letreiros, cores), com materiais estilizados. O layout da fase (trechos, posição do Kaze, alvos, checkpoints, dicas, inimigos, coberturas, arena do chefe) fica em src/data/fase1.json. Comece pelo telhado do tutorial e deixe o resto em blocos simples.
+- Objetos de destaque (barris, caixas d'água, carros, caçambas) entram depois como GLB em public/assets/modelos/cenario/; por enquanto use caixas e cilindros com o mesmo nome e tamanho.
 
 No fim: teste no navegador, rode o build e faça um commit "Kaze, câmera e tutorial".
 ```
@@ -204,10 +205,10 @@ No fim: jogue do título ao "Continua no Capítulo 2" sem atalhos e liste qualqu
 ```text
 Leia "04 Produção/Assets e licenças - Capítulo 1.md".
 
-Coloquei os assets finais em jogo/public/assets/ (veja as pastas) e a fase montada no Blender em jogo/public/assets/modelos/fase1.glb, seguindo as convenções de nomes do jogo/README.md. Faça:
+Coloquei os assets finais em jogo/public/assets/ (veja as pastas) e os objetos de cenário em jogo/public/assets/modelos/cenario/. Faça:
 - Troque as cápsulas pelos modelos do Kaze, dos capangas, do chefe e do senhor. Monte para cada um uma máquina de animação: transições suaves, mistura de corpo de baixo (andar, correr, andar de lado) com corpo de cima (mirar, atirar, recarregar) quando o modelo permitir, e animação de voo para o jetpack.
 - Prenda o fuzil e o jetpack nos ossos certos (mão direita e costas) e ajuste a ponta da arma para os efeitos de tiro.
-- Carregue a fase real, com colisão das malhas col_ e todos os marcadores.
+- Deixe a cidade gerada bonita: variação de prédios, janelas acesas, letreiros de neon, grafites, sujeira e detalhes nos telhados; troque os provisórios pelos objetos do Tripo, usando instâncias para os que se repetem; aplique as texturas do Poly Haven.
 - Céu noturno em HDRI, luzes dos postes e do fogo, sombras, névoa leve.
 - Ligue as imagens e as vozes nos JSON dos quadrinhos.
 - Ligue músicas (menu, quadrinhos, combate, chefe) com transição suave e os efeitos sonoros em cada ação. Tiros, passos e inimigos com áudio posicional 3D. Respeite os volumes das configurações.

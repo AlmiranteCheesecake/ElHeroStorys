@@ -66,16 +66,25 @@ Plano B, se o Tripo não der um bom Kaze: usar um personagem base do **Quaterniu
 | Balas, cápsulas, faíscas, fumaça, fogo, explosão | Partículas e shaders no código; texturas do Kenney Particle Pack | CC0 |
 
 ## 3. Cenário (fase 1)
-| Trecho | O que precisa | Origem | Licença |
-|---|---|---|---|
-| Telhado (tutorial) | Telhados, caixas d'água, antenas, varais, alvos | Kenney City Kit, Quaternius, Blender | CC0 / próprio |
-| O muro | Muro alto com grafite próprio | Blender | Próprio |
-| Rua (tiroteio) | Prédios, calçada, carros parados, caixas, barris em chamas, postes | Kenney City Kit (Commercial, Suburban, Roads, Car Kit), Quaternius | CC0 |
-| Beco e arena do chefe | Caçambas, escadas de incêndio, portas, lixo, neon | Kenney, Quaternius, Blender | CC0 / próprio |
-| Céu e luz | Céu noturno (HDRI), lua, névoa | Poly Haven | CC0 |
-| Texturas | Asfalto, tijolo, concreto, metal | Poly Haven, ambientCG | CC0 |
+Os kits grátis (Kenney, Quaternius) não ficaram bons. O cenário passa a ser feito de três jeitos, nesta ordem de importância:
 
-A fase é **montada no Blender** (`04 Produção/arte/fase1.blend`), com objetos vazios nomeados marcando nascimento do Kaze, inimigos, checkpoints, gatilhos de dica e a arena do chefe. O jogo lê esses nomes do GLB.
+1. **Cidade gerada pelo código** (o Claude Code faz): prédios, telhados, ruas, calçadas, muro e beco montados a partir de peças simples com parâmetros (altura, janelas, varandas, letreiros, cores), com materiais estilizados e luz bem trabalhada. Fica tudo no mesmo estilo, a IA ajusta à vontade e não depende de nenhum pacote.
+2. **Objetos de destaque gerados por IA no Tripo** (você faz, a partir de uma imagem de referência): barril em chamas, caixa d'água, carro parado, caçamba, poste, antena, letreiro de neon. Cerca de 10 a 15 objetos, que se repetem pela fase.
+3. **Texturas e céu do Poly Haven** (CC0): asfalto, tijolo, concreto, metal enferrujado e um céu noturno (HDRI).
+
+| Trecho | O que precisa | Como |
+|---|---|---|
+| Telhado (tutorial) | Telhados com caixas d'água, antenas, varais, alvos | Telhados pelo código; caixa d'água, antena e alvos pelo Tripo |
+| O muro | Muro alto com grafite próprio | Código + grafite gerado por IA como textura |
+| Rua (tiroteio) | Prédios, calçada, carros parados, caixas, barris em chamas, postes | Prédios e rua pelo código; carros, barris e postes pelo Tripo |
+| Beco e arena do chefe | Caçambas, escadas de incêndio, portas, lixo, neon | Beco pelo código; caçamba e neon pelo Tripo |
+| Céu e luz | Céu noturno, lua, névoa | Poly Haven (CC0) + luz e névoa no código |
+
+Se faltar um objeto específico, o **Sketchfab** tem modelos grátis com licença CC0 ou CC BY (crédito obrigatório). Conferir a licença de cada um e anotar no registro.
+
+A posição de tudo (nascimento do Kaze, inimigos, coberturas, checkpoints, dicas, arena do chefe) fica num arquivo de dados da fase, que o Claude Code cria e ajusta. Você não precisa montar nada no Blender.
+
+**Tripo:** conferir o plano no dia (no grátis, os modelos podem ficar públicos e com licença aberta que exige crédito) e anotar no registro.
 
 ## 4. Quadrinhos
 | Item | Quantidade | Ferramenta | Licença / cuidado |
@@ -99,20 +108,28 @@ A fase é **montada no Blender** (`04 Produção/arte/fase1.blend`), com objetos
 | Provocações e gritos dos capangas | Capangas | 4 a 6 |
 | Entrada e provocações do chefe | Chefe | 3 a 4 |
 
+**Vozes brasileiras candidatas para o Kaze** (ElevenLabs, biblioteca de vozes, todas pt-BR, masculinas e jovens). Ouça a amostra no link e escolha:
+
+| Voz | Jeito | Ouvir | ID na ElevenLabs |
+|---|---|---|---|
+| **Borges** | Calmo, confiante, fala devagar | https://json2video.com/ai-voices/elevenlabs/voices/9pDzHy2OpOgeXM8SeL0t | `9pDzHy2OpOgeXM8SeL0t` |
+| **Will** | Lento, confiante e distante (cara de herói solitário) | https://json2video.com/ai-voices/elevenlabs/voices/IKpiSijWzlhOL6uX83EH | `IKpiSijWzlhOL6uX83EH` |
+| **Beto** | Grave, sério, ritmo de contador de história, sotaque paulista neutro | https://json2video.com/ai-voices/elevenlabs/voices/xNGAXaCH8MaasNuo7Hr7 | `xNGAXaCH8MaasNuo7Hr7` |
+
+Para o **Marretão**, uma candidata é a **Otto** ("intimidadora e agressiva"): https://json2video.com/ai-voices/elevenlabs/voices/ycxdm1PRMs962FxyyuJ0 (ID `ycxdm1PRMs962FxyyuJ0`). Para usar uma voz: na ElevenLabs, abra a biblioteca de vozes (Voice Library), cole o ID na busca e adicione a voz. Gere com o modelo multilíngue (v2 ou v3), que fala português.
+
 | Ferramenta | Licença / cuidado |
 |---|---|
-| **ElevenLabs** | Plano grátis: uso não comercial e exige crédito ("elevenlabs.io"). Planos pagos liberam uso comercial. Só vozes da biblioteca, nunca clonar. |
-| **Piper** (local, código aberto) | Programa livre; cada voz tem a própria licença, conferir no cartão da voz. Tem vozes em português do Brasil. |
+| **ElevenLabs** | Plano grátis: uso não comercial e exige crédito ("elevenlabs.io") nos créditos do jogo. Só vozes da biblioteca, nunca clonar. |
 
 Dica: gere cada fala 3 a 5 vezes e escolha a melhor. Normalize no Audacity e exporte em `.ogg` (com `.mp3` de reserva).
 
 ## 6. Sons e música
 | Item | Quantidade | Ferramenta | Licença |
 |---|---|---|---|
-| Música do menu | 1 | Pixabay Music, ou gerador de música por IA | Pixabay: licença própria, grátis, sem crédito obrigatório (dar crédito mesmo assim) |
-| Música dos quadrinhos | 1 a 2 | Idem | Idem |
-| Música de combate | 1 | Idem | Idem |
-| Música do chefe | 1 | Idem | Idem |
+| Música do menu | 1 | **"My Sensei At Their Max"**, de AmethystMusic: https://pixabay.com/music/main-title-my-sensei-at-their-max-36914/ | Pixabay Content License: grátis, sem crédito obrigatório (vamos dar crédito) |
+| Música da história (quadrinhos) | 1 | **"History Documentary"**, de The_Mountain: https://pixabay.com/music/modern-classical-history-documentary-167616 | Idem. Tem Content ID registrado |
+| Música de luta (tiroteio e chefe) | 1 | **"Spinning Head"**, de Gvidon: https://pixabay.com/music/trap-spinning-head-271171 | Idem. Tem Content ID registrado |
 | Ambiente: vento no telhado, cidade à noite, fogo, sirene ao longe | 4 | Freesound | Por arquivo: CC0, CC BY (crédito obrigatório) ou CC BY-NC. Evitar NC. |
 | Tiros (fuzil do Kaze, pistolas, rajada do chefe), com cauda de eco | 4 | Freesound, Kenney Audio | Por arquivo / CC0 |
 | Recarga, cápsula caindo, arma vazia | 3 | Freesound, Kenney | Idem |
@@ -123,7 +140,7 @@ Dica: gere cada fala 3 a 5 vezes e escolha a melhor. Normalize no Audacity e exp
 
 Os sons das armas e dos inimigos tocam em **3D** (vêm da direção certa e ficam mais baixos de longe).
 
-**Geradores de música por IA:** no plano grátis, a maioria só permite uso não comercial e exige crédito. Conferir e anotar no registro.
+**Escolhidas pelo Rubens em 27/11/2026.** Duas delas têm **Content ID** no YouTube: um vídeo do jogo pode receber uma reivindicação automática. Ela não derruba o vídeo, e o próprio Pixabay explica como liberar (link da licença na descrição ou contato com o autor pela página da música).
 
 ## 7. Interface (UI)
 | Item | Ferramenta | Licença |
@@ -143,7 +160,7 @@ Os sons das armas e dos inimigos tocam em **3D** (vêm da direção certa e fica
 - **Trechos de cenário:** 4 (telhado, muro, rua, beco/arena)
 - **Imagens de quadrinho:** ~10
 - **Falas com voz:** ~25
-- **Músicas:** 4 a 5
+- **Músicas:** 3 (escolhidas)
 - **Efeitos sonoros:** ~30
 - **Elementos de UI:** ~15
 
@@ -154,6 +171,8 @@ Preencha uma linha por asset quando ele entrar no jogo. A tela de Créditos é m
 
 | Asset | Arquivo no jogo | Fonte / autor | Ferramenta ou link | Licença | Crédito exigido? | Data |
 |---|---|---|---|---|---|---|
-| _exemplo_ Carro parado | `modelos/cenario/carro.glb` | Kenney | kenney.nl (Car Kit) | CC0 | Não | 2026-12-10 |
+| Música do menu: "My Sensei At Their Max" | `audio/musica/menu.mp3` | AmethystMusic | https://pixabay.com/music/main-title-my-sensei-at-their-max-36914/ | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
+| Música da história: "History Documentary" | `audio/musica/historia.mp3` | The_Mountain | https://pixabay.com/music/modern-classical-history-documentary-167616 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
+| Música de luta: "Spinning Head" | `audio/musica/luta.mp3` | Gvidon | https://pixabay.com/music/trap-spinning-head-271171 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 
 Relacionado: [[Plano de produção - Capítulo 1]], [[Wireframes - Capítulo 1]], [[Capítulo 1 - Kaze#Riscos]]

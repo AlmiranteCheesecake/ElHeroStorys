@@ -1,11 +1,11 @@
 ---
 tags: [projeto, personagem, chefe, capitulo-1]
 atualizado: 2026-11-27
-status: proposta
+status: aprovado
 ---
 # Chefe do Capítulo 1: Marretão
 
-Conceito do chefe do [[Capítulo 1 - Kaze]]. Tudo aqui é sugestão para o Rubens aprovar ou mudar. `[ESTIMATIVA]`
+Conceito do chefe do [[Capítulo 1 - Kaze]]. Aprovado pelo Rubens em 27/11/2026.
 
 ## Quem é
 - **Nome:** **Marretão**, "o Dono do Beco".

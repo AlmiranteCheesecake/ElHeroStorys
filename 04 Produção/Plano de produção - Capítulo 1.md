@@ -102,13 +102,13 @@ Calendário sugerido a partir de 30/11/2026, em dias de trabalho (cerca de 6 a 7
 | Efeitos de tela (bloom, contorno, cor) | `postprocessing` (pmndrs) | Grátis | Dentro do código |
 | Arte conceitual e folhas de personagem | Gerador de imagem por IA + **Krita** para corrigir | Krita grátis | `04 Produção/arte/conceito/` |
 | Imagem para modelo 3D | **Tripo** | Grátis ou pago (ver licença) | `04 Produção/arte/modelos-fonte/` |
-| Limpeza, pintura, junção de animações, montagem da fase | **Blender** | Grátis | Fontes `.blend` em `04 Produção/arte/`; exportados `.glb` em `jogo/public/assets/modelos/` |
+| Limpeza dos modelos e junção de animações | **Blender** | Grátis | Fontes `.blend` em `04 Produção/arte/`; exportados `.glb` em `jogo/public/assets/modelos/` |
 | Rig e animações | **Mixamo** (Adobe) | Grátis | `04 Produção/arte/animacoes/` |
-| Personagens e cenário base | **Kenney**, **Quaternius**, Poly Haven | Grátis (CC0) | `jogo/public/assets/modelos/` e `texturas/` |
+| Cenário | Cidade gerada pelo código + objetos do Tripo + texturas e céu do Poly Haven (CC0); Sketchfab só para algo específico | Grátis | `jogo/src/fase/` e `jogo/public/assets/modelos/cenario/` |
 | Compressão dos modelos | `gltf-transform` (linha de comando) | Grátis | Usado no build |
 | Quadrinhos | Imagem por IA, ou poses renderizadas no Blender com pintura por cima no Krita | Grátis | Finais em `jogo/public/assets/quadrinhos/` |
-| Voz | **ElevenLabs** (voz de biblioteca) ou Piper | Grátis com crédito | `jogo/public/assets/audio/voz/` |
-| Música | Pixabay Music, ou gerador de música por IA com licença conferida | Grátis | `jogo/public/assets/audio/musica/` |
+| Voz | **ElevenLabs**, vozes brasileiras da biblioteca (candidatas em [[Assets e licenças - Capítulo 1#5. Voz (IA, voz de biblioteca)|Assets]]) | Grátis com crédito | `jogo/public/assets/audio/voz/` |
+| Música | Pixabay Music (3 faixas escolhidas) | Grátis | `jogo/public/assets/audio/musica/` |
 | Efeitos sonoros | Kenney Audio, Freesound, jsfxr | Grátis | `jogo/public/assets/audio/sfx/` |
 | Edição de áudio | **Audacity** | Grátis | `04 Produção/audio/` |
 | Gravar GIF e vídeo | OBS Studio + ScreenToGif | Grátis | `04 Produção/divulgacao/` |
@@ -135,7 +135,6 @@ ElHeroStorys/                     (repositório = vault do Obsidian)
 │  │  ├─ conceito/                folhas de personagem, referências
 │  │  ├─ modelos-fonte/           saídas do Tripo, .blend de cada personagem
 │  │  ├─ animacoes/               FBX baixados do Mixamo
-│  │  └─ fase1.blend              cenário montado no Blender
 │  ├─ audio/                      gravações e projetos do Audacity
 │  └─ divulgacao/                 GIF, vídeo, capa da página
 └─ jogo/                          código (feito pelo Claude Code CLI)
@@ -161,7 +160,7 @@ As decisões técnicas ficam com a IA; só as criativas ficam para o Rubens.
 - [x] **2D ou 3D:** 3D (27/11/2026).
 - [x] **Motor:** Three.js (27/11/2026).
 - [x] **A escolha no beco:** é falsa. As duas opções levam a salvar o senhor; se o jogador escolher seguir a gangue, o Kaze para, olha para trás, diz a fala e volta (27/11/2026).
-- [x] **Quem é o chefe:** o **Marretão**, um gangster enorme e valentão. Conceito completo, ataques, fases e prompt de imagem em [[Chefe - Marretão]] (proposta para aprovar).
+- [x] **Quem é o chefe:** o **Marretão**, um gangster enorme e valentão. Conceito completo, ataques, fases e prompt de imagem em [[Chefe - Marretão]] (aprovado em 27/11/2026).
 - [x] **Quadrinhos:** imagens por IA usando as folhas de personagem como referência.
 - [ ] **Nome final e logo** (ver [[Visão do El Hero Storys#Ainda em aberto]]).
 - [x] **Onde publicar:** Vercel, grátis (27/11/2026).
