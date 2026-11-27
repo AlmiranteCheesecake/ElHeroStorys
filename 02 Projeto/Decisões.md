@@ -7,11 +7,14 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-27 · Motor, publicação, beco e chefe
+- **Decisão:** as escolhas técnicas ficam com a IA, pelo que roda melhor, fica bonito e a IA mexe melhor. Motor **Three.js**; publicação grátis na **Vercel**.
+- **Roteiro:** a escolha no beco é falsa, as duas opções levam a salvar o senhor. O chefe é um gangster enorme e valentão: proposta em [[Chefe - Marretão]].
+
 ## 2026-11-27 · O Capítulo 1 é em 3D
 - **Contexto:** a dúvida era 2D (mais rápido) ou 3D (mais parecido com o jogo original).
 - **Decisão (Rubens):** 3D em terceira pessoa. O objetivo é ficar parecido com o jogo original, mesmo sendo curto. O público joga em PC bom, então o peso do 3D não é problema.
-- **Consequências:** motor recomendado Three.js (alternativa: Unity); cronograma de cerca de 6 a 7 semanas; o caminho da arte 3D (Tripo, Blender, Mixamo) é testado na primeira semana. Ver [[Plano de produção - Capítulo 1]].
-- **Em aberto:** confirmar Three.js ou Unity.
+- **Consequências:** motor Three.js; cronograma de cerca de 6 a 7 semanas; o caminho da arte 3D (Tripo, Blender, Mixamo) é testado na primeira semana. Ver [[Plano de produção - Capítulo 1]].
 
 ## 2026-11-27 · Plano de produção do Capítulo 1
 - **Contexto:** o Capítulo 1 precisa de um plano para sair como demo curta e polida.

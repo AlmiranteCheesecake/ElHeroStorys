@@ -46,7 +46,7 @@ Plano B, se o Tripo não der um bom Kaze: usar um personagem base do **Quaterniu
 | **Kaze** (adulto) | parado, andar, correr, andar de lado (esq./dir.), pular, cair, voar de jetpack, mirar, atirar, recarregar, tomar dano, morrer, ativar escudo | Folha própria → Tripo → Blender → Mixamo | Próprio (ver licença do Tripo e do Mixamo abaixo) |
 | Capanga atirador | parado, andar, correr, atirar, procurar cobertura, tomar dano, morrer | Tripo ou base do Quaternius | Próprio / CC0 |
 | Capanga corpo a corpo (taco) | parado, correr, golpe, tomar dano, morrer | Idem | Idem |
-| **Chefe** | parado, andar, rajada de tiros, pancada no chão, investida, aviso de ataque, tomar dano, morrer | Tripo → Blender → Mixamo | Próprio |
+| **Chefe: Marretão** ([[Chefe - Marretão]]) | parado, andar, Moedor (rajada), Marretada, Investida, atordoado, arremessar barril, virada de fase, tomar dano, cair de joelhos | Tripo → Blender → Mixamo | Próprio |
 | Senhor (civil) | encolhido com medo, levantar, aliviado | Base do Quaternius ou Mixamo | CC0 / Mixamo |
 | Kaze criança (só nos quadrinhos) | uma pose | Folha própria | Próprio |
 

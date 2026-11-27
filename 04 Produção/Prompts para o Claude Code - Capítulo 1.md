@@ -5,7 +5,7 @@ status: pronto para usar
 ---
 # Prompts para o Claude Code: Capítulo 1 (Kaze)
 
-Prompts prontos para colar no **Claude Code CLI**, abrindo o terminal na pasta do repositório (`ElHeroStorys`). Eles seguem o caminho **3D em terceira pessoa com Three.js**, decidido em [[Plano de produção - Capítulo 1#1. Decisão: 3D em terceira pessoa]]. Se o motor for Unity, use a [[#Variante Unity|variante Unity]] no lugar do P0 e adapte os outros.
+Prompts prontos para colar no **Claude Code CLI**, abrindo o terminal na pasta do repositório (`ElHeroStorys`). Eles seguem o caminho **3D em terceira pessoa com Three.js**, decidido em [[Plano de produção - Capítulo 1#1. Decisão: 3D em terceira pessoa]].
 
 **Como usar**
 1. Um prompt por vez, na ordem. Teste no navegador antes de passar para o próximo.
@@ -48,7 +48,7 @@ Crie o projeto do jogo na pasta jogo/ deste repositório. É um jogo de tiro 3D 
 - Um arquivo src/data/config.ts com todos os números de jogo (velocidades, pulo, gravidade, combustível do jetpack, escudo, vida, dano, cadência, câmera, sensibilidade), para ajustar sem mexer na lógica.
 - Loop com passo de física fixo (60 Hz) e renderização separada.
 - Painel de depuração ligado com a tecla F1: FPS, posição do Kaze, estado atual, e lil-gui para mexer nos números do config.ts ao vivo.
-- Scripts npm: dev, build e preview. Build com base './' para funcionar no itch.io e no GitHub Pages.
+- Scripts npm: dev, build e preview. Build estático em jogo/dist, pronto para publicar na Vercel.
 - Atualize .obsidian/app.json adicionando "userIgnoreFilters": ["jogo/"]. Confira que o .gitignore da raiz ignora node_modules e dist.
 - Crie jogo/README.md curto: como rodar e como gerar o build.
 - Nenhum asset do El Hero, do Super Hero Royale, da Moonite Games ou da EL COMPANY. Provisórios são cápsulas e caixas.
@@ -170,19 +170,19 @@ Leia "04 Produção/Wireframes - Capítulo 1.md", seções 9 e 10, e a seção "
 Escolha no beco:
 - Ao entrar no beco, o controle pausa, o jogo desacelera, faixas pretas entram em cima e embaixo, e uma câmera de cinema mostra os gângsters fugindo e o senhor encurralado. Aparecem duas opções: "Ajudar o senhor" (esquerda) e "Seguir os gângsters" (direita), por mouse e teclado.
 - Se escolher ajudar: o Kaze diz "...porque não quero que ninguém sofra o que eu sofri" e a câmera volta para trás dele, virado para o senhor.
-- Se escolher seguir: o Kaze dá alguns passos, para, olha para trás, diz a mesma fala e volta. A história segue igual.
-- Comportamento configurável em config.ts, caso a escolha vire só roteiro.
+- Se escolher seguir: o Kaze dá alguns passos, para, olha para trás, diz a mesma fala e volta. A escolha é falsa: as duas opções terminam com o Kaze salvando o senhor.
 - Crie um pequeno sistema de cenas de câmera (src/fase/cinematica.ts) com trilhos de câmera e falas, para reutilizar na entrada do chefe.
 
-Chefe (nome provisório "Brutamontes da gangue"):
-- Entrada com câmera curta (2 a 3 segundos, pulável) e nome e barra de vida grandes no topo do HUD.
-- Arena no fundo do beco com caçambas e escadas de incêndio para usar o jetpack.
-- 3 ataques, cada um com aviso antes (brilho, círculo vermelho no chão, som): rajada de tiros (pede o escudo), pancada no chão com onda de choque em anel (pede o jetpack ou pular), investida em linha reta (pede sair de lado).
-- Pontos fracos opcionais: tiro nas costas ou no tanque de combustível dele dá dano extra.
-- Na metade da vida entra a fase 2: mais rápido e combinando ataques.
+Chefe: Marretão, "o Dono do Beco". Leia o conceito completo em "02 Projeto/Chefe - Marretão.md" (silhueta, ataques, fases e falas) e siga-o.
+- Entrada com câmera curta (2 a 3 segundos, pulável), a fala de entrada e o nome "MARRETÃO · O DONO DO BECO" com a barra de vida grande no topo do HUD.
+- Arena no fundo do beco com caçambas e escadas de incêndio para usar o jetpack. Provisório: uma cápsula vermelha bem maior que o Kaze, com uma caixa laranja nas costas.
+- Ataques, cada um com aviso antes: Moedor (rajada longa, pede o escudo), Marretada (onda de choque em anel, pede jetpack ou pulo), Investida (linha reta; se bater na parede, fica atordoado e a caixa de munição nas costas leva dano triplo), Barril de brasa (só na fase 2, arremessa um barril em chamas que pode ser explodido no ar com um tiro).
+- Fase 1 de 100% a 50% da vida; na virada, cena curta com a fala "Agora eu fiquei bravo."; fase 2 mais rápida, juntando ataques e com fogo no chão perto dos barris.
+- Provocações tocam de tempos em tempos (falas no conceito).
+- Derrota: caixa explode, ele cai de joelhos, o Kaze vira as costas e vai até o senhor.
 - O senhor fica escondido atrás de uma caçamba e não pode ser atingido.
 - Ao vencer, vá para a tela de Quadrinhos com o final.json.
-- Padrões e números em config.ts.
+- Padrões, tempos e números em config.ts.
 
 No fim: jogue o chefe até vencer, diga quanto tempo levou (meta: 2 a 3 minutos), rode o build e faça um commit "Escolha no beco e chefe".
 ```
@@ -250,31 +250,14 @@ No fim: me mostre os números antes e depois e a lista de bugs corrigidos, rode 
 
 ## P12 · Publicar
 ```text
-Prepare a publicação do jogo:
-- Crie um workflow do GitHub Actions que gera o build de jogo/ e publica jogo/dist no GitHub Pages a cada push na main.
-- Crie um script npm "zip" que gera jogo/elherostorys-cap1.zip pronto para subir no itch.io como jogo HTML5.
+Prepare a publicação do jogo na Vercel (grátis):
+- Crie jogo/vercel.json para um site estático gerado por "npm run build", com a saída em dist, cache longo para os arquivos de assets e cabeçalhos corretos para .glb, .ktx2 e .wasm.
+- Me diga, passo a passo, como importar o repositório na Vercel apontando a pasta raiz para jogo/, para que cada push na main publique sozinho.
 - Adicione título, descrição, ícone e imagem de compartilhamento (Open Graph) no index.html, com o aviso de fan game sem vínculo oficial.
-- Tela de aviso se o navegador não suportar WebGL2, com a recomendação de usar Chrome ou Edge atualizados no PC.
+- Tela de aviso se o navegador não suportar WebGL2, recomendando Chrome ou Edge atualizados no PC.
 - Atualize o README.md da raiz com o link para jogar, os requisitos (PC com teclado e mouse) e como rodar localmente, mantendo o aviso de fan game.
 
-Não faça push nem mude configurações do repositório no GitHub: me diga os passos para ligar o GitHub Pages e eu faço. Faça o commit "Publicação".
-```
-
----
-
-## Variante Unity
-Use no lugar do P0 só se o motor mudar para Unity (registre em [[Decisões]]). Na Unity, o Claude Code escreve os scripts C#; você monta cenas, prefabs e o Animator no editor seguindo as instruções que ele der.
-```text
-Leia antes: CLAUDE.md, "00 - Índice.md", "02 Projeto/Capítulo 1 - Kaze.md" e "04 Produção/Plano de produção - Capítulo 1.md". Responda em português.
-
-Vou criar um projeto Unity 6 (URP) na pasta jogo/ deste repositório, com build para WebGL. Antes de qualquer código:
-- Me passe o passo a passo para criar o projeto, os pacotes a instalar (Input System, Cinemachine, AI Navigation, glTFast se for usar GLB) e a estrutura de pastas Assets/_Jogo/{Scripts,Cenas,Prefabs,Modelos,Animacoes,Audio,UI,Dados}.
-- Crie o .gitignore da Unity dentro de jogo/ e configure o Git LFS para arquivos binários (fbx, png, wav, psd).
-- Atualize .obsidian/app.json com "userIgnoreFilters": ["jogo/"].
-- Escreva os scripts base: gerenciador de cenas na ordem do fluxo da nota de wireframes, configurações salvas em PlayerPrefs, e um ScriptableObject com todos os números de jogo.
-- Nenhum asset do El Hero, do Super Hero Royale, da Moonite Games ou da EL COMPANY.
-
-No fim: me diga exatamente o que montar no editor, e faça um commit "Base do jogo na Unity".
+Não faça push. Faça o commit "Publicação na Vercel".
 ```
 
 Relacionado: [[Plano de produção - Capítulo 1]], [[Wireframes - Capítulo 1]], [[Assets e licenças - Capítulo 1]]

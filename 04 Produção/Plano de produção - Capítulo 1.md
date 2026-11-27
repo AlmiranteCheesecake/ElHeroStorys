@@ -24,16 +24,9 @@ Decidido em 27/11/2026 (ver [[Decisões]]): o jogo é **3D**, porque o objetivo 
 - **Estilo:** 3D estilizado e colorido, com cara de battle royale de celular: personagens com proporção de herói, cores fortes, cidade à noite iluminada por fogo e neon.
 - **Plataforma:** navegador, no PC, com teclado e mouse.
 
-### Motor: Three.js (recomendado) ou Unity
-| | **Three.js** (recomendado) | **Unity (WebGL)** |
-|---|---|---|
-| Trabalho com o Claude Code | Tudo é código: o Claude Code cria, testa e ajusta sozinho | O Claude Code escreve os scripts C#, mas montar cenas, prefabs e animações é trabalho manual no editor |
-| Link para jogar | Abre em segundos | Carregamento mais longo (dezenas de MB) |
-| Pronto de fábrica | Pouco: controle do personagem, câmera e IA são feitos no código (com ajuda de bibliotecas) | Muito: controlador de personagem, Animator, câmera (Cinemachine), navegação de inimigos (NavMesh) |
-| Mesmo motor do jogo original | Não | Sim |
-| Prazo estimado | ~6 a 7 semanas | ~6 a 7 semanas se você já souber Unity; mais, se não |
-
-**Por que Three.js:** como o código todo sai do Claude Code CLI, um motor 100% código rende mais. Unity vale a pena se você já tiver prática no editor. Se mudar, registre em [[Decisões]] e use a [[Prompts para o Claude Code - Capítulo 1#Variante Unity|variante Unity]] do P0.
+### Motor e publicação
+- **Motor: Three.js**, rodando no navegador. É o que a IA domina melhor (tudo é código, o Claude Code cria, testa e ajusta sozinho), fica bonito com luz e pós-processamento e roda liso num PC bom.
+- **Publicação: Vercel**, grátis, com link limpo e atualização automática a cada push.
 
 ### O que fica parecido com o original
 - Terceira pessoa, mira por cima do ombro, tiro com recuo e cadência de fuzil.
@@ -119,7 +112,7 @@ Calendário sugerido a partir de 30/11/2026, em dias de trabalho (cerca de 6 a 7
 | Efeitos sonoros | Kenney Audio, Freesound, jsfxr | Grátis | `jogo/public/assets/audio/sfx/` |
 | Edição de áudio | **Audacity** | Grátis | `04 Produção/audio/` |
 | Gravar GIF e vídeo | OBS Studio + ScreenToGif | Grátis | `04 Produção/divulgacao/` |
-| Publicar | **itch.io** (página pronta para HTML5) ou GitHub Pages | Grátis | Link anotado em [[Memórias do projeto]] |
+| Publicar | **Vercel** (link limpo, atualiza a cada push) | Grátis | Link anotado em [[Memórias do projeto]] |
 
 ---
 
@@ -163,13 +156,15 @@ ElHeroStorys/                     (repositório = vault do Obsidian)
 ---
 
 ## 6. Questões em aberto (decidir na fase 0)
+As decisões técnicas ficam com a IA; só as criativas ficam para o Rubens.
+
 - [x] **2D ou 3D:** 3D (27/11/2026).
-- [ ] **Motor:** Three.js (recomendado) ou Unity (seção 1).
-- [ ] **A escolha no beco é do jogador ou é roteiro?** Sugestão: mostrar as duas opções; se o jogador escolher seguir a gangue, o Kaze para, olha para trás, diz a fala e volta para ajudar.
-- [ ] **Quem é o chefe?** Sugestão: o capanga que atormenta o senhor no beco, enorme, com 3 ataques e uma segunda fase na metade da vida.
-- [ ] **Quadrinhos:** imagens por IA ou poses dos modelos 3D renderizadas no Blender com pintura por cima? A segunda deixa o Kaze idêntico ao do jogo.
+- [x] **Motor:** Three.js (27/11/2026).
+- [x] **A escolha no beco:** é falsa. As duas opções levam a salvar o senhor; se o jogador escolher seguir a gangue, o Kaze para, olha para trás, diz a fala e volta (27/11/2026).
+- [x] **Quem é o chefe:** o **Marretão**, um gangster enorme e valentão. Conceito completo, ataques, fases e prompt de imagem em [[Chefe - Marretão]] (proposta para aprovar).
+- [x] **Quadrinhos:** imagens por IA usando as folhas de personagem como referência.
 - [ ] **Nome final e logo** (ver [[Visão do El Hero Storys#Ainda em aberto]]).
-- [ ] **Onde publicar:** itch.io ou GitHub Pages.
+- [x] **Onde publicar:** Vercel, grátis (27/11/2026).
 
 ---
 

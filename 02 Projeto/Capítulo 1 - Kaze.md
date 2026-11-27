@@ -31,8 +31,8 @@ Primeira versão do El Hero Storys: a origem do **Kaze**, personagem do [[Super 
 5. **A escolha no beco:**
    - seguir os gângsters que fogem, os assassinos da vila dele; ou
    - ajudar alguém que está sendo atormentado ali perto.
-   Kaze escolhe ajudar: "porque não quero que ninguém sofra o que eu sofri".
-6. **Boss fight.**
+   A escolha é falsa: as duas opções terminam com o Kaze ajudando: "porque não quero que ninguém sofra o que eu sofri".
+6. **Boss fight** contra o **Marretão**, "o Dono do Beco". Ver [[Chefe - Marretão]].
 7. **Final em quadrinhos:**
 
 | # | Fala | Quadro |
@@ -49,12 +49,12 @@ Lista completa, com ferramenta e licença de cada item, em [[Assets e licenças 
 
 | Item | Sugestão | Observação |
 |---|---|---|
-| Motor | **Three.js** (3D, navegador) | Decidido 3D em 27/11/2026. Alternativa: **Unity WebGL**. Ver [[Plano de produção - Capítulo 1]]. |
+| Motor | **Three.js** (3D, navegador) | Decidido em 27/11/2026. Ver [[Plano de produção - Capítulo 1]]. |
 | Arte do Kaze e cenários | Modelos 3D: Tripo, Blender e Mixamo; kits gratuitos como o [Kenney.nl](https://kenney.nl) e o Quaternius (CC0) | Não usar arte do jogo original. |
 | Quadrinhos | Painéis em HTML/CSS ou imagens geradas por IA | Manter o mesmo estilo em todos os quadros. |
 | Voz | Texto para voz, como o ElevenLabs | Usar voz de biblioteca. Nunca clonar a voz do El Gato ou de outra pessoa real. |
 | Música e efeitos | Freesound, Pixabay e outras bibliotecas com licença livre | Registrar cada crédito na tela de Créditos. |
-| Hospedagem | Vercel ou itch.io (grátis, com página pronta) | Repositório: [AlmiranteCheesecake/ElHeroStorys](https://github.com/AlmiranteCheesecake/ElHeroStorys). |
+| Hospedagem | **Vercel** (grátis, decidido em 27/11/2026) | Repositório: [AlmiranteCheesecake/ElHeroStorys](https://github.com/AlmiranteCheesecake/ElHeroStorys). |
 
 ## Riscos
 - **Assets do jogo original:** a arte é da Moonite Games / EL COMPANY. Usá-la num fan game é o maior risco jurídico do projeto, mesmo sem fins lucrativos.

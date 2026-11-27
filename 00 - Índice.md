@@ -9,6 +9,7 @@ Fan game de tiro para navegador, inspirado no El Hero e no Super Hero Royale. Co
 ## Projeto
 - [[Visão do El Hero Storys]]: o que é o jogo
 - [[Capítulo 1 - Kaze]]: roteiro, tela inicial, gameplay e o que precisamos
+- [[Chefe - Marretão]]: conceito do chefe do Capítulo 1 e prompts de imagem
 - [[Decisões]]: registro das decisões tomadas
 - [[Ideias para o fan game]]: o que a pesquisa sugere para o jogo
 

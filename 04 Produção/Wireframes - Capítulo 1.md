@@ -236,13 +236,13 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 │  sofri."                                                 │
 └──────────────────────────────────────────────────────────┘
 ```
-- Ver a questão em aberto em [[Plano de produção - Capítulo 1#6. Questões em aberto (decidir na fase 0)]]: se o jogador escolher seguir, o Kaze hesita, diz a fala e volta.
+- A escolha é falsa: as duas opções levam a salvar o senhor. Se o jogador escolher seguir, o Kaze hesita, diz a fala e volta.
 - Tempo limite opcional (5 segundos) para dar tensão.
 
 ## 10. Chefe
 ```
 ┌──────────────────────────────────────────────────────────┐
-│               BRUTAMONTES DA GANGUE                      │
+│            MARRETÃO · O DONO DO BECO                     │
 │      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░  fase 1/2        │
 │                                                          │
 │                                        ██████            │
@@ -255,8 +255,8 @@ Ao morrer: Tela de derrota → volta ao último checkpoint
 └──────────────────────────────────────────────────────────┘
 ```
 - Arena: o fundo do beco, com caçambas e escadas de incêndio para usar o jetpack.
-- Nome e barra de vida grandes no topo (o nome é provisório).
-- 3 ataques, cada um com aviso antes (brilho, círculo no chão, som): rajada de tiros (pede o escudo), pancada no chão com onda de choque (pede o jetpack), investida (pede sair de lado).
+- Nome e barra de vida grandes no topo. Conceito do chefe em [[Chefe - Marretão]].
+- Ataques, cada um com aviso antes (brilho, círculo no chão, som): Moedor, a rajada (pede o escudo); Marretada, a onda de choque (pede o jetpack); Investida (pede sair de lado); e, na fase 2, Barril de brasa.
 - Na metade da vida, segunda fase: mais rápido e combinando ataques.
 - Entrada do chefe com uma câmera curta de apresentação (2 a 3 segundos), pulável.
 - Duração alvo: 2 a 3 minutos.
