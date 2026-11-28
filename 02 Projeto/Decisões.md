@@ -7,6 +7,20 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-27 · Fase 1: layout em JSON, cidade por código, câmera de ombro e tutorial no telhado
+- **Decisão:** o layout da fase (trechos, checkpoints, alvos, dicas, inimigos, chefe) fica em `jogo/src/data/fase1.json`. A cidade é montada por código em `jogo/src/fase/cidade/` a partir de peças simples com parâmetros (prédio com janelas, varandas, letreiro e parapeito; rua; muro; beco; rampa; cobertura; destaques). Os trechos 2 a 5 são blocos simples. Destaques (barril, caixa d'água, carro, caçamba) são caixas e cilindros com o nome e o tamanho do GLB que vai entrar depois.
+- **Câmera:** ombro direito, tecla V troca. A colisão é por esfera, não por raio, para não atravessar quinas. Se a parede encurta a câmera, ela tenta o outro ombro; abaixo de 1,5 m do Kaze, o corpo dele some para não tapar a mira.
+- **Arma:** o tiro sai da ponta do cano em direção ao ponto que a mira marca no centro da tela. O recuo da câmera volta sozinho (não se acumula no pitch).
+- **Tutorial:** uma dica por vez (andar e olhar → correr → pular → mirar → atirar nos 3 alvos → recarregar). Cada dica some quando a ação é feita. A saída do telhado (portão) abre quando os 3 alvos caem.
+- **Consequências:** os alvos estão no chão do telhado, então o jogador precisa olhar para baixo para acertá-los (a câmera fica acima do Kaze). A verificação no navegador ficou parcial: o fluxo do tutorial, o HUD, a câmera e a cidade foram testados; o portão que abre ao derrubar os 3 alvos foi conferido só pelo código, porque a mira de teste não acertou os três. Vale testar à mão.
+
+---
+
+## 2026-11-28 · Modelo 3D do Kaze gerado localmente com TripoSR
+- **Contexto:** Tripo e Meshy cobram para baixar e os Spaces do Hugging Face estavam sem cota. O PC de casa não tem placa NVIDIA (só o vídeo integrado do Ryzen 5 5600GT, 16 GB de RAM), então TRELLIS.2, Hunyuan3D 2.1/2mini, InstantMesh e Stable Fast 3D não rodam nele.
+- **Decisão:** usar o TripoSR (MIT) no processador, a partir da vista de frente da folha de personagem. Levou cerca de 16 minutos. Saída: `04 Produção/arte/modelos-fonte/kaze/kaze_v1.glb` (cerca de 100 mil triângulos, textura 2048, 1,8 m de altura, pés no chão, frente em +Z).
+- **Consequências:** a forma e as cores batem com o conceito, mas o rosto e os detalhes finos saem borrados. É uma v1 para testar no jogo; precisa de retopologia/redução no Blender e rig no Mixamo. As ferramentas foram apagadas depois do uso.
+
 ## 2026-11-27 · Base do jogo em jogo/
 - **Decisão:** o código fica em `jogo/` com Three.js 0.187, TypeScript 7, Vite 8, Rapier 0.21 (`@dimforge/rapier3d-compat`), postprocessing 6.39 e lil-gui. Física com passo fixo de 60 Hz; números de jogo todos em `jogo/src/data/config.ts`, ajustáveis ao vivo com F1.
 - **Detalhe técnico:** os decodificadores Draco e KTX2 vêm do próprio three e o Vite os inclui no build; não há CDN.

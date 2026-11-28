@@ -3,9 +3,13 @@ import { config } from '../data/config';
 import type { Entrada } from '../core/entrada';
 import { RAPIER, type Fisica } from '../core/fisica';
 
+/** Ponta do cano da arma, em coordenadas locais do Kaze (x direita, y alto, z frente = -Z). */
+const BOCA_LOCAL = new THREE.Vector3(0.35, 1.2, -0.85);
+
 /**
  * Kaze, o personagem do jogador. Provisório: cápsula com um "visor" para
- * mostrar a frente. Movimento com o controlador cinemático do Rapier.
+ * mostrar a frente e um fuzil de caixa na mão direita.
+ * Movimento com o controlador cinemático do Rapier (degraus e rampas pelo autostep).
  * Controles: WASD anda, Shift corre, Espaço pula (segurar no ar = jetpack), Q escudo.
  */
 export class Kaze {
@@ -21,6 +25,13 @@ export class Kaze {
 
   private velocidade = new THREE.Vector3();
   noChao = false;
+  /** Segundos desde que o Kaze esteve no chão pela última vez (coyote time). */
+  private tempoNoAr = 0;
+  /** True só no passo em que o pulo começou (para o tutorial). */
+  pulou = false;
+  /** Estado do último passo, para a arma e o tutorial. */
+  correndo = false;
+  andando = false;
   vida = config.kaze.vidaMaxima;
   combustivel = config.jetpack.combustivelMaximo;
   private esperaRecarga = 0;
@@ -58,7 +69,15 @@ export class Kaze {
       new THREE.MeshStandardMaterial({ color: 0x9ff7ff, emissive: 0x4fe0ff, emissiveIntensity: 2 }),
     );
     visor.position.set(0, k.meiaAltura * 2 + k.raio * 0.8, -k.raio);
-    this.malha.add(corpo, visor);
+
+    // Fuzil provisório: um bloco e um cano, na mão direita, apontando para -Z.
+    const fuzil = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.2, 0.7),
+      new THREE.MeshStandardMaterial({ color: 0x33363d, roughness: 0.6, metalness: 0.4 }),
+    );
+    fuzil.position.set(BOCA_LOCAL.x, BOCA_LOCAL.y, BOCA_LOCAL.z + 0.35);
+    fuzil.castShadow = true;
+    this.malha.add(corpo, visor, fuzil);
   }
 
   /** Relê do config o que o controlador guarda internamente. */
@@ -76,12 +95,30 @@ export class Kaze {
     this.anterior.copy(pos);
     this.posicaoVisual.copy(pos);
     this.velocidade.set(0, 0, 0);
+    this.noChao = false;
+    this.tempoNoAr = 0;
+  }
+
+  /** Pés do Kaze no mundo, no último passo de física. */
+  get posicao(): THREE.Vector3 {
+    return this.atual;
+  }
+
+  /** Velocidade horizontal atual (m/s). */
+  get velocidadeHorizontal(): number {
+    return Math.hypot(this.velocidade.x, this.velocidade.z);
+  }
+
+  /** Ponto da ponta do cano no mundo, para o tiro sair dali. `yaw` é o olhar da câmera. */
+  boca(yaw: number): THREE.Vector3 {
+    return BOCA_LOCAL.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(this.atual);
   }
 
   /** Um passo de física. `yaw` é a direção da câmera. Rode antes de `fisica.passo`. */
   passo(dt: number, entrada: Entrada, yaw: number, mirando: boolean): void {
     const k = config.kaze;
     const j = config.jetpack;
+    this.pulou = false;
 
     // Direção desejada, relativa à câmera.
     const frente = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -91,27 +128,40 @@ export class Kaze {
     if (entrada.segurando('KeyS')) desejo.sub(frente);
     if (entrada.segurando('KeyD')) desejo.add(direita);
     if (entrada.segurando('KeyA')) desejo.sub(direita);
-    if (desejo.lengthSq() > 0) desejo.normalize();
+    const temDesejo = desejo.lengthSq() > 0;
+    if (temDesejo) desejo.normalize();
 
-    const correndo = entrada.segurando('ShiftLeft') && !mirando;
-    const vel = mirando ? k.velocidadeMirando : correndo ? k.velocidadeCorrer : k.velocidadeAndar;
+    this.correndo = entrada.segurando('ShiftLeft') && !mirando && temDesejo;
+    const vel = mirando ? k.velocidadeMirando : this.correndo ? k.velocidadeCorrer : k.velocidadeAndar;
     desejo.multiplyScalar(vel);
 
-    // Horizontal: controle total no chão, parcial no ar.
-    if (this.noChao) {
+    // Horizontal: acelera até a velocidade desejada e desacelera ao soltar.
+    // No ar, a aceleração é reduzida pelo controle no ar.
+    const fator = this.noChao ? 1 : k.controleNoAr;
+    const passo = (temDesejo ? k.aceleracao : k.desaceleracao) * fator * dt;
+    const dx = desejo.x - this.velocidade.x;
+    const dz = desejo.z - this.velocidade.z;
+    const falta = Math.hypot(dx, dz);
+    if (falta <= passo) {
       this.velocidade.x = desejo.x;
       this.velocidade.z = desejo.z;
     } else {
-      const a = Math.min(1, k.controleNoAr * dt * 10);
-      this.velocidade.x += (desejo.x - this.velocidade.x) * a;
-      this.velocidade.z += (desejo.z - this.velocidade.z) * a;
+      this.velocidade.x += (dx / falta) * passo;
+      this.velocidade.z += (dz / falta) * passo;
     }
+    this.andando = this.velocidadeHorizontal > 0.5;
 
-    // Vertical: pulo, jetpack e gravidade.
+    // Vertical: coyote time, pulo, jetpack e gravidade.
     this.usandoJetpack = false;
+    if (this.noChao) this.tempoNoAr = 0;
+    else this.tempoNoAr += dt;
     if (this.noChao && this.velocidade.y <= 0) this.velocidade.y = -1;
-    if (this.noChao && entrada.apertou('Space')) {
+
+    const podePular = this.noChao || this.tempoNoAr <= k.tempoCoyote;
+    if (podePular && entrada.apertou('Space')) {
       this.velocidade.y = k.velocidadePulo;
+      this.tempoNoAr = Infinity; // um pulo só por saída da beirada
+      this.pulou = true;
     } else if (!this.noChao && entrada.segurando('Space') && !entrada.apertou('Space') && this.combustivel > 0) {
       this.usandoJetpack = true;
       this.combustivel = Math.max(0, this.combustivel - dt);
@@ -164,7 +214,7 @@ export class Kaze {
     this.vida = Math.max(0, this.vida - quanto);
   }
 
-  /** Atualiza a malha com a posição interpolada e vira para onde olha. */
+  /** Atualiza a malha com a posição interpolada e vira para onde a câmera olha. */
   interpolar(alfa: number, yaw: number): void {
     this.posicaoVisual.lerpVectors(this.anterior, this.atual, alfa);
     this.malha.position.copy(this.posicaoVisual);

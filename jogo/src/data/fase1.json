@@ -1,0 +1,484 @@
+{
+  "id": "fase1",
+  "nome": "Fase 1",
+  "_comentario": "Layout da Fase 1 (Capítulo 1). Montado pelo código em src/fase/cidade/. -Z é para frente; (x, z) é o centro das peças e y é a base. Trechos na ordem da nota de wireframes; o tutorial está no telhado, o resto são blocos simples a serem refinados. Objetos de destaque entram depois como GLB com o mesmo nome.",
+  "kaze": {
+    "inicio": [
+      0,
+      6,
+      -7
+    ]
+  },
+  "tutorial": {
+    "objetivos": {
+      "inicio": "Objetivo: aprenda a se mover",
+      "alvos": "Objetivo: acerte os alvos",
+      "saida": "Objetivo: desça pela rampa"
+    },
+    "dicas": [
+      {
+        "id": "andar",
+        "texto": "WASD para andar e o mouse para olhar em volta."
+      },
+      {
+        "id": "correr",
+        "texto": "Segure Shift para correr."
+      },
+      {
+        "id": "pular",
+        "texto": "Aperte Espaço para pular."
+      },
+      {
+        "id": "mirar",
+        "texto": "Segure o botão direito para mirar."
+      },
+      {
+        "id": "atirar",
+        "texto": "Acerte os alvos com o botão esquerdo: {abatidos}/{total}"
+      },
+      {
+        "id": "recarregar",
+        "texto": "Aperte R para recarregar."
+      }
+    ],
+    "alvos": [
+      {
+        "id": "garrafa-1",
+        "tipo": "garrafa",
+        "posicao": [
+          -3,
+          6,
+          -9
+        ]
+      },
+      {
+        "id": "garrafa-2",
+        "tipo": "garrafa",
+        "posicao": [
+          3.5,
+          6,
+          -9.5
+        ]
+      },
+      {
+        "id": "placa-1",
+        "tipo": "placa",
+        "posicao": [
+          0,
+          6,
+          -11
+        ]
+      }
+    ],
+    "barreiraId": "portao-tutorial"
+  },
+  "trechos": [
+    {
+      "id": "tutorial",
+      "nome": "Tutorial (telhado)",
+      "objetivo": "Objetivo: aprenda a se mover",
+      "gatilho": {
+        "centro": [
+          0,
+          2,
+          -34
+        ],
+        "tamanho": [
+          8,
+          4,
+          4
+        ]
+      },
+      "blocos": [
+        {
+          "tipo": "predio",
+          "id": "telhado-tutorial",
+          "x": 0,
+          "z": -10,
+          "largura": 16,
+          "profundidade": 20,
+          "altura": 6,
+          "cor": "#2b3550",
+          "andarAltura": 3,
+          "letreiro": "#4fe0ff",
+          "parapeito": {
+            "altura": 2,
+            "saidaFrente": 4
+          }
+        },
+        {
+          "tipo": "rampa",
+          "id": "rampa-tutorial",
+          "x": 0,
+          "y": 0,
+          "z": -25,
+          "largura": 4,
+          "comprimento": 10,
+          "altura": 6
+        },
+        {
+          "tipo": "muro",
+          "id": "portao-tutorial",
+          "x": 0,
+          "y": 6,
+          "z": -20.2,
+          "largura": 4,
+          "altura": 2.2,
+          "profundidade": 0.4,
+          "material": "metal"
+        },
+        {
+          "tipo": "cobertura",
+          "x": 4.5,
+          "y": 6,
+          "z": -6,
+          "largura": 1.2,
+          "altura": 1.2,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "destaque",
+          "nome": "caixa_dagua",
+          "x": -6,
+          "y": 6,
+          "z": -13
+        }
+      ]
+    },
+    {
+      "id": "rua",
+      "nome": "Rua",
+      "objetivo": "Objetivo: siga pela rua até o muro",
+      "checkpoint": [
+        0,
+        0,
+        -38
+      ],
+      "gatilho": {
+        "centro": [
+          0,
+          2,
+          -52
+        ],
+        "tamanho": [
+          8,
+          4,
+          2
+        ]
+      },
+      "blocos": [
+        {
+          "tipo": "rua",
+          "x": 0,
+          "z": -40,
+          "largura": 16,
+          "comprimento": 20,
+          "calcada": 3
+        },
+        {
+          "tipo": "destaque",
+          "nome": "carro",
+          "x": -3.5,
+          "z": -36
+        },
+        {
+          "tipo": "destaque",
+          "nome": "cacamba",
+          "x": 5,
+          "z": -44
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": 9,
+          "z": -38,
+          "aceso": true
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": -9,
+          "z": -47,
+          "aceso": true
+        }
+      ]
+    },
+    {
+      "id": "muro",
+      "nome": "O muro (jetpack)",
+      "objetivo": "Objetivo: passe pelo muro com o jetpack",
+      "checkpoint": [
+        0,
+        0,
+        -50
+      ],
+      "gatilho": {
+        "centro": [
+          0,
+          2,
+          -60
+        ],
+        "tamanho": [
+          8,
+          4,
+          4
+        ]
+      },
+      "blocos": [
+        {
+          "tipo": "muro",
+          "id": "muro-jetpack",
+          "x": 0,
+          "z": -55,
+          "largura": 40,
+          "altura": 6,
+          "profundidade": 2
+        }
+      ]
+    },
+    {
+      "id": "tiroteio",
+      "nome": "Tiroteio longo (escudo de balas)",
+      "objetivo": "Objetivo: limpe a rua",
+      "checkpoint": [
+        0,
+        0,
+        -64
+      ],
+      "gatilho": {
+        "centro": [
+          0,
+          2,
+          -98
+        ],
+        "tamanho": [
+          8,
+          4,
+          4
+        ]
+      },
+      "blocos": [
+        {
+          "tipo": "cobertura",
+          "x": -6,
+          "z": -70,
+          "largura": 3,
+          "altura": 1.4,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "cobertura",
+          "x": 6,
+          "z": -75,
+          "largura": 3,
+          "altura": 1.4,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "cobertura",
+          "x": -6,
+          "z": -80,
+          "largura": 3,
+          "altura": 1.4,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "cobertura",
+          "x": 6,
+          "z": -85,
+          "largura": 3,
+          "altura": 1.4,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "cobertura",
+          "x": -6,
+          "z": -90,
+          "largura": 3,
+          "altura": 1.4,
+          "profundidade": 1.2
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": -12,
+          "z": -80,
+          "aceso": true
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": 12,
+          "z": -90,
+          "aceso": true
+        }
+      ]
+    },
+    {
+      "id": "beco",
+      "nome": "A escolha no beco",
+      "objetivo": "Objetivo: chegue ao fim do beco",
+      "checkpoint": [
+        0,
+        0,
+        -102
+      ],
+      "gatilho": {
+        "centro": [
+          0,
+          2,
+          -138
+        ],
+        "tamanho": [
+          8,
+          4,
+          4
+        ]
+      },
+      "blocos": [
+        {
+          "tipo": "predio",
+          "x": -13,
+          "z": -118,
+          "largura": 8,
+          "profundidade": 22,
+          "altura": 14,
+          "cor": "#3b2f4a",
+          "varandas": true,
+          "letreiro": "#ff4fd8"
+        },
+        {
+          "tipo": "predio",
+          "x": 13,
+          "z": -118,
+          "largura": 8,
+          "profundidade": 22,
+          "altura": 11,
+          "cor": "#4a3b2e",
+          "varandas": true,
+          "letreiro": "#ffb340"
+        },
+        {
+          "tipo": "beco",
+          "x": 0,
+          "z": -120,
+          "largura": 6,
+          "comprimento": 22,
+          "altura": 4
+        }
+      ]
+    },
+    {
+      "id": "chefe",
+      "nome": "Chefe: Marretão",
+      "objetivo": "Objetivo: derrote o Marretão",
+      "checkpoint": [
+        0,
+        0,
+        -143
+      ],
+      "blocos": [
+        {
+          "tipo": "rua",
+          "x": 0,
+          "z": -148,
+          "largura": 16,
+          "comprimento": 16,
+          "calcada": 3
+        },
+        {
+          "tipo": "muro",
+          "x": -15,
+          "z": -185,
+          "largura": 0.6,
+          "altura": 3,
+          "profundidade": 56
+        },
+        {
+          "tipo": "muro",
+          "x": 15,
+          "z": -185,
+          "largura": 0.6,
+          "altura": 3,
+          "profundidade": 56
+        },
+        {
+          "tipo": "destaque",
+          "nome": "cacamba",
+          "x": -8,
+          "z": -172
+        },
+        {
+          "tipo": "destaque",
+          "nome": "cacamba",
+          "x": 8,
+          "z": -198
+        }
+      ]
+    }
+  ],
+  "inimigos": [
+    {
+      "trecho": 3,
+      "tipo": "capanga",
+      "posicao": [
+        -8,
+        0,
+        -78
+      ]
+    },
+    {
+      "trecho": 3,
+      "tipo": "capanga",
+      "posicao": [
+        8,
+        0,
+        -84
+      ]
+    },
+    {
+      "trecho": 3,
+      "tipo": "capanga",
+      "posicao": [
+        -6,
+        0,
+        -88
+      ]
+    },
+    {
+      "trecho": 3,
+      "tipo": "capanga",
+      "posicao": [
+        6,
+        0,
+        -93
+      ]
+    },
+    {
+      "trecho": 4,
+      "tipo": "civil",
+      "posicao": [
+        -8,
+        0,
+        -133
+      ]
+    },
+    {
+      "trecho": 4,
+      "tipo": "capanga",
+      "posicao": [
+        8,
+        0,
+        -133
+      ]
+    }
+  ],
+  "chefe": {
+    "posicao": [
+      0,
+      0,
+      -190
+    ],
+    "escala": 1.8
+  }
+}

@@ -7,19 +7,27 @@ import { RAPIER, type Fisica } from './fisica';
 const GRAU = Math.PI / 180;
 
 /**
- * Câmera em terceira pessoa por cima do ombro direito.
- * Botão direito aproxima (mira). A câmera encurta se bater numa parede.
+ * Câmera em terceira pessoa por cima de um ombro (direito por padrão, V troca).
+ * Botão direito aproxima (mira). Uma esfera invisível puxa a câmera para perto
+ * quando há parede entre o Kaze e ela.
  */
 export class CameraOmbro {
   /** Ângulos do olhar, em radianos. yaw = 0 olha para -Z. */
   yaw = 0;
   pitch = -0.15;
+  /** Deslocamento do recuo ainda não devolvido (radianos). */
+  private recuo = 0;
+  /** +1 = ombro direito, -1 = ombro esquerdo. */
+  private lado = 1;
   /** 0 = normal, 1 = mirando; suavizado. */
   private fatorMira = 0;
   private pivo = new THREE.Vector3();
-  private desejada = new THREE.Vector3();
+  /** Ombro usado neste quadro (pode ser o outro, se o preferido estiver encurtado). */
+  private ladoEfetivo = 1;
   private rot = new THREE.Euler(0, 0, 0, 'YXZ');
   private q = new THREE.Quaternion();
+  private esfera = new RAPIER.Ball(config.camera.raioColisao);
+  private rotNula = { x: 0, y: 0, z: 0, w: 1 };
   /** Transição de entrada: de um enquadramento fixo até o ombro. */
   private intro: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number; t: number; duracao: number } | null = null;
 
@@ -28,6 +36,45 @@ export class CameraOmbro {
     private fisica: Fisica,
     private colisorIgnorado: Collider,
   ) {}
+
+  /** Troca de ombro (tecla V). */
+  trocarOmbro(): void {
+    this.lado = -this.lado;
+  }
+
+  /** Distância da câmera ao Kaze neste quadro (menor que o normal = parede encurtando). */
+  distanciaAtual = config.camera.distancia;
+
+  /** Ombro que está sendo usado neste quadro (direito = true). */
+  get ladoDireito(): boolean {
+    return this.ladoEfetivo > 0;
+  }
+
+  /**
+   * Para um ombro (+1 direito, -1 esquerdo): direção do pivô até a câmera e quanto
+   * dá para afastar antes de bater numa parede (a esfera não atravessa quinas).
+   */
+  private afastamento(lado: number, distancia: number): { dir: THREE.Vector3; ate: number } {
+    const vetor = new THREE.Vector3(config.camera.ombro * lado, 0, distancia).applyQuaternion(this.q);
+    const total = vetor.length();
+    const dir = vetor.divideScalar(total);
+    // shapeVel = direção (norma 1), então o tempo de impacto é a distância percorrida.
+    const hit = this.fisica.mundo.castShape(
+      this.pivo,
+      this.rotNula,
+      dir,
+      this.esfera,
+      0,
+      total,
+      true,
+      undefined,
+      undefined,
+      this.colisorIgnorado,
+    );
+    // Nunca mais perto que o raio do Kaze + folga: a câmera não entra no corpo dele.
+    const ate = hit ? Math.max(config.camera.distanciaMinima, hit.time_of_impact) : total;
+    return { dir, ate };
+  }
 
   /** Lê o mouse; rode a cada quadro para a mira responder rápido. */
   olhar(entrada: Entrada, mirando: boolean): void {
@@ -51,17 +98,19 @@ export class CameraOmbro {
     return this.intro !== null;
   }
 
-  /** Recuo da arma: sobe a mira. */
+  /**
+   * Recuo da arma: a câmera sobe um pouco a cada tiro e volta sozinha (não é
+   * acumulado no pitch, senão a mira iria para o céu depois de alguns tiros).
+   */
   recuar(graus: number): void {
-    this.pitch += graus * GRAU;
-    this.limitarPitch();
+    this.recuo += graus * GRAU;
   }
 
   private limitarPitch(): void {
     this.pitch = THREE.MathUtils.clamp(this.pitch, config.camera.pitchMinimo * GRAU, config.camera.pitchMaximo * GRAU);
   }
 
-  /** Posiciona a câmera atrás do alvo (pés do Kaze, já interpolado). */
+  /** Posiciona a câmera atrás e ao lado do alvo (pés do Kaze, já interpolado). */
   atualizar(dt: number, alvo: THREE.Vector3, mirando: boolean): void {
     const c = config.camera;
     const k = 1 - Math.exp(-c.suavizacao * dt);
@@ -74,18 +123,24 @@ export class CameraOmbro {
       this.camera.updateProjectionMatrix();
     }
 
-    this.rot.set(this.pitch, this.yaw, 0);
+    this.recuo *= Math.exp(-config.arma.retornoRecuo * dt);
+    this.rot.set(this.pitch + this.recuo, this.yaw, 0);
     this.q.setFromEuler(this.rot);
     this.pivo.set(alvo.x, alvo.y + c.altura, alvo.z);
-    this.desejada.set(c.ombro, 0, distancia).applyQuaternion(this.q).add(this.pivo);
 
-    // Encurta a câmera se houver parede entre o Kaze e ela.
-    const dir = this.desejada.clone().sub(this.pivo);
-    const total = dir.length();
-    dir.divideScalar(total);
-    const raio = new RAPIER.Ray(this.pivo, dir);
-    const hit = this.fisica.mundo.castRay(raio, total, true, undefined, undefined, this.colisorIgnorado);
-    const ate = hit ? Math.max(0.3, hit.timeOfImpact - 0.2) : total;
+    // Ombro preferido (V). Se uma parede encurta muito a câmera, tenta o outro ombro
+    // e usa o que tiver mais espaço: assim o Kaze não tampa a mira ao encostar numa quina.
+    let lado = this.lado;
+    let { dir, ate } = this.afastamento(lado, distancia);
+    if (ate < distancia * 0.75) {
+      const outro = this.afastamento(-this.lado, distancia);
+      if (outro.ate > ate + 0.5) {
+        lado = -this.lado;
+        ({ dir, ate } = outro);
+      }
+    }
+    this.ladoEfetivo = lado;
+    this.distanciaAtual = ate;
 
     this.camera.position.copy(this.pivo).addScaledVector(dir, ate);
     this.camera.quaternion.copy(this.q);

@@ -24,8 +24,14 @@ export const config = {
     velocidadeCorrer: 8.5,
     /** Velocidade andando enquanto mira com o botão direito (m/s). [ESTIMATIVA] */
     velocidadeMirando: 3,
+    /** Aceleração até a velocidade desejada, no chão (m/s²). [ESTIMATIVA] */
+    aceleracao: 36,
+    /** Desaceleração ao soltar as teclas, no chão (m/s²). [ESTIMATIVA] */
+    desaceleracao: 48,
     /** Velocidade vertical inicial do pulo (m/s). [ESTIMATIVA] */
     velocidadePulo: 8.5,
+    /** Tempo depois de sair da beirada em que o pulo ainda vale (coyote time, s). [ESTIMATIVA] */
+    tempoCoyote: 0.12,
     /** Quanto do controle horizontal sobra no ar (0 a 1). [ESTIMATIVA] */
     controleNoAr: 0.6,
     /** Altura máxima de degrau que sobe sozinho (m). */
@@ -71,11 +77,30 @@ export const config = {
     tempoRecarga: 1.6,
     /** Alcance do tiro (m). [ESTIMATIVA] */
     alcance: 120,
-    /** Espalhamento do tiro sem mirar e mirando (graus). [ESTIMATIVA] */
-    espalhamento: 2.5,
-    espalhamentoMirando: 0.6,
-    /** Recuo vertical por tiro (graus). [ESTIMATIVA] */
+    /** Dispersão do tiro em graus, por estado: parado, andando e correndo. [ESTIMATIVA] */
+    espalhamento: { parado: 0.6, andando: 1.6, correndo: 4 },
+    /** Fração da dispersão usada enquanto mira com o botão direito. [ESTIMATIVA] */
+    fatorMirando: 0.25,
+    /** Dispersão extra que cada tiro acrescenta, e o máximo dela (graus). Volta sozinha. [ESTIMATIVA] */
+    aberturaPorTiro: 0.35,
+    aberturaMaxima: 2.5,
+    /** Quanto a abertura volta por segundo (graus/s). [ESTIMATIVA] */
+    recuperacaoAbertura: 3,
+    /** Recuo vertical por tiro (graus). Volta sozinho. [ESTIMATIVA] */
     recuo: 0.6,
+    /** Velocidade com que o recuo volta (1/s; maior = volta mais rápido). [ESTIMATIVA] */
+    retornoRecuo: 12,
+  },
+
+  /** Mira e marcadores do HUD (pixels). */
+  mira: {
+    /** Distância mínima das quatro hastes do centro, parada e mirando. */
+    distanciaParada: 7,
+    distanciaMirando: 3,
+    /** Pixels de abertura por grau de dispersão. */
+    pixelsPorGrau: 9,
+    /** Tempo que o marcador de acerto fica na tela (s). */
+    tempoMarcadorAcerto: 0.18,
   },
 
   camera: {
@@ -93,6 +118,12 @@ export const config = {
     pitchMaximo: 60,
     /** Suavização da transição de mira (quanto maior, mais rápido). */
     suavizacao: 12,
+    /** Raio da esfera de colisão da câmera: ela para antes de encostar na parede (m). */
+    raioColisao: 0.25,
+    /** Distância mínima da câmera ao Kaze quando há parede atrás (m): fora do corpo dele. */
+    distanciaMinima: 0.9,
+    /** Abaixo desta distância (m), o corpo do Kaze some para não tapar a mira. */
+    distanciaOcultarKaze: 1.5,
   },
 
   entrada: {

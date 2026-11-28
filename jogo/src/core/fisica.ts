@@ -26,6 +26,41 @@ export class Fisica {
     return this.mundo.createCollider(RAPIER.ColliderDesc.cuboid(largura / 2, altura / 2, profundidade / 2), corpo);
   }
 
+  /**
+   * Caixa fixa girada em volta do eixo X (rampas). `angulo` em radianos:
+   * positivo inclina o lado -Z para cima.
+   */
+  caixaInclinada(
+    x: number,
+    y: number,
+    z: number,
+    largura: number,
+    espessura: number,
+    comprimento: number,
+    angulo: number,
+  ): RAPIER.Collider {
+    const corpo = this.mundo.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed()
+        .setTranslation(x, y, z)
+        .setRotation({ x: Math.sin(angulo / 2), y: 0, z: 0, w: Math.cos(angulo / 2) }),
+    );
+    return this.mundo.createCollider(
+      RAPIER.ColliderDesc.cuboid(largura / 2, espessura / 2, comprimento / 2),
+      corpo,
+    );
+  }
+
+  /** Cilindro fixo com eixo vertical e base em `y` (centro em x, z). */
+  cilindroFixo(x: number, y: number, z: number, raio: number, altura: number): RAPIER.Collider {
+    const corpo = this.mundo.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y + altura / 2, z));
+    return this.mundo.createCollider(RAPIER.ColliderDesc.cylinder(altura / 2, raio), corpo);
+  }
+
+  /** Remove um colisor (alvo abatido, portão aberto). */
+  remover(colisor: RAPIER.Collider): void {
+    this.mundo.removeCollider(colisor, true);
+  }
+
   liberar(): void {
     this.mundo.free();
   }

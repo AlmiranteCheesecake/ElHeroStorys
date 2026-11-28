@@ -12,8 +12,20 @@ export interface Acerto {
   dano: number;
 }
 
+/** Como o Kaze está agora, para a dispersão e a origem do tiro. */
+export interface EstadoTiro {
+  mirando: boolean;
+  correndo: boolean;
+  andando: boolean;
+  /** Ponta do cano, no mundo. */
+  boca: THREE.Vector3;
+}
+
 /**
- * Fuzil do Kaze: tiro por raio (hitscan) saindo do centro da tela.
+ * Fuzil do Kaze. Tiro por raio com correção de paralaxe:
+ * 1. Um raio sai do centro da tela (é ali que a mira aponta) e acha o ponto do impacto.
+ * 2. Outro raio sai da ponta do cano até esse ponto, e é ele que causa o dano.
+ * Assim o tiro sai da arma e cai onde a mira está, mesmo com a câmera de lado.
  * Botão esquerdo atira (segurar = automático), R recarrega.
  */
 export class Arma {
@@ -21,6 +33,10 @@ export class Arma {
   reserva = config.arma.reserva;
   /** Segundos restantes da recarga (0 = pronta). */
   recarregando = 0;
+  /** Dispersão atual em graus (a mira usa para abrir e fechar). */
+  dispersao = 0;
+  /** Dispersão extra acumulada pelos tiros, que volta sozinha. */
+  private abertura = 0;
   private desdeUltimoTiro = Infinity;
 
   aoAtirar: () => void = () => {};
@@ -31,9 +47,11 @@ export class Arma {
     private colisorDono: Collider,
   ) {}
 
-  passo(dt: number, entrada: Entrada, camera: THREE.Camera, mirando: boolean): void {
+  passo(dt: number, entrada: Entrada, camera: THREE.Camera, estado: EstadoTiro): void {
     const a = config.arma;
     this.desdeUltimoTiro += dt;
+    this.abertura = Math.max(0, this.abertura - a.recuperacaoAbertura * dt);
+    this.dispersao = this.dispersaoBase(estado) + this.abertura;
 
     if (this.recarregando > 0) {
       this.recarregando -= dt;
@@ -55,26 +73,46 @@ export class Arma {
     if (entrada.segurando('Mouse0') && this.pente > 0 && this.desdeUltimoTiro >= 1 / a.cadencia) {
       this.desdeUltimoTiro = 0;
       this.pente--;
-      this.atirar(camera, mirando);
+      this.abertura = Math.min(a.aberturaMaxima, this.abertura + a.aberturaPorTiro);
+      this.atirar(camera, estado);
     }
   }
 
-  private atirar(camera: THREE.Camera, mirando: boolean): void {
+  /** Dispersão sem a abertura dos tiros: depende de parado, andando, correndo e de mirar. */
+  private dispersaoBase(e: EstadoTiro): number {
+    const s = config.arma.espalhamento;
+    const base = e.correndo ? s.correndo : e.andando ? s.andando : s.parado;
+    return e.mirando ? base * config.arma.fatorMirando : base;
+  }
+
+  private atirar(camera: THREE.Camera, estado: EstadoTiro): void {
     const a = config.arma;
     const origem = camera.getWorldPosition(new THREE.Vector3());
     const dir = camera.getWorldDirection(new THREE.Vector3());
 
     // Espalhamento aleatório dentro de um cone.
-    const cone = (mirando ? a.espalhamentoMirando : a.espalhamento) * GRAU;
+    const cone = this.dispersao * GRAU;
     const eixo = new THREE.Vector3().randomDirection().cross(dir).normalize();
     dir.applyAxisAngle(eixo, Math.random() * cone);
 
     this.aoAtirar();
-    const raio = new RAPIER.Ray(origem, dir);
-    const hit = this.fisica.mundo.castRay(raio, a.alcance, true, undefined, undefined, this.colisorDono);
+
+    // 1. Onde a mira aponta: o primeiro obstáculo no centro da tela (ou o alcance).
+    const centro = new RAPIER.Ray(origem, dir);
+    const hitCentro = this.fisica.mundo.castRay(centro, a.alcance, true, undefined, undefined, this.colisorDono);
+    const ponto = origem.clone().addScaledVector(dir, hitCentro ? hitCentro.timeOfImpact : a.alcance);
+
+    // 2. Do cano até esse ponto: é este raio que acerta.
+    const boca = estado.boca;
+    const ate = ponto.clone().sub(boca);
+    const distancia = ate.length();
+    if (distancia < 0.05) return;
+    ate.divideScalar(distancia);
+    const raio = new RAPIER.Ray(boca, ate);
+    const hit = this.fisica.mundo.castRay(raio, distancia + 0.05, true, undefined, undefined, this.colisorDono);
     if (hit) {
       this.aoAcertar({
-        ponto: origem.addScaledVector(dir, hit.timeOfImpact),
+        ponto: boca.clone().addScaledVector(ate, hit.timeOfImpact),
         colisor: hit.collider,
         dano: a.dano,
       });

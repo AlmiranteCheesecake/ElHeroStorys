@@ -1,41 +1,43 @@
 import * as THREE from 'three';
-import { Arma } from '../armas/arma';
-import { config } from '../data/config';
+import { Arma, type Acerto } from '../armas/arma';
 import { CameraOmbro } from '../core/cameraOmbro';
 import type { Estado } from '../core/estados';
 import { Fisica } from '../core/fisica';
 import type { Jogo } from '../core/jogo';
+import { config } from '../data/config';
 import { Kaze } from '../personagens/kaze';
 import { botoes, el } from '../ui/tela';
 import type { DadosFase, DadosQuadrinhos } from '../ui/telas';
-
-/**
- * Trechos da Fase 1, na ordem da nota de wireframes. Cada um tem um
- * checkpoint (onde o Kaze nasce ao entrar ou ao voltar da Derrota).
- * Greybox: o mapa é uma faixa ao longo de -Z, um trecho depois do outro.
- */
-export const TRECHOS = [
-  { id: 'tutorial', nome: 'Tutorial (telhado)', checkpoint: new THREE.Vector3(0, 0, 0) },
-  { id: 'muro', nome: 'O muro (jetpack)', checkpoint: new THREE.Vector3(0, 0, -40) },
-  { id: 'tiroteio', nome: 'Tiroteio longo (escudo de balas)', checkpoint: new THREE.Vector3(0, 0, -80) },
-  { id: 'beco', nome: 'A escolha no beco', checkpoint: new THREE.Vector3(0, 0, -140) },
-  { id: 'chefe', nome: 'Chefe: Marretão', checkpoint: new THREE.Vector3(0, 0, -180) },
-] as const;
+import { Cidade } from './cidade/gerador';
+import type { Parte } from './cidade/pecas';
+import { Hud } from './hud';
+import { LAYOUT, type Vec3 } from './layout';
+import { Tutorial } from './tutorial';
 
 /** Altura abaixo da qual o Kaze morre por queda. */
 const LIMITE_QUEDA = -20;
 
+/**
+ * Fase 1 (Capítulo 1). A montagem vem de src/data/fase1.json (trechos, alvos,
+ * dicas, inimigos, chefe) pela Cidade; aqui ficam o Kaze, a câmera, a arma,
+ * o HUD, o tutorial do telhado e a troca de trechos pelos gatilhos.
+ */
 export class Fase1 implements Estado {
   readonly nome = 'Fase1' as const;
 
   private cena: THREE.Scene | null = null;
   private fisica: Fisica | null = null;
+  private cidade: Cidade | null = null;
   private kaze: Kaze | null = null;
   private camera: CameraOmbro | null = null;
   private arma: Arma | null = null;
+  private hud: Hud | null = null;
+  private tutorial: Tutorial | null = null;
   private ui: HTMLElement | null = null;
-  private tituloTrecho: HTMLElement | null = null;
-  private hud: HTMLElement | null = null;
+  /** Colisor (handle) -> id do alvo de treino. */
+  private alvos = new Map<number, string>();
+  private alvosVivos = new Set<string>();
+  private barreiraAberta = false;
   private marcas: THREE.Mesh[] = [];
   private trecho = 0;
   private ativa = false;
@@ -47,17 +49,17 @@ export class Fase1 implements Estado {
     this.fisica = new Fisica();
     this.cena = this.montarCena(this.fisica);
 
-    const inicio = TRECHOS[this.trecho].checkpoint;
-    this.kaze = new Kaze(this.fisica, inicio);
+    this.kaze = new Kaze(this.fisica, this.checkpointDe(this.trecho));
     this.cena.add(this.kaze.malha);
     this.camera = new CameraOmbro(this.jogo.motor.camera, this.fisica, this.kaze.colisor);
     this.arma = new Arma(this.fisica, this.kaze.colisor);
     this.arma.aoAtirar = () => this.camera?.recuar(config.arma.recuo);
-    this.arma.aoAcertar = ({ ponto }) => this.marcar(ponto);
+    this.arma.aoAcertar = (acerto) => this.aoAcertar(acerto);
 
     // Vindo da abertura: a câmera começa no enquadramento do último quadro.
     const intro = (dados as DadosFase | undefined)?.intro;
     if (intro) {
+      const inicio = this.checkpointDe(this.trecho);
       const [px, py, pz] = intro.posicao;
       const [ax, ay, az] = intro.alvo;
       this.camera.iniciarIntro(
@@ -77,6 +79,14 @@ export class Fase1 implements Estado {
     this.jogo.audio.pararMusica();
     this.montarUi();
     this.ativa = true;
+    this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
+
+    if (this.trecho === 0) {
+      this.iniciarTutorial(); // troca o objetivo para o do tutorial
+    } else {
+      // Voltou de um checkpoint depois do telhado: a saída já está aberta.
+      this.removerBarreira();
+    }
   }
 
   sair(): void {
@@ -84,6 +94,11 @@ export class Fase1 implements Estado {
     this.jogo.entrada.soltarMouse();
     this.ui?.remove();
     this.ui = null;
+    this.hud = null;
+    this.tutorial = null;
+    this.alvos.clear();
+    this.alvosVivos.clear();
+    this.barreiraAberta = false;
     this.cena?.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
@@ -91,9 +106,12 @@ export class Fase1 implements Estado {
       }
     });
     this.cena = null;
+    this.cidade = null;
     this.fisica?.liberar();
     this.fisica = null;
     this.kaze = null;
+    this.camera = null;
+    this.arma = null;
     this.marcas = [];
     this.jogo.posicaoKaze = null;
     this.jogo.infoDepuracao = '';
@@ -120,87 +138,127 @@ export class Fase1 implements Estado {
   passoFixo(dt: number): void {
     if (!this.fisica || !this.kaze || !this.camera || !this.arma) return;
     const entrada = this.jogo.entrada;
-    const mirando = this.jogando && entrada.segurando('Mouse2');
+    const jogando = this.jogando;
+    const mirando = jogando && entrada.segurando('Mouse2');
+
+    if (jogando && entrada.apertou('KeyV')) this.camera.trocarOmbro();
 
     this.kaze.aplicarConfig();
-    if (this.jogando) {
+    if (jogando) {
       this.kaze.passo(dt, entrada, this.camera.yaw, mirando);
-      this.arma.passo(dt, entrada, this.jogo.motor.camera, mirando);
+      this.arma.passo(dt, entrada, this.jogo.motor.camera, {
+        mirando,
+        correndo: this.kaze.correndo,
+        andando: this.kaze.andando,
+        boca: this.kaze.boca(this.camera.yaw),
+      });
     } else {
       this.kaze.congelar();
     }
     this.fisica.passo(dt);
 
-    if (this.kaze.vida <= 0 || this.kaze.posicaoVisual.y < LIMITE_QUEDA) {
-      this.jogo.maquina.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase);
+    if (jogando && this.tutorial) {
+      this.tutorial.passo(dt, {
+        posicao: this.kaze.posicao,
+        yaw: this.camera.yaw,
+        andando: this.kaze.andando,
+        correndo: this.kaze.correndo,
+        pulou: this.kaze.pulou,
+        mirando,
+        recarregando: this.arma.recarregando > 0,
+      });
     }
+
+    if (this.kaze.vida <= 0 || this.kaze.posicao.y < LIMITE_QUEDA) {
+      this.jogo.maquina.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase);
+      return;
+    }
+    if (this.verificarGatilho(this.kaze.posicao)) return;
   }
 
   atualizar(dt: number, alfa: number): void {
-    if (!this.kaze || !this.camera || !this.arma) return;
+    if (!this.kaze || !this.camera || !this.arma || !this.hud) return;
     const entrada = this.jogo.entrada;
     const mirando = this.jogando && entrada.segurando('Mouse2');
     if (this.jogando) this.camera.olhar(entrada, mirando);
 
     this.kaze.interpolar(alfa, this.camera.yaw);
     this.camera.atualizar(dt, this.kaze.posicaoVisual, mirando);
+    // Câmera encostada no Kaze (quina, parede): some o corpo dele para não tapar a mira.
+    this.kaze.malha.visible = this.camera.distanciaAtual >= config.camera.distanciaOcultarKaze;
 
     // Marcas de tiro somem aos poucos.
     for (const m of this.marcas) m.scale.multiplyScalar(Math.exp(-dt * 1.5));
 
     const k = this.kaze;
     const a = this.arma;
+    const escudo =
+      k.escudoAtivo > 0 ? `ativo ${k.escudoAtivo.toFixed(1)}s` : k.escudoRecarga > 0 ? `${k.escudoRecarga.toFixed(1)}s` : 'pronto';
+    this.hud.atualizar(dt, {
+      vida: k.vida / config.kaze.vidaMaxima,
+      jetpack: k.combustivel / config.jetpack.combustivelMaximo,
+      escudo,
+      pente: a.pente,
+      reserva: a.reserva,
+      recarregando: a.recarregando > 0,
+      dispersao: a.dispersao,
+      mirando,
+    });
+
     this.jogo.posicaoKaze = k.posicaoVisual;
-    const escudo = k.escudoAtivo > 0 ? `ativo ${k.escudoAtivo.toFixed(1)}s` : k.escudoRecarga > 0 ? `${k.escudoRecarga.toFixed(1)}s` : 'pronto';
-    const municao = a.recarregando > 0 ? 'recarregando' : `${a.pente} / ${a.reserva}`;
-    if (this.hud) {
-      this.hud.textContent = `Vida ${k.vida}   Jetpack ${Math.round((k.combustivel / config.jetpack.combustivelMaximo) * 100)}%   Escudo (Q) ${escudo}   ${municao}`;
-    }
     this.jogo.infoDepuracao = [
-      `Trecho  ${TRECHOS[this.trecho].id}`,
+      `Trecho  ${LAYOUT.trechos[this.trecho].id}`,
       `Chão    ${k.noChao ? 'sim' : 'não'}${k.usandoJetpack ? ' (jetpack)' : ''}`,
+      `Veloc.  ${k.velocidadeHorizontal.toFixed(1)} m/s`,
+      `Ombro   ${this.camera.ladoDireito ? 'direito' : 'esquerdo'}`,
       `Mouse   ${entrada.travado ? 'travado' : 'livre'}`,
     ].join('\n');
   }
 
-  private irParaTrecho(i: number): void {
-    if (i >= TRECHOS.length) {
+  /** Pedaço do mapa onde o Kaze nasce no trecho (o primeiro usa a posição inicial do layout). */
+  private checkpointDe(i: number): THREE.Vector3 {
+    const v: Vec3 = i === 0 ? LAYOUT.kaze.inicio : (LAYOUT.trechos[i].checkpoint ?? LAYOUT.kaze.inicio);
+    return new THREE.Vector3(...v);
+  }
+
+  /** Entrar numa caixa de gatilho passa para o trecho seguinte. Devolve true se trocou de tela. */
+  private verificarGatilho(pos: THREE.Vector3): boolean {
+    const g = LAYOUT.trechos[this.trecho].gatilho;
+    if (!g) return false;
+    const [cx, cy, cz] = g.centro;
+    const [tx, ty, tz] = g.tamanho;
+    const dentro =
+      Math.abs(pos.x - cx) <= tx / 2 && Math.abs(pos.y - cy) <= ty / 2 && Math.abs(pos.z - cz) <= tz / 2;
+    return dentro ? this.avancarTrecho() : false;
+  }
+
+  /** Vai para o próximo trecho sem teleportar (o gatilho já está do lado seguinte). */
+  private avancarTrecho(): boolean {
+    this.trecho++;
+    if (this.trecho >= LAYOUT.trechos.length) {
+      this.jogo.maquina.trocar('Quadrinhos', { qual: 'final' } satisfies DadosQuadrinhos);
+      return true;
+    }
+    if (this.trecho === 1) this.encerrarTutorial();
+    this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
+    return false;
+  }
+
+  /** Botão de teste: pula para o próximo trecho e teleporta o Kaze para o checkpoint dele. */
+  private pularTrecho(): void {
+    if (this.trecho + 1 >= LAYOUT.trechos.length) {
       this.jogo.maquina.trocar('Quadrinhos', { qual: 'final' } satisfies DadosQuadrinhos);
       return;
     }
-    this.trecho = i;
-    this.kaze?.teleportar(TRECHOS[i].checkpoint);
-    if (this.tituloTrecho) this.tituloTrecho.textContent = `Fase 1: ${TRECHOS[i].nome}`;
+    this.avancarTrecho();
+    this.kaze?.teleportar(this.checkpointDe(this.trecho));
   }
 
-  private montarUi(): void {
-    const m = this.jogo.maquina;
-    this.ui = el('section', 'tela tela-fase');
-    this.tituloTrecho = el('h1', 'titulo-fase', `Fase 1: ${TRECHOS[this.trecho].nome}`);
-    const ajuda = el(
-      'p',
-      'ajuda-fase',
-      'Clique na tela para jogar. WASD anda, Shift corre, Espaço pula (segure no ar: jetpack), botão direito mira, botão esquerdo atira, R recarrega, Q escudo, Esc pausa, F1 depuração.',
-    );
-    this.hud = el('div', 'hud');
-    this.ui.append(
-      this.tituloTrecho,
-      ajuda,
-      botoes(this.jogo, [
-        { texto: 'Próximo trecho', acao: () => this.irParaTrecho(this.trecho + 1) },
-        { texto: 'Morrer (teste)', acao: () => m.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase) },
-      ]),
-      this.hud,
-      el('div', 'mira'),
-    );
-    this.jogo.ui.append(this.ui);
-  }
-
-  /** Greybox: só caixas e cápsulas. Nenhum asset do jogo original. */
+  /** Monta a cena inteira a partir do layout: luz, chão, cidade, inimigos e chefe. */
   private montarCena(fisica: Fisica): THREE.Scene {
     const cena = new THREE.Scene();
     cena.background = new THREE.Color(0x10142a);
-    cena.fog = new THREE.Fog(0x10142a, 40, 160);
+    cena.fog = new THREE.Fog(0x10142a, 50, 170);
 
     cena.add(new THREE.HemisphereLight(0x8aa0ff, 0x302020, 0.8));
     const lua = new THREE.DirectionalLight(0xcfd8ff, 1.6);
@@ -210,70 +268,95 @@ export class Fase1 implements Estado {
     Object.assign(lua.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 150 });
     cena.add(lua);
 
-    const materiais = {
-      chao: new THREE.MeshStandardMaterial({ color: 0x3a3f4f, roughness: 0.9 }),
-      caixa: new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.8 }),
-      muro: new THREE.MeshStandardMaterial({ color: 0x6b6f7d, roughness: 0.9 }),
-      alvo: new THREE.MeshStandardMaterial({ color: 0xff4d4d, emissive: 0xff2020, emissiveIntensity: 0.6 }),
-      fogo: new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0xff7a1a, emissiveIntensity: 3 }),
-      capanga: new THREE.MeshStandardMaterial({ color: 0xc23b3b }),
-      chefe: new THREE.MeshStandardMaterial({ color: 0x7a2fd0 }),
-      civil: new THREE.MeshStandardMaterial({ color: 0xe0d060 }),
-    };
+    // Chão contínuo de todos os trechos (40 m de largura, de z=15 a z=-215).
+    const chao = new THREE.Mesh(
+      new THREE.BoxGeometry(40, 1, 230),
+      new THREE.MeshStandardMaterial({ color: 0x3a3f4f, roughness: 0.9 }),
+    );
+    chao.position.set(0, -0.5, -100);
+    chao.receiveShadow = true;
+    cena.add(chao);
+    fisica.caixaFixa(0, -0.5, -100, 40, 1, 230);
 
-    /** Caixa visual + colisor fixo. (x, z) é o centro; y é a base. */
-    const caixa = (x: number, y: number, z: number, w: number, h: number, d: number, mat: THREE.Material) => {
-      const malha = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      malha.position.set(x, y + h / 2, z);
-      malha.castShadow = true;
-      malha.receiveShadow = true;
-      cena.add(malha);
-      fisica.caixaFixa(x, y + h / 2, z, w, h, d);
-      return malha;
-    };
-
-    /** Cápsula provisória para personagens que ainda não existem (capangas, civil, chefe). */
-    const capsula = (x: number, z: number, mat: THREE.Material, escala = 1) => {
-      const malha = new THREE.Mesh(new THREE.CapsuleGeometry(0.4 * escala, 1 * escala, 6, 12), mat);
-      malha.position.set(x, 0.9 * escala, z);
-      malha.castShadow = true;
-      cena.add(malha);
-      fisica.caixaFixa(x, 0.9 * escala, z, 0.8 * escala, 1.8 * escala, 0.8 * escala);
-    };
-
-    // Chão contínuo de todos os trechos.
-    caixa(0, -1, -100, 40, 1, 230, materiais.chao);
-
-    // Tutorial: alvos e um degrau para pular.
-    caixa(-4, 0, -12, 1, 1, 1, materiais.alvo);
-    caixa(0, 0, -14, 1, 1, 1, materiais.alvo);
-    caixa(4, 0, -12, 1, 1, 1, materiais.alvo);
-    caixa(0, 0, -6, 4, 0.8, 2, materiais.caixa);
-
-    // O muro: alto demais para o pulo, pede o jetpack.
-    caixa(0, 0, -55, 40, 6, 2, materiais.muro);
-
-    // Tiroteio: coberturas e capangas.
-    for (let i = 0; i < 8; i++) {
-      caixa(i % 2 ? -6 : 6, 0, -90 - i * 5, 3, 1.4, 1.2, materiais.caixa);
-    }
-    for (let i = 0; i < 5; i++) capsula(-8 + i * 4, -125, materiais.capanga);
-    // Barris em chamas para testar o bloom.
-    caixa(-12, 0, -100, 1, 1.2, 1, materiais.fogo);
-    caixa(12, 0, -115, 1, 1.2, 1, materiais.fogo);
-
-    // Beco: duas saídas (civil à esquerda, gângsters à direita).
-    caixa(-3, 0, -150, 1, 4, 14, materiais.muro);
-    caixa(3, 0, -150, 1, 4, 14, materiais.muro);
-    capsula(-8, -158, materiais.civil);
-    capsula(8, -158, materiais.capanga);
-
-    // Chefe: arena e o Marretão provisório (cápsula grande).
-    capsula(0, -200, materiais.chefe, 1.8);
-    caixa(-15, 0, -195, 1, 3, 30, materiais.muro);
-    caixa(15, 0, -195, 1, 3, 30, materiais.muro);
-
+    this.cidade = new Cidade(cena, fisica);
+    LAYOUT.trechos.forEach((t, i) => {
+      this.cidade?.construir(t.blocos);
+      this.cidade?.inimigos(LAYOUT.inimigos, i);
+    });
+    this.cidade.chefe(LAYOUT.chefe.posicao, LAYOUT.chefe.escala);
     return cena;
+  }
+
+  private iniciarTutorial(): void {
+    const t = LAYOUT.tutorial;
+    for (const a of t.alvos) {
+      const parte = this.cidade!.alvo(a);
+      this.alvosVivos.add(a.id);
+      for (const c of parte.colisores) this.alvos.set(c.handle, a.id);
+    }
+    this.tutorial = new Tutorial(this.hud!, t, t.alvos.length);
+    this.tutorial.aoAlvosCompletos = () => this.removerBarreira();
+    this.tutorial.iniciar();
+  }
+
+  /** Tira o que sobrou do tutorial (alvos e dica) quando o jogador sai do telhado. */
+  private encerrarTutorial(): void {
+    if (!this.tutorial) return;
+    this.tutorial = null;
+    this.hud?.mostrarDica(null);
+    for (const id of this.alvosVivos) {
+      const parte = this.cidade?.partes.get(id);
+      if (parte) this.removerParte(parte);
+    }
+    this.alvosVivos.clear();
+    this.removerBarreira();
+  }
+
+  private aoAcertar({ ponto, colisor }: Acerto): void {
+    this.marcar(ponto);
+    this.hud?.marcarAcerto();
+    const id = this.alvos.get(colisor.handle);
+    if (id && this.alvosVivos.has(id)) this.abaterAlvo(id);
+  }
+
+  private abaterAlvo(id: string): void {
+    this.alvosVivos.delete(id);
+    const parte = this.cidade?.partes.get(id);
+    if (parte) this.removerParte(parte);
+    this.tutorial?.alvoAbatido();
+  }
+
+  /** Abre a saída do telhado (a barreira some). */
+  private removerBarreira(): void {
+    if (this.barreiraAberta) return;
+    this.barreiraAberta = true;
+    const parte = this.cidade?.partes.get(LAYOUT.tutorial.barreiraId);
+    if (parte) this.removerParte(parte);
+  }
+
+  private removerParte(parte: Parte): void {
+    for (const m of parte.malhas) {
+      this.cena?.remove(m);
+      m.geometry.dispose();
+    }
+    for (const c of parte.colisores) this.fisica?.remover(c);
+    parte.malhas = [];
+    parte.colisores = [];
+  }
+
+  private montarUi(): void {
+    const m = this.jogo.maquina;
+    this.ui = el('section', 'tela tela-fase');
+    this.hud = new Hud(this.ui);
+    const teste = el('div', 'hud-teste');
+    teste.append(
+      botoes(this.jogo, [
+        { texto: 'Próximo trecho', acao: () => this.pularTrecho() },
+        { texto: 'Morrer (teste)', acao: () => m.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase) },
+      ]),
+    );
+    this.ui.append(teste);
+    this.jogo.ui.append(this.ui);
   }
 
   private marcar(ponto: THREE.Vector3): void {
