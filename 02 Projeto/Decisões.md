@@ -7,6 +7,12 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-27 · Inimigos e tiroteio: IA por estados, grade de navegação e ondas
+- **Decisão:** dois tipos de capanga com cápsula vermelha provisória. O atirador usa coberturas do mapa (pontos `cobertura_XX` escolhidos onde o Kaze não enxerga, por raio) e sai em rajadas com brilho de aviso. O corpo a corpo com taco persegue e bate depois de um aviso. Movimento por grade de navegação (A* sobre células de 0,5 m marcadas com uma esfera de teste no Rapier), não por navmesh: a rua é simples e a grade é mais previsível. Balas e faíscas vêm de pool; a bala é checada por raio a cada passo, então não atravessa parede. Tiro na cabeça (acima de 1,45 m) dá 2,5x. Barril em chamas dá dano por segundo e ignora o escudo. Três ondas, disparadas ao cruzar a linha do gatilho; o checkpoint de cada onda fica antes dela.
+- **Consequências:** os números estão em `config.ts`. No teste automático (bot), as três ondas foram vencidas numa tentativa com 4 mortes, 4,4 min de jogo no total; numa segunda tentativa o limite de 9 min reais acabou antes do fim. O bot não é um jogador, então isso não diz o tempo de um humano. Balanceamento ainda é provisório.
+
+---
+
 ## 2026-11-27 · Fase 1: layout em JSON, cidade por código, câmera de ombro e tutorial no telhado
 - **Decisão:** o layout da fase (trechos, checkpoints, alvos, dicas, inimigos, chefe) fica em `jogo/src/data/fase1.json`. A cidade é montada por código em `jogo/src/fase/cidade/` a partir de peças simples com parâmetros (prédio com janelas, varandas, letreiro e parapeito; rua; muro; beco; rampa; cobertura; destaques). Os trechos 2 a 5 são blocos simples. Destaques (barril, caixa d'água, carro, caçamba) são caixas e cilindros com o nome e o tamanho do GLB que vai entrar depois.
 - **Câmera:** ombro direito, tecla V troca. A colisão é por esfera, não por raio, para não atravessar quinas. Se a parede encurta a câmera, ela tenta o outro ombro; abaixo de 1,5 m do Kaze, o corpo dele some para não tapar a mira.

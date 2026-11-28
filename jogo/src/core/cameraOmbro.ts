@@ -115,6 +115,11 @@ export class CameraOmbro {
   }
 
   /** Posiciona a câmera atrás e ao lado do alvo (pés do Kaze, já interpolado). */
+  /** Ângulos atuais do olhar (para a depuração). */
+  get angulos(): { yaw: number; pitch: number } {
+    return { yaw: this.yaw, pitch: this.pitch + this.recuo };
+  }
+
   /** Pousou depois de uma queda forte: a câmera treme para baixo e volta. */
   impactar(forca: number): void {
     this.impacto = Math.min(0.4, this.impacto + forca);

@@ -35,6 +35,9 @@ export class Hud {
   private municao = el('span', 'hud-municao');
   private mira = el('div', 'mira');
   private acerto = el('div', 'acerto');
+  /** Borda vermelha que mostra de onde veio o tiro. */
+  private danoEl = el('div', 'dano-direcao');
+  private tempoDano = 0;
   private tempoAcerto = 0;
   private ultimoGap = -1;
 
@@ -69,7 +72,7 @@ export class Hud {
     );
     this.acerto.append(el('i', 'x-a'), el('i', 'x-b'));
 
-    this.raiz.append(objetivo, this.dica, vida, arma, this.mira, this.acerto);
+    this.raiz.append(this.danoEl, objetivo, this.dica, vida, arma, this.mira, this.acerto);
     pai.append(this.raiz);
   }
 
@@ -93,8 +96,15 @@ export class Hud {
   }
 
   /** Marcador "x" no centro quando um tiro pega. */
-  marcarAcerto(): void {
+  marcarAcerto(cabeca = false): void {
     this.tempoAcerto = config.mira.tempoMarcadorAcerto;
+    this.acerto.classList.toggle('cabeca', cabeca);
+  }
+
+  /** Tiro recebido: a borda do lado de onde veio acende (0 = frente, +π/2 = direita). */
+  indicarDano(angulo: number): void {
+    this.danoEl.style.setProperty('--ang', `${angulo}rad`);
+    this.tempoDano = 0.8;
   }
 
   atualizar(dt: number, d: DadosHud): void {
@@ -112,6 +122,8 @@ export class Hud {
       this.ultimoGap = gap;
     }
 
+    this.tempoDano = Math.max(0, this.tempoDano - dt);
+    this.danoEl.style.opacity = String(this.tempoDano / 0.8);
     this.tempoAcerto = Math.max(0, this.tempoAcerto - dt);
     this.acerto.classList.toggle('visivel', this.tempoAcerto > 0);
   }

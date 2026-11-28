@@ -721,3 +721,14 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .quadro, .entrada-zoom .quadro-arte, .gancho { animation-duration: 0.01s; }
 }
+
+/* ---------- Dano recebido: borda vermelha girada para o lado do tiro (hud.ts) ---------- */
+.dano-direcao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(var(--ang, 0rad));
+  background: linear-gradient(to bottom, rgba(255, 40, 40, 0.6), rgba(255, 40, 40, 0) 30%);
+}
+.acerto.cabeca i { background: #ffd23a; }

@@ -11,6 +11,7 @@ import type { DadosFase, DadosQuadrinhos } from '../ui/telas';
 import { Cidade } from './cidade/gerador';
 import type { Parte } from './cidade/pecas';
 import { Hud } from './hud';
+import { Combate } from './combate';
 import { LAYOUT, type Vec3 } from './layout';
 import { Tutorial } from './tutorial';
 import { settings } from '../core/settings';
@@ -42,6 +43,9 @@ export class Fase1 implements Estado {
   private barreiraAberta = false;
   private marcas: THREE.Mesh[] = [];
   private fumaca: Fumaca | null = null;
+  private combate: Combate | null = null;
+  /** Tempo de jogo na fase, em segundos (só conta com o mouse travado). */
+  private tempoFase = 0;
   /** Dica do trecho (ex.: jetpack no muro): mostrada ao se aproximar, até usar o jetpack. */
   private dicaFeita = false;
   private dicaAtiva = false;
@@ -56,7 +60,9 @@ export class Fase1 implements Estado {
     this.cena = this.montarCena(this.fisica);
     this.fumaca = new Fumaca(this.cena);
 
-    this.kaze = new Kaze(this.fisica, this.checkpointDe(this.trecho));
+    const onda = (dados as DadosFase | undefined)?.onda;
+    this.kaze = new Kaze(this.fisica, this.checkpointDe(this.trecho, onda));
+    this.tempoFase = 0;
     this.cena.add(this.kaze.malha);
     this.camera = new CameraOmbro(this.jogo.motor.camera, this.fisica, this.kaze.colisor);
     this.arma = new Arma(this.fisica, this.kaze.colisor);
@@ -87,6 +93,7 @@ export class Fase1 implements Estado {
     this.montarUi();
     this.ativa = true;
     this.aplicarTrecho();
+    this.criarCombate(onda ?? 0);
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
 
     if (this.trecho === 0) {
@@ -115,6 +122,8 @@ export class Fase1 implements Estado {
     });
     this.fumaca?.liberar();
     this.fumaca = null;
+    this.combate?.projeteis.liberar();
+    this.combate = null;
     this.cena = null;
     this.cidade = null;
     this.fisica?.liberar();
@@ -165,6 +174,10 @@ export class Fase1 implements Estado {
     } else {
       this.kaze.congelar();
     }
+    if (jogando) {
+      this.tempoFase += dt;
+      this.combate?.passo(dt, this.camera.yaw);
+    }
     this.fisica.passo(dt);
 
     // Pouso forte: tremor da câmera (se a opção Tremor de tela estiver ligada).
@@ -184,7 +197,7 @@ export class Fase1 implements Estado {
     }
 
     if (this.kaze.vida <= 0 || this.kaze.posicao.y < LIMITE_QUEDA) {
-      this.jogo.maquina.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase);
+      this.jogo.maquina.trocar('Derrota', this.dadosDerrota());
       return;
     }
     this.atualizarDicaTrecho();
@@ -197,6 +210,7 @@ export class Fase1 implements Estado {
     const mirando = this.jogando && entrada.segurando('Mouse2');
     if (this.jogando) this.camera.olhar(entrada, mirando);
 
+    this.combate?.atualizarVisual(dt);
     this.kaze.interpolar(alfa, this.camera.yaw);
     this.kaze.atualizarEfeitos(dt);
     this.camera.atualizar(dt, this.kaze.posicaoVisual, mirando, this.kaze.usandoJetpack);
@@ -228,11 +242,52 @@ export class Fase1 implements Estado {
     this.jogo.posicaoKaze = k.posicaoVisual;
     this.jogo.infoDepuracao = [
       `Trecho  ${LAYOUT.trechos[this.trecho].id}`,
+      `Tempo    ${this.tempoFase.toFixed(1)} s`,
+      `Inimigos ${this.combate?.vivos ?? 0} vivos`,
+      `Alvo    ${(() => { const q = this.combate?.maisProximo(k.posicaoVisual); return q ? `${q.x.toFixed(2)}, ${q.y.toFixed(2)}, ${q.z.toFixed(2)}` : '-'; })()}`,
+      `Mira    yaw ${(this.camera.angulos.yaw * 57.2958).toFixed(1)} pitch ${(this.camera.angulos.pitch * 57.2958).toFixed(1)}`,
       `Chão    ${k.noChao ? 'sim' : 'não'}${k.usandoJetpack ? ' (jetpack)' : ''}`,
       `Veloc.  ${k.velocidadeHorizontal.toFixed(1)} m/s`,
       `Ombro   ${this.camera.ladoDireito ? 'direito' : 'esquerdo'}`,
       `Mouse   ${entrada.travado ? 'travado' : 'livre'}`,
     ].join('\n');
+  }
+
+  /** Dados para a Derrota voltar ao checkpoint certo (trecho e onda do tiroteio). */
+  private dadosDerrota(): DadosFase {
+    return { trecho: this.trecho, onda: this.combate?.proxima };
+  }
+
+  /** Combate do trecho (ondas do tiroteio), se o trecho tiver ondas. */
+  private criarCombate(inicio: number): void {
+    this.combate = null;
+    const t = LAYOUT.trechos[this.trecho];
+    const ondas = t.ondas;
+    if (!ondas?.length || !this.cena || !this.fisica || !this.kaze || !this.hud) return;
+    const barris: Vec3[] = [];
+    for (const b of t.blocos) {
+      if (b.tipo === 'destaque' && b.nome === 'barril' && b.aceso) barris.push([b.x, b.y ?? 0, b.z]);
+    }
+    this.combate = new Combate(
+      {
+        cena: this.cena,
+        fisica: this.fisica,
+        kaze: this.kaze,
+        hud: this.hud,
+        ondas,
+        coberturas: LAYOUT.coberturas,
+        barris,
+        // Área da rua do tiroteio, onde a grade de navegação é montada.
+        limites: { minX: -12, maxX: 12, minZ: -106, maxZ: -62 },
+        aoIniciarOnda: (n, total) => this.hud?.mostrarObjetivo(`${t.objetivo} (onda ${n}/${total})`),
+        aoConcluirOnda: (proxima) =>
+          this.hud?.mostrarObjetivo(
+            proxima < ondas.length ? `Objetivo: onda ${proxima} limpa. Siga, a próxima vem à frente.` : 'Objetivo: siga em frente',
+          ),
+      },
+      inicio,
+    );
+    if (inicio >= ondas.length) this.hud?.mostrarObjetivo('Objetivo: siga em frente');
   }
 
   /** Jetpack e dica liberados pelo trecho atual (a dica some quando o trecho muda). */
@@ -264,7 +319,11 @@ export class Fase1 implements Estado {
   }
 
   /** Pedaço do mapa onde o Kaze nasce no trecho (o primeiro usa a posição inicial do layout). */
-  private checkpointDe(i: number): THREE.Vector3 {
+  private checkpointDe(i: number, onda?: number): THREE.Vector3 {
+    const ondas = LAYOUT.trechos[i].ondas ?? [];
+    if (onda !== undefined && ondas[onda]) {
+      return new THREE.Vector3(...ondas[onda].checkpoint);
+    }
     const v: Vec3 = i === 0 ? LAYOUT.kaze.inicio : (LAYOUT.trechos[i].checkpoint ?? LAYOUT.kaze.inicio);
     return new THREE.Vector3(...v);
   }
@@ -273,6 +332,7 @@ export class Fase1 implements Estado {
   private verificarGatilho(pos: THREE.Vector3): boolean {
     const g = LAYOUT.trechos[this.trecho].gatilho;
     if (!g) return false;
+    if (this.combate && !this.combate.podeAvancar) return false;
     const [cx, cy, cz] = g.centro;
     const [tx, ty, tz] = g.tamanho;
     const dentro =
@@ -289,6 +349,9 @@ export class Fase1 implements Estado {
     }
     if (this.trecho === 1) this.encerrarTutorial();
     this.aplicarTrecho();
+    // Combate do novo trecho (ondas, se houver): o anterior sai da cena.
+    this.combate?.projeteis.liberar();
+    this.criarCombate(0);
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
     return false;
   }
@@ -361,7 +424,14 @@ export class Fase1 implements Estado {
     this.removerBarreira();
   }
 
-  private aoAcertar({ ponto, colisor }: Acerto): void {
+  private aoAcertar(acerto: Acerto): void {
+    const { ponto, colisor } = acerto;
+    const inimigo = this.combate?.aoAcertar(acerto);
+    if (inimigo?.inimigo) {
+      this.marcar(ponto);
+      this.hud?.marcarAcerto(inimigo.cabeca);
+      return;
+    }
     this.marcar(ponto);
     this.hud?.marcarAcerto();
     const id = this.alvos.get(colisor.handle);
@@ -401,7 +471,7 @@ export class Fase1 implements Estado {
     teste.append(
       botoes(this.jogo, [
         { texto: 'Próximo trecho', acao: () => this.pularTrecho() },
-        { texto: 'Morrer (teste)', acao: () => m.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase) },
+        { texto: 'Morrer (teste)', acao: () => m.trocar('Derrota', this.dadosDerrota()) },
       ]),
     );
     this.ui.append(teste);

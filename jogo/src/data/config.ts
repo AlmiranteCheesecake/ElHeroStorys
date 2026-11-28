@@ -168,6 +168,75 @@ export const config = {
     deslizarCamera: 2.8,
   },
 
+  /** Inimigos (Capítulo 1, tiroteio). Números de combate; a IA está em src/personagens/inimigos/. */
+  inimigos: {
+    atirador: {
+      /** Vida (dano da arma: 12; tiro na cabeça multiplica). [ESTIMATIVA] */
+      vida: 60,
+      /** Dano por bala. [ESTIMATIVA] */
+      dano: 7,
+      /** Dispersão das balas (graus): quanto maior, mais erra. [ESTIMATIVA] */
+      precisao: 3,
+      /** Balas por rajada e intervalo entre elas (s). [ESTIMATIVA] */
+      tirosPorRajada: 3,
+      intervaloTiro: 0.22,
+      /** Brilho de aviso antes da rajada (s). [ESTIMATIVA] */
+      avisoRajada: 0.55,
+      /** Tempo para reagir depois que a onda começa (s). [ESTIMATIVA] */
+      tempoReacao: 0.8,
+      /** Alcance de visão e de tiro (m). [ESTIMATIVA] */
+      alcanceVisao: 40,
+      /** Tempo escondido na cobertura entre rajadas (s). [ESTIMATIVA] */
+      tempoCobertura: 2.8,
+      /** De tempos em tempos troca de cobertura (s). [ESTIMATIVA] */
+      tempoTrocaCobertura: 9,
+      /** Distância máxima até a cobertura escolhida (m). [ESTIMATIVA] */
+      distanciaCobertura: 14,
+      /** Velocidade ao ir para a cobertura (m/s). [ESTIMATIVA] */
+      velocidade: 3.4,
+      /** Tempo que o corpo fica no chão antes de sumir (s). */
+      tempoMorte: 2,
+    },
+    taco: {
+      /** Vida. [ESTIMATIVA] */
+      vida: 70,
+      /** Dano do taco. [ESTIMATIVA] */
+      dano: 18,
+      /** Alcance do golpe (m) e aviso antes do golpe (s). [ESTIMATIVA] */
+      alcanceAtaque: 1.8,
+      avisoAtaque: 0.5,
+      /** Pausa depois do golpe (s). [ESTIMATIVA] */
+      recuperacao: 0.9,
+      /** Tempo para reagir depois que a onda começa (s). [ESTIMATIVA] */
+      tempoReacao: 0.4,
+      alcanceVisao: 30,
+      /** Velocidade de perseguição (m/s). [ESTIMATIVA] */
+      velocidade: 6,
+      tempoMorte: 2,
+    },
+    /** Tiro na cabeça: acima desta altura (m, a partir do chão) conta, com este multiplicador. [ESTIMATIVA] */
+    cabeca: { altura: 1.45, multiplicador: 2.5 },
+  },
+
+  /** Balas dos inimigos: visíveis e lentas, para dar para desviar e bloquear. [ESTIMATIVA] */
+  projeteis: {
+    /** Velocidade (m/s), vida máxima (s) e quantidade no pool. */
+    velocidade: 16,
+    vida: 3,
+    raio: 0.12,
+    quantidade: 60,
+  },
+
+  /** Barril em chamas: dano por segundo enquanto o Kaze encosta (fogo ignora o escudo). [ESTIMATIVA] */
+  barril: { danoPorSegundo: 30, raio: 0.9 },
+
+  /** Ondas do tiroteio: quantos inimigos de cada tipo. Mais difícil a cada onda. */
+  ondas: [
+    { atiradores: 2, tacos: 0 },
+    { atiradores: 2, tacos: 1 },
+    { atiradores: 3, tacos: 2 },
+  ],
+
   grafico: {
     /** Limite de resolução para PCs mais fracos. */
     pixelRatioMaximo: 2,

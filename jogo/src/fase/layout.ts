@@ -118,6 +118,8 @@ export interface Trecho {
   jetpack?: boolean;
   /** Dica mostrada enquanto o Kaze está entre z = `de` e z = `ate` (andando para -Z); some ao usar o jetpack. */
   dica?: { texto: string; de: number; ate: number };
+  /** Ondas de inimigos do trecho, em ordem. */
+  ondas?: Onda[];
   /** Caixa de gatilho: ao entrar nela, o Kaze passa para o próximo trecho. */
   gatilho?: { centro: Vec3; tamanho: Vec3 };
   blocos: Bloco[];
@@ -140,6 +142,24 @@ export interface Inimigo {
   posicao: Vec3;
 }
 
+/**
+ * Onda de inimigos. Começa quando o Kaze passa da linha do `gatilho` (z = centro.z + tamanho.z/2),
+ * na ordem das ondas. `checkpoint` é onde o Kaze nasce se morrer antes ou durante esta onda.
+ * `spawns` são os pontos de nascimento (a quantidade vem de config.ts).
+ */
+export interface Onda {
+  id: string;
+  gatilho: { centro: Vec3; tamanho: Vec3 };
+  checkpoint: Vec3;
+  spawns: Vec3[];
+}
+
+/** Ponto de cobertura marcado no mapa (cobertura_XX): onde os atiradores se escondem. */
+export interface Cobertura {
+  id: string;
+  posicao: Vec3;
+}
+
 export interface Layout {
   id: string;
   nome: string;
@@ -152,6 +172,7 @@ export interface Layout {
     barreiraId: string;
   };
   trechos: Trecho[];
+  coberturas: Cobertura[];
   inimigos: Inimigo[];
   chefe: { posicao: Vec3; escala: number };
 }

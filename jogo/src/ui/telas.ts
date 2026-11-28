@@ -23,6 +23,8 @@ export type { DadosQuadrinhos };
 export interface DadosFase {
   /** De qual trecho começar (checkpoint). */
   trecho?: number;
+  /** Onda do tiroteio em que o Kaze volta (a próxima que falta), para o respawn no checkpoint certo. */
+  onda?: number;
   /** Vindo da abertura: a câmera começa neste enquadramento e desliza até o ombro. */
   intro?: Camera3d;
 }
