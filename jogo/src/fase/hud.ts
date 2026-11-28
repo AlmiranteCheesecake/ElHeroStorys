@@ -30,6 +30,7 @@ export class Hud {
   private vidaFill = el('i');
   private vidaNum = el('span', 'hud-vida-num');
   private jetpackFill = el('i');
+  private habJetpack = el('div', 'hab');
   private escudo = el('span', 'hud-hab-texto');
   private municao = el('span', 'hud-municao');
   private mira = el('div', 'mira');
@@ -49,8 +50,9 @@ export class Hud {
     const habilidades = el('div', 'hud-habilidades');
     const barraJet = el('span', 'barra-hud fina');
     barraJet.append(this.jetpackFill);
-    const jetpack = el('div', 'hab');
+    const jetpack = this.habJetpack;
     jetpack.append(el('span', 'rotulo', 'Jetpack'), barraJet);
+    jetpack.hidden = true; // aparece a partir do trecho do muro
     const escudo = el('div', 'hab');
     escudo.append(el('span', 'rotulo', 'Escudo (Q)'), this.escudo);
     habilidades.append(jetpack, escudo);
@@ -69,6 +71,11 @@ export class Hud {
 
     this.raiz.append(objetivo, this.dica, vida, arma, this.mira, this.acerto);
     pai.append(this.raiz);
+  }
+
+  /** O ícone do jetpack só aparece quando o jetpack é liberado (trecho do muro). */
+  mostrarJetpack(visivel: boolean): void {
+    this.habJetpack.hidden = !visivel;
   }
 
   mostrarObjetivo(texto: string): void {

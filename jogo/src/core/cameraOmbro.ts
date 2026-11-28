@@ -21,6 +21,10 @@ export class CameraOmbro {
   private lado = 1;
   /** 0 = normal, 1 = mirando; suavizado. */
   private fatorMira = 0;
+  /** 0 = no chão, 1 = voando com o jetpack; suavizado. */
+  private fatorVoo = 0;
+  /** Tremor de aterrissagem ainda não passado (m), cai sozinho. */
+  private impacto = 0;
   private pivo = new THREE.Vector3();
   /** Ombro usado neste quadro (pode ser o outro, se o preferido estiver encurtado). */
   private ladoEfetivo = 1;
@@ -111,12 +115,19 @@ export class CameraOmbro {
   }
 
   /** Posiciona a câmera atrás e ao lado do alvo (pés do Kaze, já interpolado). */
-  atualizar(dt: number, alvo: THREE.Vector3, mirando: boolean): void {
+  /** Pousou depois de uma queda forte: a câmera treme para baixo e volta. */
+  impactar(forca: number): void {
+    this.impacto = Math.min(0.4, this.impacto + forca);
+  }
+
+  atualizar(dt: number, alvo: THREE.Vector3, mirando: boolean, voando = false): void {
     const c = config.camera;
     const k = 1 - Math.exp(-c.suavizacao * dt);
     this.fatorMira += ((mirando ? 1 : 0) - this.fatorMira) * k;
+    this.fatorVoo += ((voando ? 1 : 0) - this.fatorVoo) * (1 - Math.exp(-c.suavizacao * 0.3 * dt));
+    this.impacto *= Math.exp(-config.camera.impactoDecaimento * dt);
 
-    const distancia = THREE.MathUtils.lerp(c.distancia, c.distanciaMirando, this.fatorMira);
+    const distancia = THREE.MathUtils.lerp(c.distancia, c.distanciaMirando, this.fatorMira) + this.fatorVoo * c.afastamentoVoo;
     const fov = THREE.MathUtils.lerp(c.fov, c.fovMirando, this.fatorMira);
     if (Math.abs(this.camera.fov - fov) > 0.01) {
       this.camera.fov = fov;
@@ -143,6 +154,7 @@ export class CameraOmbro {
     this.distanciaAtual = ate;
 
     this.camera.position.copy(this.pivo).addScaledVector(dir, ate);
+    this.camera.position.y -= this.impacto;
     this.camera.quaternion.copy(this.q);
 
     if (this.intro) {

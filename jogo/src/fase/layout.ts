@@ -114,6 +114,10 @@ export interface Trecho {
   objetivo: string;
   /** Onde o Kaze nasce ao entrar no trecho (ou ao voltar da Derrota). Não existe no primeiro trecho: usa `kaze.inicio`. */
   checkpoint?: Vec3;
+  /** Libera o jetpack a partir deste trecho (e o ícone no HUD). */
+  jetpack?: boolean;
+  /** Dica mostrada enquanto o Kaze está entre z = `de` e z = `ate` (andando para -Z); some ao usar o jetpack. */
+  dica?: { texto: string; de: number; ate: number };
   /** Caixa de gatilho: ao entrar nela, o Kaze passa para o próximo trecho. */
   gatilho?: { centro: Vec3; tamanho: Vec3 };
   blocos: Bloco[];

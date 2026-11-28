@@ -13,6 +13,8 @@ import type { Parte } from './cidade/pecas';
 import { Hud } from './hud';
 import { LAYOUT, type Vec3 } from './layout';
 import { Tutorial } from './tutorial';
+import { settings } from '../core/settings';
+import { Fumaca } from '../personagens/fumaca';
 
 /** Altura abaixo da qual o Kaze morre por queda. */
 const LIMITE_QUEDA = -20;
@@ -39,6 +41,10 @@ export class Fase1 implements Estado {
   private alvosVivos = new Set<string>();
   private barreiraAberta = false;
   private marcas: THREE.Mesh[] = [];
+  private fumaca: Fumaca | null = null;
+  /** Dica do trecho (ex.: jetpack no muro): mostrada ao se aproximar, até usar o jetpack. */
+  private dicaFeita = false;
+  private dicaAtiva = false;
   private trecho = 0;
   private ativa = false;
 
@@ -48,6 +54,7 @@ export class Fase1 implements Estado {
     this.trecho = (dados as DadosFase | undefined)?.trecho ?? 0;
     this.fisica = new Fisica();
     this.cena = this.montarCena(this.fisica);
+    this.fumaca = new Fumaca(this.cena);
 
     this.kaze = new Kaze(this.fisica, this.checkpointDe(this.trecho));
     this.cena.add(this.kaze.malha);
@@ -79,6 +86,7 @@ export class Fase1 implements Estado {
     this.jogo.audio.pararMusica();
     this.montarUi();
     this.ativa = true;
+    this.aplicarTrecho();
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
 
     if (this.trecho === 0) {
@@ -105,6 +113,8 @@ export class Fase1 implements Estado {
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
       }
     });
+    this.fumaca?.liberar();
+    this.fumaca = null;
     this.cena = null;
     this.cidade = null;
     this.fisica?.liberar();
@@ -157,6 +167,10 @@ export class Fase1 implements Estado {
     }
     this.fisica.passo(dt);
 
+    // Pouso forte: tremor da câmera (se a opção Tremor de tela estiver ligada).
+    const queda = this.kaze.pousouVelocidade - config.camera.impactoLimiarQueda;
+    if (queda > 0 && settings.obter('tremorDeTela')) this.camera.impactar(queda * config.camera.impactoForca);
+
     if (jogando && this.tutorial) {
       this.tutorial.passo(dt, {
         posicao: this.kaze.posicao,
@@ -173,6 +187,7 @@ export class Fase1 implements Estado {
       this.jogo.maquina.trocar('Derrota', { trecho: this.trecho } satisfies DadosFase);
       return;
     }
+    this.atualizarDicaTrecho();
     if (this.verificarGatilho(this.kaze.posicao)) return;
   }
 
@@ -183,7 +198,12 @@ export class Fase1 implements Estado {
     if (this.jogando) this.camera.olhar(entrada, mirando);
 
     this.kaze.interpolar(alfa, this.camera.yaw);
-    this.camera.atualizar(dt, this.kaze.posicaoVisual, mirando);
+    this.kaze.atualizarEfeitos(dt);
+    this.camera.atualizar(dt, this.kaze.posicaoVisual, mirando, this.kaze.usandoJetpack);
+    // Fumaça saindo do bocal, para trás do Kaze.
+    const yaw = this.camera.yaw;
+    this.fumaca?.emitir(this.kaze.escapamento(yaw), new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), dt, this.kaze.usandoJetpack);
+    this.fumaca?.atualizar(dt);
     // Câmera encostada no Kaze (quina, parede): some o corpo dele para não tapar a mira.
     this.kaze.malha.visible = this.camera.distanciaAtual >= config.camera.distanciaOcultarKaze;
 
@@ -215,6 +235,34 @@ export class Fase1 implements Estado {
     ].join('\n');
   }
 
+  /** Jetpack e dica liberados pelo trecho atual (a dica some quando o trecho muda). */
+  private aplicarTrecho(): void {
+    const liberado = LAYOUT.trechos.slice(0, this.trecho + 1).some((t) => t.jetpack);
+    if (this.kaze) this.kaze.jetpackLiberado = liberado;
+    this.hud?.mostrarJetpack(liberado);
+    this.dicaFeita = false;
+    this.dicaAtiva = false;
+    this.hud?.mostrarDica(null);
+  }
+
+  /** Mostra a dica do trecho ao se aproximar; esconde quando o jetpack é usado ou ao passar. */
+  private atualizarDicaTrecho(): void {
+    const d = LAYOUT.trechos[this.trecho].dica;
+    if (!d || !this.kaze || this.dicaFeita || this.tutorial) return;
+    if (this.kaze.usandoJetpack) {
+      this.dicaFeita = true;
+      this.dicaAtiva = false;
+      this.hud?.mostrarDica(null);
+      return;
+    }
+    const z = this.kaze.posicao.z;
+    const deve = z < d.de && z > d.ate;
+    if (deve !== this.dicaAtiva) {
+      this.dicaAtiva = deve;
+      this.hud?.mostrarDica(deve ? d.texto : null);
+    }
+  }
+
   /** Pedaço do mapa onde o Kaze nasce no trecho (o primeiro usa a posição inicial do layout). */
   private checkpointDe(i: number): THREE.Vector3 {
     const v: Vec3 = i === 0 ? LAYOUT.kaze.inicio : (LAYOUT.trechos[i].checkpoint ?? LAYOUT.kaze.inicio);
@@ -240,6 +288,7 @@ export class Fase1 implements Estado {
       return true;
     }
     if (this.trecho === 1) this.encerrarTutorial();
+    this.aplicarTrecho();
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
     return false;
   }

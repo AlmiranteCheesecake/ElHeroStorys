@@ -44,11 +44,15 @@ export const config = {
 
   jetpack: {
     /** Combustível máximo (segundos de voo contínuo). [ESTIMATIVA] */
-    combustivelMaximo: 1.6,
+    combustivelMaximo: 2,
     /** Aceleração para cima enquanto segura Espaço no ar (m/s²). [ESTIMATIVA] */
     empuxo: 40,
     /** Velocidade máxima de subida (m/s). [ESTIMATIVA] */
     velocidadeMaximaSubida: 7,
+    /** Impulso para a frente (direção da câmera) enquanto voa (m/s²). [ESTIMATIVA] */
+    impulsoFrente: 10,
+    /** Velocidade horizontal máxima que o impulso leva (m/s). [ESTIMATIVA] */
+    velocidadeMaximaFrente: 6,
     /** Recarga por segundo no chão (unidades de combustível/s). [WIREFRAME: recarrega no chão] */
     recargaNoChao: 1.2,
     /** Atraso antes de recarregar depois de pousar (s). [ESTIMATIVA] */
@@ -118,6 +122,12 @@ export const config = {
     pitchMaximo: 60,
     /** Suavização da transição de mira (quanto maior, mais rápido). */
     suavizacao: 12,
+    /** Quanto a câmera se afasta do Kaze durante o voo do jetpack (m). [ESTIMATIVA] */
+    afastamentoVoo: 1.2,
+    /** Tremor ao pousar: queda (m/s) acima de que treme; metros de tremor por m/s extra; velocidade com que volta (1/s). [ESTIMATIVA] */
+    impactoLimiarQueda: 5,
+    impactoForca: 0.02,
+    impactoDecaimento: 9,
     /** Raio da esfera de colisão da câmera: ela para antes de encostar na parede (m). */
     raioColisao: 0.25,
     /** Distância mínima da câmera ao Kaze quando há parede atrás (m): fora do corpo dele. */

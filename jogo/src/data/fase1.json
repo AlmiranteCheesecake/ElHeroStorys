@@ -234,7 +234,13 @@
           "altura": 6,
           "profundidade": 2
         }
-      ]
+      ],
+      "jetpack": true,
+      "dica": {
+        "texto": "Segure ESPAÇO no ar para usar o jetpack.",
+        "de": -46,
+        "ate": -57
+      }
     },
     {
       "id": "tiroteio",
@@ -243,7 +249,7 @@
       "checkpoint": [
         0,
         0,
-        -64
+        -63
       ],
       "gatilho": {
         "centro": [
