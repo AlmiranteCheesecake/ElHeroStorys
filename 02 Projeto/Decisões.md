@@ -7,6 +7,21 @@ Registro das decisões do projeto, da mais recente para a mais antiga. Use o mod
 
 ---
 
+## 2026-11-30 · Fluxo completo do Capítulo 1
+- **Contexto:** ligar as telas na ordem dos wireframes (Carregando → Título → Seleção → abertura → Fase 1 → final → Créditos → Título), com Pausa, Derrota e checkpoint salvo.
+- **Decisão:**
+  - **Pausa e Derrota** abrem por cima da fase, que fica parada de verdade: física, combate, tempo e o áudio do jogo (o áudio dos menus fica num contexto separado, então os botões continuam com som). Continuar pede o pointer lock no próprio clique; se o navegador recusar, a fase mostra "Clique para continuar".
+  - **Derrota** deixa a fase em cinza ao fundo, com "Ainda não acabou.". Voltar ao checkpoint remonta a fase no trecho e na onda certos, com os inimigos reiniciados, sem quadrinhos nem câmera de entrada (243 a 637 ms no teste).
+  - **Checkpoint** salvo no localStorage (`elHeroStorys.checkpoint.v1`). A Seleção oferece "Continuar: <trecho>" e "Começar do início"; o checkpoint some ao terminar o capítulo.
+  - **Gatilhos de trecho** valem ao cruzar o plano em z, em qualquer altura: com o jetpack o Kaze passava voando por cima da caixa e o trecho nunca avançava.
+  - **Munição:** cada checkpoint completa a reserva e, sem nenhuma bala por 3 s, a reserva ganha 30 (provisório até existir munição para pegar). Sem isso, as 90 balas não davam para as 3 ondas mais o chefe.
+  - **Marretão provisório:** só leva tiro (300 de vida, barra no topo da tela) e, ao cair, abre os quadrinhos finais. A luta de verdade fica para a etapa do chefe.
+  - **Atalhos de teste** (Próximo trecho, Morrer) só aparecem com o painel F1 aberto.
+  - **Modo automação** (`navigator.webdriver`): trava do mouse simulada e estado em `window.__teste()`, só para os testes automáticos. Jogador nunca entra nele.
+- **Consequências:** um bot jogou do título ao "Continua no Capítulo 2" sem atalhos (53 de 53 verificações, 174 s). A escolha no beco ainda não existe: o beco é só um corredor.
+
+---
+
 ## 2026-11-27 · Inimigos e tiroteio: IA por estados, grade de navegação e ondas
 - **Decisão:** dois tipos de capanga com cápsula vermelha provisória. O atirador usa coberturas do mapa (pontos `cobertura_XX` escolhidos onde o Kaze não enxerga, por raio) e sai em rajadas com brilho de aviso. O corpo a corpo com taco persegue e bate depois de um aviso. Movimento por grade de navegação (A* sobre células de 0,5 m marcadas com uma esfera de teste no Rapier), não por navmesh: a rua é simples e a grade é mais previsível. Balas e faíscas vêm de pool; a bala é checada por raio a cada passo, então não atravessa parede. Tiro na cabeça (acima de 1,45 m) dá 2,5x. Barril em chamas dá dano por segundo e ignora o escudo. Três ondas, disparadas ao cruzar a linha do gatilho; o checkpoint de cada onda fica antes dela.
 - **Consequências:** os números estão em `config.ts`. No teste automático (bot), as três ondas foram vencidas numa tentativa com 4 mortes, 4,4 min de jogo no total; numa segunda tentativa o limite de 9 min reais acabou antes do fim. O bot não é um jogador, então isso não diz o tempo de um humano. Balanceamento ainda é provisório.

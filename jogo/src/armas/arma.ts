@@ -38,6 +38,8 @@ export class Arma {
   /** Dispersão extra acumulada pelos tiros, que volta sozinha. */
   private abertura = 0;
   private desdeUltimoTiro = Infinity;
+  /** Segundos sem nenhuma bala (pente e reserva vazios), para a reserva de emergência. */
+  private semBalas = 0;
 
   aoAtirar: () => void = () => {};
   aoAcertar: (acerto: Acerto) => void = () => {};
@@ -62,6 +64,17 @@ export class Arma {
         this.recarregando = 0;
       }
       return;
+    }
+
+    // Munição de emergência: zerou tudo e ficou assim por um tempo, ganha uma reserva.
+    if (this.pente === 0 && this.reserva === 0) {
+      this.semBalas += dt;
+      if (this.semBalas >= a.emergencia.tempo) {
+        this.reserva = a.emergencia.balas;
+        this.semBalas = 0;
+      }
+    } else {
+      this.semBalas = 0;
     }
 
     const precisaRecarregar = this.pente === 0 || entrada.apertou('KeyR');

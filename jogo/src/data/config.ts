@@ -85,6 +85,13 @@ export const config = {
     pente: 30,
     /** Munição de reserva inicial. [WIREFRAME: HUD mostra 18 / 60] */
     reserva: 60,
+    /** Cada checkpoint (fim de onda, troca de trecho) completa a reserva até este valor. Sem isso, as balas acabam antes do chefe. */
+    reabastecerReserva: 60,
+    /**
+     * Sem nenhuma bala (pente e reserva zerados) por `tempo` segundos, a reserva ganha `balas`.
+     * Provisório até existir munição para pegar no mapa: sem isso o jogador ficava sem saída no meio da onda.
+     */
+    emergencia: { tempo: 3, balas: 30 },
     /** Tempo de recarga (s). [ESTIMATIVA] */
     tempoRecarga: 1.6,
     /** Alcance do tiro (m). [ESTIMATIVA] */
@@ -239,6 +246,11 @@ export const config = {
   barril: { danoPorSegundo: 30, raio: 0.9 },
 
   /** Ondas do tiroteio: quantos inimigos de cada tipo. Mais difícil a cada onda. */
+  /** Marretão provisório: só leva tiro, ainda não ataca (a luta de verdade é outra etapa). */
+  chefe: {
+    vida: 300,
+  },
+
   ondas: [
     { atiradores: 2, tacos: 0 },
     { atiradores: 3, tacos: 1 },

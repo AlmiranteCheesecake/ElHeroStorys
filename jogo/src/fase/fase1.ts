@@ -15,6 +15,7 @@ import { Combate } from './combate';
 import { LAYOUT, type Vec3 } from './layout';
 import { Tutorial } from './tutorial';
 import { settings } from '../core/settings';
+import { apagarCheckpoint, salvarCheckpoint } from '../core/progresso';
 import { Fumaca } from '../personagens/fumaca';
 
 /** Altura abaixo da qual o Kaze morre por queda. */
@@ -54,11 +55,21 @@ export class Fase1 implements Estado {
   private dicaAtiva = false;
   private trecho = 0;
   private ativa = false;
+  /** Alvos do telhado derrubados: ao voltar de um checkpoint, a saída já está aberta. */
+  private tutorialFeito = false;
+  /** Marretão provisório: colisores e vida. */
+  private chefeParte: Parte | null = null;
+  private chefeVida = 0;
+  private avisoClique: HTMLButtonElement | null = null;
 
   constructor(private jogo: Jogo) {}
 
   entrar(dados?: unknown): void {
-    this.trecho = (dados as DadosFase | undefined)?.trecho ?? 0;
+    const inicioMontagem = performance.now();
+    const d = (dados as DadosFase | undefined) ?? {};
+    this.trecho = Math.min(d.trecho ?? 0, LAYOUT.trechos.length - 1);
+    this.tutorialFeito = d.tutorialFeito === true;
+    this.chefeVida = config.chefe.vida;
     this.fisica = new Fisica();
     this.cena = this.montarCena(this.fisica);
     this.fumaca = new Fumaca(this.cena);
@@ -99,12 +110,21 @@ export class Fase1 implements Estado {
     this.criarCombate(onda ?? 0);
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
 
-    if (this.trecho === 0) {
+    if (this.trecho === 0 && !this.tutorialFeito) {
       this.iniciarTutorial(); // troca o objetivo para o do tutorial
     } else {
-      // Voltou de um checkpoint depois do telhado: a saída já está aberta.
+      // Voltou de um checkpoint depois dos alvos do telhado: a saída já está aberta.
       this.removerBarreira();
+      if (this.trecho === 0) this.hud?.mostrarObjetivo(LAYOUT.tutorial.objetivos.saida);
     }
+    this.aplicarChefe();
+    this.salvar();
+    this.jogo.telemetria.montagemMs = Math.round(performance.now() - inicioMontagem);
+  }
+
+  /** Grava o checkpoint atual no localStorage (para continuar depois de fechar a aba). */
+  private salvar(): void {
+    salvarCheckpoint({ trecho: this.trecho, onda: this.combate?.proxima, tutorialFeito: this.tutorialFeito });
   }
 
   sair(): void {
@@ -135,20 +155,26 @@ export class Fase1 implements Estado {
     this.camera = null;
     this.arma = null;
     this.marcas = [];
+    this.chefeParte = null;
+    this.avisoClique = null;
+    this.jogo.telemetria.fase = null;
     this.jogo.posicaoKaze = null;
     this.jogo.infoDepuracao = '';
     this.jogo.motor.trocarCena(null);
   }
 
+  /** Coberta pela Pausa ou pela Derrota: nada da fase anda (física, combate, tempo, animações). */
   pausar(): void {
     this.ativa = false;
     this.jogo.entrada.soltarMouse();
+    this.jogo.entrada.limparTudo();
     this.ui?.classList.add('escondida');
   }
 
+  /** Volta da Pausa. O mouse é travado de novo pelo clique em Continuar ou na tela. */
   retomar(): void {
     this.ativa = true;
-    this.jogo.entrada.lerMouse();
+    this.jogo.entrada.limparTudo();
     this.ui?.classList.remove('escondida');
   }
 
@@ -188,6 +214,9 @@ export class Fase1 implements Estado {
       this.tempoFase += dt;
       this.combate?.passo(dt * escala, this.camera.yaw);
     }
+    // Um tiro pode ter terminado a fase neste passo (Marretão derrotado → quadrinhos finais):
+    // a fase já foi desmontada e não há mais nada para atualizar.
+    if (!this.fisica || !this.kaze || !this.camera) return;
     this.fisica.passo(dt);
 
     // Pouso forte: tremor da câmera (se a opção Tremor de tela estiver ligada).
@@ -207,7 +236,7 @@ export class Fase1 implements Estado {
     }
 
     if (this.kaze.vida <= 0 || this.kaze.posicao.y < LIMITE_QUEDA) {
-      this.jogo.maquina.trocar('Derrota', this.dadosDerrota());
+      this.morrer();
       return;
     }
     this.atualizarDicaTrecho();
@@ -251,6 +280,13 @@ export class Fase1 implements Estado {
     });
 
     this.jogo.posicaoKaze = k.posicaoVisual;
+    // Sem o mouse travado: pede o clique (exceto durante a câmera de entrada).
+    const pedirClique = this.ativa && !entrada.travado && !this.camera.emIntro;
+    if (this.avisoClique) {
+      this.avisoClique.hidden = !pedirClique;
+      this.avisoClique.textContent = this.tempoFase > 0 ? 'Clique para continuar' : 'Clique para jogar';
+    }
+    if (entrada.automacao) this.publicarTelemetria(mirando);
     this.jogo.infoDepuracao = [
       `Trecho  ${LAYOUT.trechos[this.trecho].id}`,
       `Tempo    ${this.tempoFase.toFixed(1)} s`,
@@ -276,7 +312,13 @@ export class Fase1 implements Estado {
 
   /** Dados para a Derrota voltar ao checkpoint certo (trecho e onda do tiroteio). */
   private dadosDerrota(): DadosFase {
-    return { trecho: this.trecho, onda: this.combate?.proxima };
+    return { trecho: this.trecho, onda: this.combate?.proxima, tutorialFeito: this.tutorialFeito };
+  }
+
+  /** A Derrota abre por cima da fase congelada (em cinza), sem desmontar nada. */
+  private morrer(): void {
+    this.salvar();
+    this.jogo.maquina.empilhar('Derrota', this.dadosDerrota());
   }
 
   /** Combate do trecho (ondas do tiroteio), se o trecho tiver ondas. */
@@ -302,10 +344,13 @@ export class Fase1 implements Estado {
         limites: { minX: -12, maxX: 12, minZ: -106, maxZ: -62 },
         aoBloquearTiro: () => this.jogo.audio.bip('escudo'),
         aoIniciarOnda: (n, total) => this.iniciarOnda(n, total, t.objetivo),
-        aoConcluirOnda: (proxima) =>
+        aoConcluirOnda: (proxima) => {
           this.hud?.mostrarObjetivo(
             proxima < ondas.length ? `Objetivo: onda ${proxima} limpa. Siga, a próxima vem à frente.` : 'Objetivo: siga em frente',
-          ),
+          );
+          this.reabastecer();
+          this.salvar();
+        },
       },
       inicio,
     );
@@ -355,18 +400,18 @@ export class Fase1 implements Estado {
     const g = LAYOUT.trechos[this.trecho].gatilho;
     if (!g) return false;
     if (this.combate && !this.combate.podeAvancar) return false;
-    const [cx, cy, cz] = g.centro;
-    const [tx, ty, tz] = g.tamanho;
-    const dentro =
-      Math.abs(pos.x - cx) <= tx / 2 && Math.abs(pos.y - cy) <= ty / 2 && Math.abs(pos.z - cz) <= tz / 2;
-    return dentro ? this.avancarTrecho() : false;
+    // Vale ter cruzado o plano do gatilho (em qualquer altura e largura): com o jetpack,
+    // o Kaze pode passar voando por cima da caixa, e aí o trecho nunca avançava.
+    const [, , cz] = g.centro;
+    const [, , tz] = g.tamanho;
+    return pos.z <= cz + tz / 2 ? this.avancarTrecho() : false;
   }
 
   /** Vai para o próximo trecho sem teleportar (o gatilho já está do lado seguinte). */
   private avancarTrecho(): boolean {
     this.trecho++;
     if (this.trecho >= LAYOUT.trechos.length) {
-      this.jogo.maquina.trocar('Quadrinhos', { qual: 'final' } satisfies DadosQuadrinhos);
+      this.concluirCapitulo();
       return true;
     }
     if (this.trecho === 1) this.encerrarTutorial();
@@ -375,13 +420,46 @@ export class Fase1 implements Estado {
     this.combate?.projeteis.liberar();
     this.criarCombate(0);
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
+    this.aplicarChefe();
+    this.reabastecer();
+    this.salvar();
     return false;
+  }
+
+  /** Checkpoint: completa a reserva de balas (o pente fica como está). */
+  private reabastecer(): void {
+    if (this.arma) this.arma.reserva = Math.max(this.arma.reserva, config.arma.reabastecerReserva);
+  }
+
+  /** Fim do capítulo: o checkpoint some (o próximo "Jogar" começa do início) e entram os quadrinhos finais. */
+  private concluirCapitulo(): void {
+    apagarCheckpoint();
+    this.jogo.maquina.trocar('Quadrinhos', { qual: 'final' } satisfies DadosQuadrinhos);
+  }
+
+  /** No trecho do chefe, mostra a barra do Marretão. */
+  private aplicarChefe(): void {
+    const noChefe = LAYOUT.trechos[this.trecho].id === 'chefe' && this.chefeVida > 0;
+    this.hud?.mostrarChefe(noChefe ? this.chefeVida / config.chefe.vida : null);
+  }
+
+  /** Tiro no Marretão provisório. Devolve true se o colisor era dele. */
+  private acertarChefe(colisor: number, dano: number): boolean {
+    if (!this.chefeParte?.colisores.some((c) => c.handle === colisor)) return false;
+    if (LAYOUT.trechos[this.trecho].id !== 'chefe' || this.chefeVida <= 0) return true;
+    this.chefeVida = Math.max(0, this.chefeVida - dano);
+    this.hud?.mostrarChefe(this.chefeVida / config.chefe.vida);
+    if (this.chefeVida <= 0) {
+      this.removerParte(this.chefeParte);
+      this.concluirCapitulo();
+    }
+    return true;
   }
 
   /** Botão de teste: pula para o próximo trecho e teleporta o Kaze para o checkpoint dele. */
   private pularTrecho(): void {
     if (this.trecho + 1 >= LAYOUT.trechos.length) {
-      this.jogo.maquina.trocar('Quadrinhos', { qual: 'final' } satisfies DadosQuadrinhos);
+      this.concluirCapitulo();
       return;
     }
     this.avancarTrecho();
@@ -417,7 +495,7 @@ export class Fase1 implements Estado {
       this.cidade?.construir(t.blocos);
       this.cidade?.inimigos(LAYOUT.inimigos, i);
     });
-    this.cidade.chefe(LAYOUT.chefe.posicao, LAYOUT.chefe.escala);
+    this.chefeParte = this.cidade.chefe(LAYOUT.chefe.posicao, LAYOUT.chefe.escala);
     return cena;
   }
 
@@ -429,7 +507,11 @@ export class Fase1 implements Estado {
       for (const c of parte.colisores) this.alvos.set(c.handle, a.id);
     }
     this.tutorial = new Tutorial(this.hud!, t, t.alvos.length);
-    this.tutorial.aoAlvosCompletos = () => this.removerBarreira();
+    this.tutorial.aoAlvosCompletos = () => {
+      this.removerBarreira();
+      this.tutorialFeito = true;
+      this.salvar();
+    };
     this.tutorial.iniciar();
   }
 
@@ -456,6 +538,7 @@ export class Fase1 implements Estado {
     }
     this.marcar(ponto);
     this.hud?.marcarAcerto();
+    if (this.acertarChefe(colisor.handle, acerto.dano)) return;
     const id = this.alvos.get(colisor.handle);
     if (id && this.alvosVivos.has(id)) this.abaterAlvo(id);
   }
@@ -486,18 +569,54 @@ export class Fase1 implements Estado {
   }
 
   private montarUi(): void {
-    const m = this.jogo.maquina;
     this.ui = el('section', 'tela tela-fase');
     this.hud = new Hud(this.ui);
+    // Atalhos de teste: só aparecem com o painel de depuração (F1) aberto.
     const teste = el('div', 'hud-teste');
     teste.append(
       botoes(this.jogo, [
         { texto: 'Próximo trecho', acao: () => this.pularTrecho() },
-        { texto: 'Morrer (teste)', acao: () => m.trocar('Derrota', this.dadosDerrota()) },
+        { texto: 'Morrer (teste)', acao: () => this.morrer() },
       ]),
     );
-    this.ui.append(teste);
+    // Sem o mouse travado (começo da fase, volta da Pausa), um clique trava.
+    this.avisoClique = el('button', 'aviso-clique', 'Clique para jogar');
+    this.avisoClique.type = 'button';
+    this.avisoClique.addEventListener('click', () => this.jogo.entrada.travarMouse());
+    this.ui.append(teste, this.avisoClique);
     this.jogo.ui.append(this.ui);
+  }
+
+  /** Estado legível pelos testes automáticos (só no modo automação; não muda o jogo). */
+  private publicarTelemetria(mirando: boolean): void {
+    const k = this.kaze!;
+    const c = this.camera!;
+    const alvo = this.combate?.maisProximo(k.posicaoVisual);
+    const chefe = LAYOUT.chefe.posicao;
+    this.jogo.telemetria.fase = {
+      trecho: LAYOUT.trechos[this.trecho].id,
+      onda: this.combate?.proxima ?? null,
+      ondaAtiva: this.combate?.ativa ?? false,
+      vivos: this.combate?.vivos ?? 0,
+      kaze: [k.posicao.x, k.posicao.y, k.posicao.z],
+      vida: k.vida,
+      combustivel: k.combustivel,
+      noChao: k.noChao,
+      camera: this.jogo.motor.camera.position.toArray(),
+      yaw: c.angulos.yaw,
+      pitch: c.angulos.pitch,
+      mirando,
+      emIntro: c.emIntro,
+      pente: this.arma!.pente,
+      reserva: this.arma!.reserva,
+      recarregando: this.arma!.recarregando > 0,
+      alvo: alvo ? [alvo.x, alvo.y, alvo.z] : null,
+      alvosTreino: LAYOUT.tutorial.alvos.filter((a) => this.alvosVivos.has(a.id)).map((a) => a.posicao),
+      chefe: this.chefeVida > 0 ? [chefe[0], chefe[1] + 1.6, chefe[2]] : null,
+      chefeVida: this.chefeVida,
+      tempoFase: this.tempoFase,
+      dica: this.ui?.querySelector('.hud-dica')?.textContent ?? '',
+    };
   }
 
   private marcar(ponto: THREE.Vector3): void {

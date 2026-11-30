@@ -50,6 +50,8 @@ export class Depuracao {
   alternar(): void {
     this.visivel = !this.visivel;
     this.painel.classList.toggle('escondida', !this.visivel);
+    // Os atalhos de teste da fase (Próximo trecho, Morrer) só aparecem com o painel aberto.
+    document.body.classList.toggle('depurando', this.visivel);
     // Para mexer no lil-gui durante a fase, aperte Esc (pausa) e use o mouse livre.
     if (this.visivel) this.gui.show();
     else this.gui.hide();

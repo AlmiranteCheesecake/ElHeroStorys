@@ -22,6 +22,11 @@ export class Jogo {
   precargaFase: Precarga | null = null;
   /** Texto extra para a depuração (trecho atual, munição etc.). */
   infoDepuracao = '';
+  /**
+   * Estado do jogo legível pelos testes automáticos (window.__teste, só no
+   * modo automação). Só leitura: nada aqui muda o jogo.
+   */
+  telemetria: Record<string, unknown> = {};
 
   constructor(
     readonly canvas: HTMLCanvasElement,

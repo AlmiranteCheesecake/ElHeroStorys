@@ -60,10 +60,12 @@ export class Cidade {
     }
   }
 
-  /** Chefe provisório: cápsula grande, como antes do modelo existir. */
-  chefe(posicao: [number, number, number], escala: number): void {
+  /** Chefe provisório: cápsula grande, como antes do modelo existir. Devolve a peça (malha e colisor). */
+  chefe(posicao: [number, number, number], escala: number): Parte {
     const [x, y, z] = posicao;
-    placeholderHumano(this.ctx, novaParte(), x, y, z, this.mat.parede('#7a2fd0'), escala);
+    const p = novaParte();
+    placeholderHumano(this.ctx, p, x, y, z, this.mat.parede('#7a2fd0'), escala);
+    return p;
   }
 
   private gerar(b: Bloco): Parte {

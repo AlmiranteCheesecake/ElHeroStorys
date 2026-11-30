@@ -1,5 +1,8 @@
 import { iniciarRapier } from '../core/fisica';
 import type { Jogo } from '../core/jogo';
+import { apagarCheckpoint, lerCheckpoint } from '../core/progresso';
+import { config } from '../data/config';
+import fase1 from '../data/fase1.json';
 import { Precarga } from '../core/precarga';
 import { ASSETS_FASE1, ASSETS_TITULO, MUSICA_MENU } from '../data/assets';
 import { CenaTitulo } from './cenaTitulo';
@@ -11,7 +14,8 @@ import { botao, botaoVoltar, botoes, el, Tela, TelaSimples } from './tela';
 
 /**
  * Telas de menu, na ordem do fluxo da nota [[Wireframes - Capítulo 1]].
- * Pausa e Derrota ainda mostram só o nome e os botões.
+ * Fluxo: Carregando → Título → Seleção → Quadrinhos (abertura) → Fase1 →
+ * Quadrinhos (final) → Créditos → Título. Pausa e Derrota abrem por cima da fase.
  */
 
 export const AVISO_FAN_GAME =
@@ -27,6 +31,8 @@ export interface DadosFase {
   onda?: number;
   /** Vindo da abertura: a câmera começa neste enquadramento e desliza até o ombro. */
   intro?: Camera3d;
+  /** Alvos do telhado já derrubados (volta sem refazer o tutorial). */
+  tutorialFeito?: boolean;
 }
 
 const DICAS = [
@@ -117,6 +123,8 @@ class Titulo extends Tela {
   entrar(dados?: unknown): void {
     this.fundo ??= new CenaTitulo();
     this.jogo.motor.trocarCena(this.fundo.cena);
+    this.jogo.motor.camera.fov = config.camera.fov;
+    this.jogo.motor.camera.updateProjectionMatrix();
     if (this.jogo.audio.tem(MUSICA_MENU)) this.jogo.audio.tocarMusica(MUSICA_MENU);
     super.entrar(dados);
   }
@@ -151,7 +159,7 @@ class SelecaoCapitulo extends Tela {
     this.iniciando = false;
     const cards = el('div', 'cards');
 
-    const card1 = botao(this.jogo, { texto: '', acao: () => this.iniciar(), classe: 'card card-liberado' });
+    const card1 = botao(this.jogo, { texto: '', acao: () => this.iniciar(lerCheckpoint() !== null), classe: 'card card-liberado' });
     card1.dataset.principal = '';
     card1.append(el('div', 'card-arte', 'KAZE'), el('strong', 'card-titulo', 'Capítulo 1'), el('span', 'card-sub', 'Um novo herói...'));
     this.status = el('span', 'card-status');
@@ -169,18 +177,40 @@ class SelecaoCapitulo extends Tela {
       cards.append(bloqueado);
     }
 
-    this.comecar = botao(this.jogo, { texto: 'Começar', acao: () => this.iniciar(), classe: 'botao-comecar' });
-    raiz.append(botaoVoltar(this.jogo, () => this.voltar()), el('h1', 'titulo-tela', 'Escolha o capítulo'), cards, this.comecar);
+    // Checkpoint salvo (aba fechada no meio da fase): Continuar vai direto para ele, sem quadrinhos.
+    const salvo = lerCheckpoint();
+    const acoes = el('div', 'botoes botoes-selecao');
+    if (salvo) {
+      const nome = fase1.trechos[salvo.trecho]?.nome ?? `trecho ${salvo.trecho + 1}`;
+      const continuar = botao(this.jogo, { texto: `Continuar: ${nome}`, acao: () => this.iniciar(true), classe: 'botao-comecar' });
+      continuar.dataset.principal = '';
+      delete card1.dataset.principal;
+      acoes.append(continuar);
+    }
+    this.comecar = botao(this.jogo, {
+      texto: salvo ? 'Começar do início' : 'Começar',
+      acao: () => this.iniciar(false),
+      classe: 'botao-comecar',
+    });
+    acoes.append(this.comecar);
+    raiz.append(botaoVoltar(this.jogo, () => this.voltar()), el('h1', 'titulo-tela', 'Escolha o capítulo'), cards, acoes);
   }
 
-  /** Espera a pré-carga da fase terminar, se ainda não terminou. */
-  private iniciar(): void {
+  /** Espera a pré-carga da fase terminar, se ainda não terminou. `continuar` = do checkpoint salvo. */
+  private iniciar(continuar = false): void {
     if (this.iniciando) return;
     this.iniciando = true;
     const pronto = this.jogo.precargaFase?.pronto ?? Promise.resolve();
-    if (this.comecar) this.comecar.disabled = true;
+    this.raiz?.querySelectorAll<HTMLButtonElement>('.botao-comecar').forEach((b) => (b.disabled = true));
+    const salvo = continuar ? lerCheckpoint() : null;
+    if (!continuar) apagarCheckpoint();
     pronto.finally(() => {
-      if (this.jogo.maquina.atual === this) this.jogo.maquina.trocar('Quadrinhos', { qual: 'abertura' } satisfies DadosQuadrinhos);
+      if (this.jogo.maquina.atual !== this) return;
+      if (salvo) {
+        this.jogo.maquina.trocar('Fase1', { trecho: salvo.trecho, onda: salvo.onda, tutorialFeito: salvo.tutorialFeito } satisfies DadosFase);
+      } else {
+        this.jogo.maquina.trocar('Quadrinhos', { qual: 'abertura' } satisfies DadosQuadrinhos);
+      }
     });
   }
 
@@ -197,8 +227,6 @@ class SelecaoCapitulo extends Tela {
 }
 
 export function criarTelas(jogo: Jogo) {
-  const m = jogo.maquina;
-
   return [
     new Carregando(jogo),
     new Titulo(jogo),
@@ -209,23 +237,88 @@ export function criarTelas(jogo: Jogo) {
     // Reutilizável: abertura (antes da fase) e final (depois do chefe).
     new TelaQuadrinhos(jogo),
 
-    // Empilhada por cima da Fase1. Esc também continua.
-    new TelaSimples(
+    new Pausa(jogo),
+    new Derrota(jogo),
+  ];
+}
+
+/**
+ * 12. Pausa, empilhada por cima da Fase1 (que fica parada de verdade: física,
+ * combate, tempo, animações e o áudio do jogo). Esc também continua.
+ * Continuar pede o pointer lock de novo no próprio clique; se o navegador
+ * recusar (ele exige um intervalo depois do Esc), a fase mostra "Clique para continuar".
+ */
+class Pausa extends TelaSimples {
+  constructor(jogo: Jogo) {
+    const m = jogo.maquina;
+    const continuar = () => {
+      m.desempilhar();
+      jogo.entrada.travarMouse();
+    };
+    super(
       'Pausa',
       jogo,
       'Pausa',
       () => [
-        { texto: 'Continuar', acao: () => m.desempilhar() },
+        { texto: 'Continuar', acao: continuar },
         { texto: 'Configurações', acao: () => m.empilhar('Configuracoes') },
         { texto: 'Sair para o título', acao: () => m.trocar('Titulo') },
       ],
       undefined,
-      () => m.desempilhar(),
-    ),
+      continuar,
+    );
+  }
 
-    new TelaSimples('Derrota', jogo, 'Derrota', (dados) => [
-      { texto: 'Voltar ao checkpoint', acao: () => m.trocar('Fase1', dados) },
-      { texto: 'Sair para o título', acao: () => m.trocar('Titulo') },
-    ]),
-  ];
+  entrar(dados?: unknown): void {
+    this.jogo.audio.pausarJogo();
+    super.entrar(dados);
+  }
+
+  sair(): void {
+    super.sair();
+    this.jogo.audio.retomarJogo();
+  }
+}
+
+/**
+ * 13. Derrota, empilhada por cima da fase congelada e em cinza.
+ * Voltar ao checkpoint remonta a fase no trecho (e na onda) certos, com os
+ * inimigos reiniciados, sem quadrinhos nem a câmera de entrada.
+ */
+class Derrota extends Tela {
+  private dados: DadosFase = {};
+
+  constructor(jogo: Jogo) {
+    super('Derrota', jogo);
+  }
+
+  protected montar(raiz: HTMLElement, dados?: unknown): void {
+    this.dados = (dados as DadosFase | undefined) ?? {};
+    const m = this.jogo.maquina;
+    raiz.append(
+      el('h1', 'titulo-derrota', 'Ainda não acabou.'),
+      botoes(this.jogo, [
+        { texto: 'Voltar ao checkpoint', acao: () => this.voltarAoCheckpoint() },
+        { texto: 'Sair para o título', acao: () => m.trocar('Titulo') },
+      ]),
+    );
+  }
+
+  entrar(dados?: unknown): void {
+    this.jogo.audio.pausarJogo();
+    document.body.classList.add('em-derrota');
+    super.entrar(dados);
+  }
+
+  sair(): void {
+    document.body.classList.remove('em-derrota');
+    this.jogo.audio.retomarJogo();
+    super.sair();
+  }
+
+  private voltarAoCheckpoint(): void {
+    const { trecho, onda, tutorialFeito } = this.dados;
+    this.jogo.maquina.trocar('Fase1', { trecho, onda, tutorialFeito } satisfies DadosFase);
+    this.jogo.entrada.travarMouse();
+  }
 }

@@ -58,21 +58,41 @@ window.addEventListener('keydown', primeiroGesto);
 
 // Esc: na fase abre a Pausa; nos menus volta (cada tela decide o que é voltar).
 // Com o mouse travado, o navegador usa o Esc para soltar o mouse e nem sempre
-// avisa a página, então perder a trava também pausa.
+// avisa a página, então perder a trava (Esc, Alt+Tab, trocar de aba) também pausa.
 let ultimaPausa = 0;
 const abrirPausa = () => {
   if (m.atual?.nome !== 'Fase1') return;
   ultimaPausa = performance.now();
   m.empilhar('Pausa');
 };
-document.addEventListener('pointerlockchange', () => {
-  if (!jogo.entrada.travado) abrirPausa();
+jogo.entrada.aoMudarTrava((travado) => {
+  if (!travado) abrirPausa();
 });
 jogo.entrada.aoApertar('Escape', () => {
+  // O mesmo Esc que soltou o mouse (e já abriu a Pausa) não pode fechar a Pausa.
   if (performance.now() - ultimaPausa < 300) return;
   if (m.atual?.nome === 'Fase1') abrirPausa();
   else m.atual?.voltar?.();
 });
+// Aba escondida no meio da fase: pausa também (o loop do navegador para sozinho).
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) abrirPausa();
+});
+
+// Testes automáticos: estado do jogo para leitura (só quando o navegador é controlado por teste).
+if (jogo.entrada.automacao) {
+  (window as unknown as { __teste: () => unknown }).__teste = () => ({
+    estado: m.caminho,
+    audio: jogo.audio.contexto.state,
+    fov: jogo.motor.camera.fov,
+    sensibilidade: config.entrada.sensibilidade,
+    inverterY: config.entrada.inverterY,
+    volumeGeral: config.audio.geral,
+    pixelRatio: jogo.motor.renderer.getPixelRatio(),
+    sombras: jogo.motor.renderer.shadowMap.enabled,
+    ...jogo.telemetria,
+  });
+}
 
 // Clique no canvas durante a fase trava o mouse para a câmera.
 canvas.addEventListener('click', () => {

@@ -732,3 +732,58 @@ html, body {
   background: linear-gradient(to bottom, rgba(255, 40, 40, 0.6), rgba(255, 40, 40, 0) 30%);
 }
 .acerto.cabeca i { background: #ffd23a; }
+
+/* ---------- Fluxo: atalhos de teste, aviso de clique, chefe, derrota ---------- */
+/* Atalhos de teste da fase: só com o painel de depuração (F1) aberto. */
+.tela-fase .hud-teste { display: none; }
+body.depurando .tela-fase .hud-teste { display: block; }
+
+/* Mouse solto na fase: um clique em qualquer lugar trava de novo. */
+.aviso-clique {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto);
+  text-shadow: 0 2px 6px #000;
+  background: rgba(5, 6, 12, 0.35);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.aviso-clique[hidden] { display: none; }
+
+/* Barra do chefe: topo central, só na luta. */
+.hud-chefe {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  width: min(32rem, 60vw);
+  transform: translateX(-50%);
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+}
+.hud-chefe[hidden] { display: none; }
+.hud-chefe .rotulo { display: block; margin-bottom: 0.3rem; font-weight: 800; letter-spacing: 0.06em; }
+.hud-chefe .barra-hud { height: 0.9rem; }
+.hud-chefe .barra-hud i { background: linear-gradient(90deg, #8a1e1e, #d8402f); }
+
+/* 13. Derrota: o jogo parado ao fundo, em tons de cinza. */
+#tela-jogo { transition: filter 0.6s; }
+body.em-derrota #tela-jogo { filter: grayscale(1) brightness(0.55); }
+.tela-derrota { background: rgba(10, 10, 12, 0.35); }
+.titulo-derrota {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+}
+
+.botoes-selecao { min-width: 14rem; }

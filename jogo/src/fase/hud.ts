@@ -43,6 +43,9 @@ export class Hud {
   private tempoDano = 0;
   private tempoAcerto = 0;
   private ultimoGap = -1;
+  /** Barra do chefe, no topo central (só na luta). */
+  private chefe = el('div', 'hud-chefe');
+  private chefeFill = el('i');
 
   constructor(pai: HTMLElement) {
     const objetivo = el('div', 'hud-objetivo');
@@ -77,13 +80,24 @@ export class Hud {
     );
     this.acerto.append(el('i', 'x-a'), el('i', 'x-b'));
 
-    this.raiz.append(this.danoEl, objetivo, this.dica, vida, arma, this.mira, this.acerto);
+    const barraChefe = el('span', 'barra-hud');
+    barraChefe.append(this.chefeFill);
+    this.chefe.append(el('span', 'rotulo', 'Marretão, o Dono do Beco'), barraChefe);
+    this.chefe.hidden = true;
+
+    this.raiz.append(this.danoEl, objetivo, this.dica, vida, arma, this.chefe, this.mira, this.acerto);
     pai.append(this.raiz);
   }
 
   /** O ícone do jetpack só aparece quando o jetpack é liberado (trecho do muro). */
   mostrarJetpack(visivel: boolean): void {
     this.habJetpack.hidden = !visivel;
+  }
+
+  /** Barra de vida do chefe (0 a 1), ou `null` para esconder. */
+  mostrarChefe(fracao: number | null): void {
+    this.chefe.hidden = fracao === null;
+    if (fracao !== null) this.chefeFill.style.width = `${Math.max(0, Math.min(1, fracao)) * 100}%`;
   }
 
   mostrarObjetivo(texto: string): void {
