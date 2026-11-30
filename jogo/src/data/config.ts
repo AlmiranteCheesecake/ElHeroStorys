@@ -66,6 +66,14 @@ export const config = {
     recarga: 6,
     /** Fração do dano de frente que o escudo bloqueia (0 a 1). [WIREFRAME: bloqueia tiros de frente] */
     bloqueio: 1,
+    /** Raio do escudo curvo, em metros, e meio-ângulo da curva para cada lado (graus). [ESTIMATIVA] */
+    raio: 1.2,
+    anguloGraus: 70,
+    /** Velocidade do Kaze enquanto o escudo está ativo (fração da normal). [ESTIMATIVA] */
+    fatorVelocidade: 0.6,
+    /** Câmera lenta ao começar a onda 2 (a onda que ensina o escudo): duração (s) e fração do tempo. [ESTIMATIVA] */
+    camaraLentaDuracao: 1.2,
+    camaraLentaFator: 0.35,
   },
 
   arma: {
@@ -233,7 +241,7 @@ export const config = {
   /** Ondas do tiroteio: quantos inimigos de cada tipo. Mais difícil a cada onda. */
   ondas: [
     { atiradores: 2, tacos: 0 },
-    { atiradores: 2, tacos: 1 },
+    { atiradores: 3, tacos: 1 },
     { atiradores: 3, tacos: 2 },
   ],
 

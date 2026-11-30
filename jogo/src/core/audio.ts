@@ -58,16 +58,18 @@ export class Audio {
    * Sons de interface provisórios, sintetizados (sem arquivo).
    * Trocar pelos do Kenney Interface Sounds quando entrarem em public/assets/audio/sfx.
    */
-  bip(tipo: 'passar' | 'clicar' | 'voltar'): void {
+  bip(tipo: 'passar' | 'clicar' | 'voltar' | 'escudo'): void {
     if (this.contexto.state !== 'running') return;
     const agora = this.contexto.currentTime;
-    if (tipo === 'passar' && agora - this.ultimoBip < 0.03) return;
+    if ((tipo === 'passar' || tipo === 'escudo') && agora - this.ultimoBip < 0.03) return;
     this.ultimoBip = agora;
 
     const som = {
       passar: { onda: 'triangle', de: 900, ate: 1100, dur: 0.045, vol: 0.12 },
       clicar: { onda: 'square', de: 520, ate: 780, dur: 0.08, vol: 0.08 },
       voltar: { onda: 'square', de: 600, ate: 330, dur: 0.09, vol: 0.08 },
+      // Impacto no escudo: provisório, um estalo agudo.
+      escudo: { onda: 'sawtooth', de: 1400, ate: 700, dur: 0.12, vol: 0.1 },
     }[tipo];
     const osc = this.contexto.createOscillator();
     const ganho = this.contexto.createGain();

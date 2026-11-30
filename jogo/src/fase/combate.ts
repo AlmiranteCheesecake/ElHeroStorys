@@ -6,7 +6,7 @@ import { Atirador } from '../personagens/inimigos/atirador';
 import { Taco } from '../personagens/inimigos/taco';
 import { Grade, type Limites } from '../personagens/inimigos/navegacao';
 import { Inimigo, type Contexto } from '../personagens/inimigos/inimigo';
-import { Projeteis } from '../personagens/inimigos/projeteis';
+import { Projeteis, type Bloqueio } from '../personagens/inimigos/projeteis';
 import type { Kaze } from '../personagens/kaze';
 import type { Hud } from './hud';
 import type { Cobertura, Onda, Vec3 } from './layout';
@@ -23,6 +23,8 @@ export interface OpcoesCombate {
   barris: Vec3[];
   /** Área da grade de navegação (m). */
   limites: Limites;
+  /** Uma bala foi barrada pelo escudo (som e marca no Kaze). */
+  aoBloquearTiro(): void;
   aoIniciarOnda(numero: number, total: number): void;
   aoConcluirOnda(proxima: number): void;
 }
@@ -40,6 +42,8 @@ export class Combate {
   private coberturas: THREE.Vector3[];
   private ocupadas: THREE.Vector3[] = [];
   private yaw = 0;
+  /** Balas barradas pelo escudo desde o começo do combate (para a depuração e o teste). */
+  balasBloqueadas = 0;
   /** Índice da onda que está acontecendo, ou da próxima a começar. */
   proxima: number;
   /** Uma onda está rolando agora. */
@@ -89,7 +93,23 @@ export class Combate {
     }
     for (const i of this.inimigos) i.passo(dt, ctx);
 
-    this.projeteis.atualizar(dt, k.colisor.handle, (dano, origem) => this.acertarKaze(dano, origem));
+    // Escudo ativo: as balas da frente batem na calota antes de chegar ao Kaze.
+    let escudo: Bloqueio | null = null;
+    if (k.escudoAtivo > 0) {
+      const g = k.escudoGeometria();
+      escudo = {
+        centro: g.centro,
+        frente: g.frente,
+        raio: config.escudo.raio,
+        cosAngulo: Math.cos(config.escudo.anguloGraus * Math.PI / 180),
+        aoBloquear: (ponto) => {
+          k.registrarImpactoEscudo(ponto);
+          this.balasBloqueadas++;
+          this.o.aoBloquearTiro();
+        },
+      };
+    }
+    this.projeteis.atualizar(dt, k.colisor.handle, (dano, origem) => this.acertarKaze(dano, origem), escudo);
 
     // Barris em chamas: o fogo ignora o escudo.
     const p = k.posicao;

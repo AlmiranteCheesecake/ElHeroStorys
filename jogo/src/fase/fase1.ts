@@ -46,6 +46,9 @@ export class Fase1 implements Estado {
   private combate: Combate | null = null;
   /** Tempo de jogo na fase, em segundos (só conta com o mouse travado). */
   private tempoFase = 0;
+  /** Câmera lenta do combate (s restantes) e dica do escudo (s restantes), ao começar a onda 2. */
+  private camaraLentaTempo = 0;
+  private dicaEscudoTempo = 0;
   /** Dica do trecho (ex.: jetpack no muro): mostrada ao se aproximar, até usar o jetpack. */
   private dicaFeita = false;
   private dicaAtiva = false;
@@ -174,9 +177,16 @@ export class Fase1 implements Estado {
     } else {
       this.kaze.congelar();
     }
+    // Câmera lenta do combate (só balas e inimigos; o Kaze segue no tempo normal).
+    const escala = this.camaraLentaTempo > 0 ? config.escudo.camaraLentaFator : 1;
+    this.camaraLentaTempo = Math.max(0, this.camaraLentaTempo - dt);
+    if (this.dicaEscudoTempo > 0) {
+      this.dicaEscudoTempo -= dt;
+      if (this.dicaEscudoTempo <= 0) this.hud?.mostrarDica(null);
+    }
     if (jogando) {
       this.tempoFase += dt;
-      this.combate?.passo(dt, this.camera.yaw);
+      this.combate?.passo(dt * escala, this.camera.yaw);
     }
     this.fisica.passo(dt);
 
@@ -233,6 +243,7 @@ export class Fase1 implements Estado {
       jetpack: k.combustivel / config.jetpack.combustivelMaximo,
       escudo,
       pente: a.pente,
+      escudoFracao: k.escudoAtivo > 0 ? k.escudoAtivo / config.escudo.duracao : k.escudoRecarga > 0 ? 1 - k.escudoRecarga / config.escudo.recarga : 1,
       reserva: a.reserva,
       recarregando: a.recarregando > 0,
       dispersao: a.dispersao,
@@ -243,7 +254,7 @@ export class Fase1 implements Estado {
     this.jogo.infoDepuracao = [
       `Trecho  ${LAYOUT.trechos[this.trecho].id}`,
       `Tempo    ${this.tempoFase.toFixed(1)} s`,
-      `Inimigos ${this.combate?.vivos ?? 0} vivos`,
+      `Inimigos ${this.combate?.vivos ?? 0} vivos, escudo bloqueou ${this.combate?.balasBloqueadas ?? 0}`,
       `Alvo    ${(() => { const q = this.combate?.maisProximo(k.posicaoVisual); return q ? `${q.x.toFixed(2)}, ${q.y.toFixed(2)}, ${q.z.toFixed(2)}` : '-'; })()}`,
       `Mira    yaw ${(this.camera.angulos.yaw * 57.2958).toFixed(1)} pitch ${(this.camera.angulos.pitch * 57.2958).toFixed(1)}`,
       `Chão    ${k.noChao ? 'sim' : 'não'}${k.usandoJetpack ? ' (jetpack)' : ''}`,
@@ -251,6 +262,16 @@ export class Fase1 implements Estado {
       `Ombro   ${this.camera.ladoDireito ? 'direito' : 'esquerdo'}`,
       `Mouse   ${entrada.travado ? 'travado' : 'livre'}`,
     ].join('\n');
+  }
+
+  /** Começo de uma onda: objetivo; na onda 2, câmera lenta por um instante e a dica do escudo. */
+  private iniciarOnda(n: number, total: number, objetivo: string): void {
+    this.hud?.mostrarObjetivo(`${objetivo} (onda ${n}/${total})`);
+    if (n === 2) {
+      this.camaraLentaTempo = config.escudo.camaraLentaDuracao;
+      this.hud?.mostrarDica('Q: escudo de balas');
+      this.dicaEscudoTempo = 4;
+    }
   }
 
   /** Dados para a Derrota voltar ao checkpoint certo (trecho e onda do tiroteio). */
@@ -279,7 +300,8 @@ export class Fase1 implements Estado {
         barris,
         // Área da rua do tiroteio, onde a grade de navegação é montada.
         limites: { minX: -12, maxX: 12, minZ: -106, maxZ: -62 },
-        aoIniciarOnda: (n, total) => this.hud?.mostrarObjetivo(`${t.objetivo} (onda ${n}/${total})`),
+        aoBloquearTiro: () => this.jogo.audio.bip('escudo'),
+        aoIniciarOnda: (n, total) => this.iniciarOnda(n, total, t.objetivo),
         aoConcluirOnda: (proxima) =>
           this.hud?.mostrarObjetivo(
             proxima < ondas.length ? `Objetivo: onda ${proxima} limpa. Siga, a próxima vem à frente.` : 'Objetivo: siga em frente',

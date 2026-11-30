@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { config } from '../data/config';
 import type { Entrada } from '../core/entrada';
 import { RAPIER, type Fisica } from '../core/fisica';
+import { EscudoVisual } from './escudo';
 
 /** Ponta do cano da arma, em coordenadas locais do Kaze (x direita, y alto, z frente = -Z). */
 const BOCA_LOCAL = new THREE.Vector3(0.35, 1.2, -0.85);
@@ -47,6 +48,10 @@ export class Kaze {
   escudoRecarga = 0;
   usandoJetpack = false;
   private luzBocal: THREE.PointLight;
+  /** Escudo de balas na frente do Kaze (visual; a lógica de bloqueio está no Projeteis). */
+  private escudoVisual = new EscudoVisual();
+  /** Olhar da câmera no último passo (o escudo vai nessa direção). */
+  private yawAtual = 0;
   private tempoLuz = 0;
 
   constructor(fisica: Fisica, inicio: THREE.Vector3) {
@@ -105,7 +110,7 @@ export class Kaze {
     }
     this.materialBocal = materialBocal;
 
-    this.malha.add(corpo, visor, fuzil, mochila, this.luzBocal);
+    this.malha.add(corpo, visor, fuzil, mochila, this.luzBocal, this.escudoVisual.malha);
   }
 
   private materialBocal: THREE.MeshStandardMaterial | null = null;
@@ -156,6 +161,7 @@ export class Kaze {
     const j = config.jetpack;
     this.pulou = false;
     this.pousouVelocidade = 0;
+    this.yawAtual = yaw;
 
     // Direção desejada, relativa à câmera.
     const frente = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -177,7 +183,10 @@ export class Kaze {
       this.combustivel > 0;
 
     this.correndo = entrada.segurando('ShiftLeft') && !mirando && temDesejo;
-    const vel = mirando ? k.velocidadeMirando : this.correndo ? k.velocidadeCorrer : k.velocidadeAndar;
+    // Com o escudo ativo o Kaze anda mais devagar (mas pode atirar).
+    const vel =
+      (mirando ? k.velocidadeMirando : this.correndo ? k.velocidadeCorrer : k.velocidadeAndar) *
+      (this.escudoAtivo > 0 ? config.escudo.fatorVelocidade : 1);
     desejo.multiplyScalar(vel);
 
     // Horizontal: acelera até a velocidade desejada e desacelera ao soltar.
@@ -262,6 +271,7 @@ export class Kaze {
   /** Efeitos que não são física: luz do bocal piscando e brilho do bocal. Rode a cada quadro. */
   atualizarEfeitos(dt: number): void {
     this.tempoLuz += dt;
+    this.escudoVisual.atualizar(dt, this.escudoAtivo > 0 ? 1 : 0);
     if (this.usandoJetpack) {
       // Piscada irregular: duas ondas somadas, sem depender de aleatório.
       const piscada = 0.5 + 0.5 * Math.sin(this.tempoLuz * 47) * Math.sin(this.tempoLuz * 13 + 1);
@@ -270,6 +280,21 @@ export class Kaze {
       this.luzBocal.intensity = 0;
     }
     if (this.materialBocal) this.materialBocal.emissiveIntensity = this.usandoJetpack ? 2.5 : 0;
+  }
+
+  /** Centro e direção da frente do escudo, no mundo (para a bala bater nele). */
+  escudoGeometria(): { centro: THREE.Vector3; frente: THREE.Vector3 } {
+    return {
+      centro: this.atual.clone().add(new THREE.Vector3(0, 1.0, 0)),
+      frente: new THREE.Vector3(-Math.sin(this.yawAtual), 0, -Math.cos(this.yawAtual)),
+    };
+  }
+
+  /** Uma bala bateu no escudo no ponto `ponto` (mundo): a ondulação aparece ali. */
+  registrarImpactoEscudo(ponto: THREE.Vector3): void {
+    const centro = this.atual.clone().add(new THREE.Vector3(0, 1.0, 0));
+    const local = ponto.clone().sub(centro).applyAxisAngle(EIXO_Y, -this.yawAtual);
+    this.escudoVisual.registrarImpacto(local);
   }
 
   /** Sem passo neste quadro (pausa, mouse solto): evita tremer na interpolação. */

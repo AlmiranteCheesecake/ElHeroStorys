@@ -9,6 +9,8 @@ export interface DadosHud {
   jetpack: number;
   /** Texto do escudo: "pronto", "ativo 2.1s" ou "6.0s" (recarga). */
   escudo: string;
+  /** Barra do escudo: esvazia enquanto ativo, enche durante a recarga. 0 a 1. */
+  escudoFracao: number;
   pente: number;
   reserva: number;
   recarregando: boolean;
@@ -32,6 +34,7 @@ export class Hud {
   private jetpackFill = el('i');
   private habJetpack = el('div', 'hab');
   private escudo = el('span', 'hud-hab-texto');
+  private escudoFill = el('i');
   private municao = el('span', 'hud-municao');
   private mira = el('div', 'mira');
   private acerto = el('div', 'acerto');
@@ -57,7 +60,9 @@ export class Hud {
     jetpack.append(el('span', 'rotulo', 'Jetpack'), barraJet);
     jetpack.hidden = true; // aparece a partir do trecho do muro
     const escudo = el('div', 'hab');
-    escudo.append(el('span', 'rotulo', 'Escudo (Q)'), this.escudo);
+    const barraEscudo = el('span', 'barra-hud fina');
+    barraEscudo.append(this.escudoFill);
+    escudo.append(el('span', 'rotulo', 'Escudo (Q)'), barraEscudo, this.escudo);
     habilidades.append(jetpack, escudo);
 
     const arma = el('div', 'hud-arma');
@@ -112,6 +117,7 @@ export class Hud {
     this.vidaNum.textContent = String(Math.ceil(d.vida * config.kaze.vidaMaxima));
     this.jetpackFill.style.width = `${Math.round(d.jetpack * 100)}%`;
     this.escudo.textContent = d.escudo;
+    this.escudoFill.style.width = `${Math.round(d.escudoFracao * 100)}%`;
     this.municao.textContent = d.recarregando ? 'recarregando...' : `${d.pente} / ${d.reserva}`;
 
     // A mira abre com a dispersão e fecha mirando.

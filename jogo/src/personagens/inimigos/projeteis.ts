@@ -19,12 +19,21 @@ interface Faisca {
   vida: number;
 }
 
+/** Escudo para bloquear balas: esfera do escudo e só a parte da frente (cone de `cosAngulo`). */
+export interface Bloqueio {
+  centro: THREE.Vector3;
+  frente: THREE.Vector3;
+  raio: number;
+  cosAngulo: number;
+  aoBloquear(ponto: THREE.Vector3): void;
+}
+
 const VIDA_FAISCA = 0.15;
 
 /**
  * Balas dos inimigos: esferas visíveis que voam devagar. Cada passo, a bala
- * faz um raio do ponto anterior ao novo, então não atravessa parede.
- * Balas e faíscas vêm de pools (nada é criado durante o tiroteio).
+ * faz um raio do ponto anterior ao novo, então não atravessa parede. Com o escudo
+ * ativo, a bala é barrada antes de chegar ao Kaze. Balas e faíscas vêm de pools.
  */
 export class Projeteis {
   private balas: Pool<Bala>;
@@ -70,10 +79,15 @@ export class Projeteis {
   }
 
   /**
-   * Anda com as balas. `aoAcertarAlvo(dano, origem)` roda quando uma bala pega o Kaze.
-   * `handleAlvo` é o colisor do Kaze.
+   * Anda com as balas. `aoAcertarAlvo(dano, origem)` roda quando uma bala pega o Kaze
+   * (`handleAlvo` é o colisor dele). `escudo`, se ativo, barra as balas da frente.
    */
-  atualizar(dt: number, handleAlvo: number, aoAcertarAlvo: (dano: number, origem: THREE.Vector3) => void): void {
+  atualizar(
+    dt: number,
+    handleAlvo: number,
+    aoAcertarAlvo: (dano: number, origem: THREE.Vector3) => void,
+    escudo: Bloqueio | null = null,
+  ): void {
     for (const b of this.balas.lista()) {
       const anterior = b.pos.clone();
       b.pos.addScaledVector(b.vel, dt);
@@ -81,7 +95,19 @@ export class Projeteis {
       const seg = b.pos.clone().sub(anterior);
       const len = seg.length();
       let acertou = false;
-      if (len > 0) {
+
+      // 1. O escudo: a bala que entra na calota da frente é barrada.
+      if (escudo && len > 0) {
+        const p = entradaNaEsfera(anterior, b.pos, escudo.centro, escudo.raio);
+        if (p && p.clone().sub(escudo.centro).normalize().dot(escudo.frente) >= escudo.cosAngulo) {
+          escudo.aoBloquear(p);
+          this.faisca(p);
+          acertou = true;
+        }
+      }
+
+      // 2. O resto: raio do passo, contra o Kaze ou o cenário.
+      if (!acertou && len > 0) {
         seg.divideScalar(len);
         const dono = b.dono;
         const hit = this.fisica.mundo.castRay(
@@ -103,6 +129,7 @@ export class Projeteis {
           }
         }
       }
+
       if (acertou || b.vida <= 0) {
         b.malha.visible = false;
         b.dono = null;
@@ -123,7 +150,8 @@ export class Projeteis {
     }
   }
 
-  private faisca(ponto: THREE.Vector3): void {
+  /** Faísca num ponto (impacto de bala em cenário ou no escudo). */
+  faisca(ponto: THREE.Vector3): void {
     const f = this.faiscas.pegar();
     if (!f) return;
     f.vida = VIDA_FAISCA;
@@ -140,4 +168,21 @@ export class Projeteis {
     this.geoFaisca.dispose();
     this.matFaisca.dispose();
   }
+}
+
+/**
+ * Ponto em que o segmento a→b entra na esfera (centro, raio), se entrar; null se não.
+ * Só conta a entrada (não quem já começou dentro da esfera).
+ */
+function entradaNaEsfera(a: THREE.Vector3, b: THREE.Vector3, centro: THREE.Vector3, raio: number): THREE.Vector3 | null {
+  const d = b.clone().sub(a);
+  const f = a.clone().sub(centro);
+  const A = d.dot(d);
+  const B = 2 * f.dot(d);
+  const C = f.dot(f) - raio * raio;
+  const disc = B * B - 4 * A * C;
+  if (disc < 0 || A === 0) return null;
+  const t = (-B - Math.sqrt(disc)) / (2 * A);
+  if (t < 0 || t > 1) return null;
+  return a.clone().addScaledVector(d, t);
 }
