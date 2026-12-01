@@ -11,7 +11,7 @@ Caminho grátis dos **personagens** 3D: imagem (ChatGPT ou Gemini) → **TRELLIS
 
 Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos grátis: Kenney (kenney.nl, CC0), Quaternius (quaternius.com, CC0), Poly Pizza (poly.pizza, CC0 ou CC-BY), Poly Haven (polyhaven.com, CC0) e Sketchfab com filtro "Downloadable" + licença CC0/CC-BY. Conferir a licença de cada um e anotar autor no registro (CC-BY exige crédito).
 
-**Resumo (01/12, 10h25):** vozes prontas e todas aprovadas (36 falas em `audio/voz/`: Kaze, senhor, capangas e Marretão). Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Resto ainda não começou. As 3 músicas estão escolhidas mas não baixadas.
+**Resumo (01/12, 10h55):** vozes prontas e aprovadas (36). Armas e objetos de cenário prontos (37 GLBs + kit Downtown), falta só a marreta do Marretão. Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Faltam os outros personagens, quadrinhos, céu, sons e UI. As 3 músicas estão escolhidas mas não baixadas.
 
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
@@ -26,28 +26,29 @@ Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos gr�
 - [ ] Senhor: imagem → TRELLIS.2 → Mixamo (encolhido, levantar, aliviado) → `senhor.glb`
 
 ## 2. Armas e objetos → `modelos/armas/`
-- [ ] Fuzil do Kaze (Kenney Blaster Kit, recolorido)
-- [ ] Pistola dos capangas (Kenney)
-- [ ] Taco de beisebol (Quaternius / Poly Pizza)
-- [ ] Marreta do Marretão (Poly Pizza / Sketchfab "sledgehammer", escalar grande)
-- [ ] "Moedor" do Marretão (Quaternius / Sketchfab "minigun", recolorido)
-- [ ] Jetpack do Kaze (Poly Pizza / Sketchfab "jetpack", recolorido em azul-petróleo)
+Escolhidos na página Aprovar Assets (01/12). Licenças e créditos em `jogo/public/assets/modelos/LICENCAS.md`.
+- [x] Fuzil do Kaze → `fuzil_kaze.glb` (Quaternius Ultimate Gun Pack, AssaultRifle2_4, 0,85 m)
+- [x] Pistola dos capangas → `pistola_capanga.glb` (Quaternius, Pistol_5)
+- [x] Taco do capanga → `taco_capanga.glb` (Quaternius Zombie Kit, taco com arame)
+- [ ] Marreta do Marretão: nenhuma pronta ficou grandiosa o bastante → fazer sob medida (TRELLIS.2, prompt na nota do chefe)
+- [x] "Moedor" do Marretão → `moedor_base_torre.glb` (torre giratória CC-BY; falta tirar a base e deixar só o cano, Claude Code)
+- [x] Jetpack do Kaze → `jetpack_kaze.glb` (CC-BY; falta recolorir em azul-petróleo, Claude Code)
 
 ## 3. Cenário → `modelos/cenario/` e `texturas/`
-Objetos (Kenney City Kit, Quaternius, Poly Pizza, Poly Haven):
-- [ ] Barril em chamas
-- [ ] Caixa d'água de telhado
-- [ ] Antena de telhado
-- [ ] Carro parado (1 ou 2 modelos)
-- [ ] Caçamba de lixo
-- [ ] Poste de rua
-- [ ] Escada de incêndio
-- [ ] Letreiro de neon (2 ou 3)
-- [ ] Caixas / pallets
-- [ ] Sacos de lixo
-- [ ] Alvos de treino (tutorial)
+- [x] Prédios, ruas, calçadas, telhados → `cenario/downtown/` (Quaternius Downtown City MegaKit, 153 peças, texturas 1024 JPG)
+- [x] Barril em chamas → `barril.glb` (fogo é efeito do jogo)
+- [x] Caixa d'água de telhado → `caixa_dagua.glb`
+- [x] Antenas → `antena_alta.glb`, `antena_parabolica.glb`, `antena_simples.glb`
+- [x] Carros parados → `carro_van.glb`, `carro_picape.glb`
+- [x] Caçamba → `cacamba.glb` (CC-BY)
+- [x] Poste e semáforos → `poste.glb`, `semaforo_1.glb`, `semaforo_2.glb`
+- [x] Escadas → `escada_incendio.glb` (CC-BY), `escada_mao.glb`
+- [x] Letreiro → `letreiro_outdoor.glb` (CC-BY; trocar "YOUR AD HERE" por arte própria)
+- [x] Caixas e entulho → `pallet`, `pallet_quebrado`, `caixa_militar`, `bloco_concreto`, `canos`, `conteiner`, `barreira_plastica`, `cavalete`
+- [x] Lixo → `saco_lixo_1`, `saco_lixo_2`, `lixeira_rodas`, `lixeira_metal` (CC-BY)
+- [x] Alvo de treino → `alvo_boneco.glb`
+- [x] Extras → `hidrante`, `cone_1`, `cone_2`, `sofa_velho`, `pneus` + AC, bueiro e vaso do Downtown
 Texturas e céu (Poly Haven, CC0):
-- [ ] Asfalto, tijolo, concreto, metal enferrujado
 - [ ] Céu noturno (HDRI)
 - [ ] Grafite próprio para o muro (imagem por IA)
 
