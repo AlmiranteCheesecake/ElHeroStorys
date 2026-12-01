@@ -9,7 +9,7 @@ O que falta para o prompt P9. Tudo vai para `jogo/public/assets/`. Detalhes, fer
 
 Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (huggingface.co/spaces/microsoft/TRELLIS.2) → Blender (reduzir para ~30 mil triângulos, limpar) → Mixamo (rig e animações) → GLB.
 
-**Resumo (01/12, 10h20):** vozes prontas (36 falas em `audio/voz/`: Kaze, senhor, capangas e Marretão; falta a última ouvida das 9 dos capangas). Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Resto ainda não começou. As 3 músicas estão escolhidas mas não baixadas.
+**Resumo (01/12, 10h25):** vozes prontas e todas aprovadas (36 falas em `audio/voz/`: Kaze, senhor, capangas e Marretão). Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Resto ainda não começou. As 3 músicas estão escolhidas mas não baixadas.
 
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
