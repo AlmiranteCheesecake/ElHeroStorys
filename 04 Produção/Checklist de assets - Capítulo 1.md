@@ -7,7 +7,9 @@ status: em andamento
 
 O que falta para o prompt P9. Tudo vai para `jogo/public/assets/`. Detalhes, ferramentas e licenças em [[Assets e licenças - Capítulo 1]]. Ao terminar um item, marque aqui e preencha o "Registro de assets usados".
 
-Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (huggingface.co/spaces/microsoft/TRELLIS.2) → Blender (reduzir para ~30 mil triângulos, limpar) → Mixamo (rig e animações) → GLB.
+Caminho grátis dos **personagens** 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (huggingface.co/spaces/microsoft/TRELLIS.2) → Blender (reduzir para ~30 mil triângulos, limpar) → Mixamo (rig e animações) → GLB.
+
+Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos grátis: Kenney (kenney.nl, CC0), Quaternius (quaternius.com, CC0), Poly Pizza (poly.pizza, CC0 ou CC-BY), Poly Haven (polyhaven.com, CC0) e Sketchfab com filtro "Downloadable" + licença CC0/CC-BY. Conferir a licença de cada um e anotar autor no registro (CC-BY exige crédito).
 
 **Resumo (01/12, 10h25):** vozes prontas e todas aprovadas (36 falas em `audio/voz/`: Kaze, senhor, capangas e Marretão). Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Resto ainda não começou. As 3 músicas estão escolhidas mas não baixadas.
 
@@ -26,13 +28,13 @@ Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (hu
 ## 2. Armas e objetos → `modelos/armas/`
 - [ ] Fuzil do Kaze (Kenney Blaster Kit, recolorido)
 - [ ] Pistola dos capangas (Kenney)
-- [ ] Taco de beisebol (Kenney / Quaternius)
-- [ ] Marreta do Marretão (TRELLIS.2, prompt na nota do chefe)
-- [ ] "Moedor" do Marretão (TRELLIS.2, prompt na nota do chefe)
-- [ ] Jetpack do Kaze (TRELLIS.2 ou Blender)
+- [ ] Taco de beisebol (Quaternius / Poly Pizza)
+- [ ] Marreta do Marretão (Poly Pizza / Sketchfab "sledgehammer", escalar grande)
+- [ ] "Moedor" do Marretão (Quaternius / Sketchfab "minigun", recolorido)
+- [ ] Jetpack do Kaze (Poly Pizza / Sketchfab "jetpack", recolorido em azul-petróleo)
 
 ## 3. Cenário → `modelos/cenario/` e `texturas/`
-Objetos (TRELLIS.2, Poly Pizza ou Kenney):
+Objetos (Kenney City Kit, Quaternius, Poly Pizza, Poly Haven):
 - [ ] Barril em chamas
 - [ ] Caixa d'água de telhado
 - [ ] Antena de telhado
