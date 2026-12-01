@@ -11,14 +11,14 @@ Caminho grátis dos **personagens** 3D: imagem (ChatGPT ou Gemini) → **TRELLIS
 
 Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos grátis: Kenney (kenney.nl, CC0), Quaternius (quaternius.com, CC0), Poly Pizza (poly.pizza, CC0 ou CC-BY), Poly Haven (polyhaven.com, CC0) e Sketchfab com filtro "Downloadable" + licença CC0/CC-BY. Conferir a licença de cada um e anotar autor no registro (CC-BY exige crédito).
 
-**Resumo (01/12, 10h55):** vozes prontas e aprovadas (36). Armas e objetos de cenário prontos (37 GLBs + kit Downtown), falta só a marreta do Marretão. Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Faltam os outros personagens, quadrinhos, céu, sons e UI. As 3 músicas estão escolhidas mas não baixadas.
+**Resumo (01/12, 11h15):** vozes prontas e aprovadas (36). Armas e objetos de cenário prontos (37 GLBs + kit Downtown), falta só a marreta do Marretão (sob medida no TRELLIS.2). Kaze 3D: v5 pronto, próximo passo é o Mixamo. Faltam os outros personagens (capangas, Marretão, senhor), quadrinhos, céu, sons, UI e baixar as 3 músicas.
 
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
 - [x] Kaze: Blender (reduzir de 281 mil para ~30 mil triângulos, apagar a bolinha rosa da mão direita) → `kaze_v2_mixamo.fbx` (29.933 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/preparar_mixamo.py`
 - [x] Kaze v3 (2026-12-01): sem as mechas soltas (e as pontas verdes atrás das luvas), cabeça com ~12 mil e corpo com ~25 mil triângulos, textura 4096 refeita por bake, rosto suavizado e olhos realçados → `kaze_v3_mixamo.fbx` (37.352 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/kaze_v3.py`
 - [x] Kaze v4 (2026-12-01): rosto projetado da folha (olhos, sobrancelhas, nariz e boca nítidos) → `kaze_v4_mixamo.fbx`
-- [ ] Kaze v5: textura do corpo pela folha (jaqueta com espirais, calça com faixa, tênis), mãos refeitas, cabelo sem manchas e faixa da testa visível (prompt enviado ao Claude Code)
+- [x] Kaze v5 (2026-12-01): textura do corpo pela folha (jaqueta com espirais, calça com faixa, tênis) e faixa da testa visível → `kaze_v5_mixamo.fbx`. Retoques opcionais para depois: mãos em bloco (sem dedos separados), costas da jaqueta borradas, mechas laterais no rosto
 - [ ] Kaze: Mixamo, depois do v5 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
