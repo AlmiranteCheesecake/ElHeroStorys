@@ -188,5 +188,6 @@ Preencha uma linha por asset quando ele entrar no jogo. A tela de Créditos é m
 | Voz do Kaze: "Megumi Fushiguro" (pt-BR) | `audio/voz/kaze_*.ogg` | Wizardzinho (Fish Audio) | https://fish.audio/m/796d87854a234dcc941875d4e4f6eb57 | Termos do Fish Audio; ⚠️ imita dublador real | Conferir | 2026-11-27 |
 | Voz dos capangas e do Marretão: "Açougueirão" | `audio/voz/gangue_*.ogg`, `audio/voz/marretao_*.ogg` | ElevenLabs (biblioteca) | ID `PSkrmGGNwoOIKXqzUWs9` | Termos da ElevenLabs | Sim, no plano grátis ("elevenlabs.io") | 2026-11-27 |
 | Música de luta: "Spinning Head" | `audio/musica/luta.mp3` | Gvidon | https://pixabay.com/music/trap-spinning-head-271171 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
+| Voz do senhor: "Carlos Alberto Gesteira" | `audio/voz/senhor_final_*.ogg` | Fish Audio (biblioteca) | Fish Audio | Termos do Fish Audio; conferir se imita pessoa real | Conferir | 2026-12-01 |
 
 Relacionado: [[Plano de produção - Capítulo 1]], [[Wireframes - Capítulo 1]], [[Capítulo 1 - Kaze#Riscos]]
