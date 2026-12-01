@@ -118,6 +118,9 @@ A posição de tudo (nascimento do Kaze, inimigos, coberturas, checkpoints, dica
 
 > [!warning] Risco: a voz do Kaze imita um dublador real
 > A própria página da voz diz: "Voz inspirada na dublagem brasileira de Megumi Fushiguro". O Megumi de Jujutsu Kaisen é dublado no Brasil por **Fabrício Vila Verde**, então essa voz é, na prática, um clone da voz de uma pessoa real, feito por um usuário, sem autorização conhecida do dublador. Riscos: o dublador ou o estúdio pedirem a retirada, reclamação da comunidade de dublagem (que é bem atenta a isso no Brasil), e quem conhece o anime reconhecer a voz na hora. Os termos do Fish Audio deixam a responsabilidade pelo uso com quem usa.
+> [!warning] Risco: vozes dos capangas e do Marretão (01/12/2026)
+> "Junkrat" e "Roadhog" imitam personagens do Overwatch (Blizzard). Quem joga reconhece. Se o jogo for mostrado em público, a troca mais simples é a Açougueirão (ID `PSkrmGGNwoOIKXqzUWs9`), que é da biblioteca. Por enquanto, escolha do Rubens.
+>
 > **Como reduzir:** se o jogo for mostrado em público, trocar por uma voz da biblioteca sem clone (Will, Borges ou Beto, abaixo) ou por uma voz criada do zero (por exemplo, o Voice Design da ElevenLabs, que gera uma voz nova a partir de uma descrição). Por enquanto, fica registrada como escolha do Rubens.
 
 **Outras vozes brasileiras candidatas para o Kaze** (ElevenLabs, biblioteca de vozes, todas pt-BR, masculinas e jovens). Ouça a amostra no link e escolha:
@@ -186,7 +189,8 @@ Preencha uma linha por asset quando ele entrar no jogo. A tela de Créditos é m
 | Música do menu: "My Sensei At Their Max" | `audio/musica/menu.mp3` | AmethystMusic | https://pixabay.com/music/main-title-my-sensei-at-their-max-36914/ | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 | Música da história: "History Documentary" | `audio/musica/historia.mp3` | The_Mountain | https://pixabay.com/music/modern-classical-history-documentary-167616 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 | Voz do Kaze: "Megumi Fushiguro" (pt-BR) | `audio/voz/kaze_*.ogg` | Wizardzinho (Fish Audio) | https://fish.audio/m/796d87854a234dcc941875d4e4f6eb57 | Termos do Fish Audio; ⚠️ imita dublador real | Conferir | 2026-11-27 |
-| Voz dos capangas e do Marretão: "Açougueirão" | `audio/voz/gangue_*.ogg`, `audio/voz/marretao_*.ogg` | ElevenLabs (biblioteca) | ID `PSkrmGGNwoOIKXqzUWs9` | Termos da ElevenLabs | Sim, no plano grátis ("elevenlabs.io") | 2026-11-27 |
+| Voz dos capangas: "Junkrat" | `audio/voz/gangue_*.ogg` | ElevenLabs (biblioteca, voz feita por usuário) | ElevenLabs | ⚠️ Imita personagem do Overwatch (Blizzard); risco de remoção. Escolha do Rubens em 2026-12-01 | Sim, no plano grátis ("elevenlabs.io") | 2026-12-01 |
+| Voz do Marretão: "Roadhog" | `audio/voz/marretao_*.ogg` | ElevenLabs (biblioteca, voz feita por usuário) | ElevenLabs | ⚠️ Imita personagem do Overwatch (Blizzard); risco de remoção. Escolha do Rubens em 2026-12-01 | Sim, no plano grátis ("elevenlabs.io") | 2026-12-01 |
 | Música de luta: "Spinning Head" | `audio/musica/luta.mp3` | Gvidon | https://pixabay.com/music/trap-spinning-head-271171 | Pixabay Content License | Não (damos mesmo assim) | 2026-11-27 |
 | Voz do senhor: "Carlos Alberto Gesteira" | `audio/voz/senhor_final_*.ogg` | Fish Audio (biblioteca) | Fish Audio | Termos do Fish Audio; conferir se imita pessoa real | Conferir | 2026-12-01 |
 

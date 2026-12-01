@@ -9,11 +9,14 @@ O que falta para o prompt P9. Tudo vai para `jogo/public/assets/`. Detalhes, fer
 
 Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (huggingface.co/spaces/microsoft/TRELLIS.2) → Blender (reduzir para ~30 mil triângulos, limpar) → Mixamo (rig e animações) → GLB.
 
+**Resumo (01/12):** vozes do Kaze e do senhor prontas (16 arquivos em `audio/voz/`); Kaze 3D quase pronto (falta o rosto do v4 e o Mixamo); o resto ainda não começou.
+
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
 - [x] Kaze: Blender (reduzir de 281 mil para ~30 mil triângulos, apagar a bolinha rosa da mão direita) → `kaze_v2_mixamo.fbx` (29.933 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/preparar_mixamo.py`
 - [x] Kaze v3 (2026-12-01): sem as mechas soltas (e as pontas verdes atrás das luvas), cabeça com ~12 mil e corpo com ~25 mil triângulos, textura 4096 refeita por bake, rosto suavizado e olhos realçados → `kaze_v3_mixamo.fbx` (37.352 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/kaze_v3.py`
-- [ ] Kaze: Mixamo (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
+- [ ] Kaze v4: rosto projetado da folha, mãos sem manchas verdes e cabelo fosco (prompt enviado ao Claude Code)
+- [ ] Kaze: Mixamo, depois do v4 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
 - [ ] Marretão: imagem → TRELLIS.2 → Mixamo (parado, andar, Moedor, Marretada, Investida, atordoado, arremessar, virada, dano, cair de joelhos) → `marretao.glb`
@@ -51,7 +54,7 @@ Texturas e céu (Poly Haven, CC0):
 - [ ] Abertura 3: treino
 - [ ] Abertura 4: Kaze adulto no telhado
 - [ ] Final 1: Kaze ajuda o senhor
-- [ ] Final 2: o senhor agradece
+- [ ] Final 2: o senhor com medo ("Você é um deles?")
 - [ ] Final 3: Kaze confuso
 - [ ] Final 4: "Você é um dos El Heros?"
 - [ ] Arte da tela de título
@@ -59,12 +62,12 @@ Texturas e céu (Poly Haven, CC0):
 - [ ] Arte do Marretão para a entrada do chefe (prompt nº 4 da nota do chefe)
 
 ## 5. Vozes → `audio/voz/`
-- [ ] Kaze: 4 falas da abertura
-- [ ] Kaze: fala da escolha no beco
-- [ ] Kaze e senhor: 4 falas do final (falta escolher a voz do senhor)
-- [ ] Kaze: 6 a 8 frases de combate
-- [ ] Capangas: 4 a 6 gritos e provocações (voz Açougueirão)
-- [ ] Marretão: 5 falas (voz Açougueirão, mais grave)
+- [x] Kaze: 4 falas da abertura
+- [x] Kaze: fala da escolha no beco (`kaze_beco_escolha.ogg`)
+- [x] Kaze e senhor: 4 falas do final (voz do senhor: "Carlos Alberto Gesteira", Fish Audio)
+- [x] Kaze: 7 frases de combate (conferir se o nome de cada arquivo bate com a fala)
+- [x] Capangas: 9 falas (voz "Junkrat", ElevenLabs)
+- [x] Marretão: 11 falas (voz "Roadhog", ElevenLabs)
 
 ## 6. Música e sons → `audio/`
 - [x] Músicas escolhidas: menu, história, luta (falta baixar os arquivos)
