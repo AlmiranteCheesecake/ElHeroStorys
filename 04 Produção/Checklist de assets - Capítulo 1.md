@@ -12,6 +12,7 @@ Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (hu
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
 - [x] Kaze: Blender (reduzir de 281 mil para ~30 mil triângulos, apagar a bolinha rosa da mão direita) → `kaze_v2_mixamo.fbx` (29.933 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/preparar_mixamo.py`
+- [x] Kaze v3 (2026-12-01): sem as mechas soltas (e as pontas verdes atrás das luvas), cabeça com ~12 mil e corpo com ~25 mil triângulos, textura 4096 refeita por bake, rosto suavizado e olhos realçados → `kaze_v3_mixamo.fbx` (37.352 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/kaze_v3.py`
 - [ ] Kaze: Mixamo (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
