@@ -20,3 +20,7 @@ build/
 .env
 .env.*
 !.env.example
+
+# Pastas locais do Claude Code e cache do Python
+.claude/
+__pycache__/
