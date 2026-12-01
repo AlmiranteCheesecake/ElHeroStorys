@@ -9,14 +9,15 @@ O que falta para o prompt P9. Tudo vai para `jogo/public/assets/`. Detalhes, fer
 
 Caminho grátis dos modelos 3D: imagem (ChatGPT ou Gemini) → **TRELLIS.2** (huggingface.co/spaces/microsoft/TRELLIS.2) → Blender (reduzir para ~30 mil triângulos, limpar) → Mixamo (rig e animações) → GLB.
 
-**Resumo (01/12):** vozes do Kaze e do senhor prontas (16 arquivos em `audio/voz/`); Kaze 3D quase pronto (falta o rosto do v4 e o Mixamo); o resto ainda não começou.
+**Resumo (01/12, 10h20):** vozes prontas (36 falas em `audio/voz/`: Kaze, senhor, capangas e Marretão; falta a última ouvida das 9 dos capangas). Kaze 3D: rosto pronto (v4), corpo em andamento (v5), depois Mixamo. Resto ainda não começou. As 3 músicas estão escolhidas mas não baixadas.
 
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
 - [x] Kaze: Blender (reduzir de 281 mil para ~30 mil triângulos, apagar a bolinha rosa da mão direita) → `kaze_v2_mixamo.fbx` (29.933 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/preparar_mixamo.py`
 - [x] Kaze v3 (2026-12-01): sem as mechas soltas (e as pontas verdes atrás das luvas), cabeça com ~12 mil e corpo com ~25 mil triângulos, textura 4096 refeita por bake, rosto suavizado e olhos realçados → `kaze_v3_mixamo.fbx` (37.352 triângulos, 1,75 m), feito com `04 Produção/arte/scripts/kaze_v3.py`
-- [ ] Kaze v4: rosto projetado da folha, mãos sem manchas verdes e cabelo fosco (prompt enviado ao Claude Code)
-- [ ] Kaze: Mixamo, depois do v4 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
+- [x] Kaze v4 (2026-12-01): rosto projetado da folha (olhos, sobrancelhas, nariz e boca nítidos) → `kaze_v4_mixamo.fbx`
+- [ ] Kaze v5: textura do corpo pela folha (jaqueta com espirais, calça com faixa, tênis), mãos refeitas, cabelo sem manchas e faixa da testa visível (prompt enviado ao Claude Code)
+- [ ] Kaze: Mixamo, depois do v5 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
 - [ ] Marretão: imagem → TRELLIS.2 → Mixamo (parado, andar, Moedor, Marretada, Investida, atordoado, arremessar, virada, dano, cair de joelhos) → `marretao.glb`
