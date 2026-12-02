@@ -33,6 +33,8 @@ export class Hud {
   private vidaNum = el('span', 'hud-vida-num');
   private jetpackFill = el('i');
   private habJetpack = el('div', 'hab');
+  private chefeBox = el('div', 'chefe-box');
+  private chefeFill = el('i');
   private escudo = el('span', 'hud-hab-texto');
   private escudoFill = el('i');
   private municao = el('span', 'hud-municao');
@@ -43,9 +45,6 @@ export class Hud {
   private tempoDano = 0;
   private tempoAcerto = 0;
   private ultimoGap = -1;
-  /** Barra do chefe, no topo central (só na luta). */
-  private chefe = el('div', 'hud-chefe');
-  private chefeFill = el('i');
 
   constructor(pai: HTMLElement) {
     const objetivo = el('div', 'hud-objetivo');
@@ -80,24 +79,23 @@ export class Hud {
     );
     this.acerto.append(el('i', 'x-a'), el('i', 'x-b'));
 
-    const barraChefe = el('span', 'barra-hud');
+    this.chefeBox.hidden = true;
+    const barraChefe = el('span', 'barra-chefe');
     barraChefe.append(this.chefeFill);
-    this.chefe.append(el('span', 'rotulo', 'Marretão, o Dono do Beco'), barraChefe);
-    this.chefe.hidden = true;
-
-    this.raiz.append(this.danoEl, objetivo, this.dica, vida, arma, this.chefe, this.mira, this.acerto);
+    this.chefeBox.append(el('span', 'chefe-nome', 'MARRETÃO · O DONO DO BECO'), barraChefe);
+    this.raiz.append(this.danoEl, objetivo, this.dica, vida, arma, this.mira, this.acerto, this.chefeBox);
     pai.append(this.raiz);
+  }
+
+  /** Painel do chefe no topo: nome e barra de vida grande. `fracao` de 0 a 1. */
+  mostrarChefe(visivel: boolean, fracao: number): void {
+    this.chefeBox.hidden = !visivel;
+    this.chefeFill.style.width = `${Math.round(Math.max(0, fracao) * 100)}%`;
   }
 
   /** O ícone do jetpack só aparece quando o jetpack é liberado (trecho do muro). */
   mostrarJetpack(visivel: boolean): void {
     this.habJetpack.hidden = !visivel;
-  }
-
-  /** Barra de vida do chefe (0 a 1), ou `null` para esconder. */
-  mostrarChefe(fracao: number | null): void {
-    this.chefe.hidden = fracao === null;
-    if (fracao !== null) this.chefeFill.style.width = `${Math.max(0, Math.min(1, fracao)) * 100}%`;
   }
 
   mostrarObjetivo(texto: string): void {

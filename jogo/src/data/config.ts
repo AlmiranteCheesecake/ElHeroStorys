@@ -246,17 +246,41 @@ export const config = {
   barril: { danoPorSegundo: 30, raio: 0.9 },
 
   /** Ondas do tiroteio: quantos inimigos de cada tipo. Mais difícil a cada onda. */
-  /** Marretão provisório: só leva tiro, ainda não ataca (a luta de verdade é outra etapa). */
-  chefe: {
-    vida: 300,
-  },
-
   ondas: [
     { atiradores: 2, tacos: 0 },
     { atiradores: 3, tacos: 1 },
     { atiradores: 3, tacos: 2 },
   ],
 
+  /** Escolha no beco: tempo da cena em que a escolha fica aberta antes de ser automática (s); 0 = sem limite. */
+  escolha: { tempoLimite: 0, cenaCamera: 0.5 },
+
+  /** Chefe Marretão (Capítulo 1). Padrões de ataque, tempos e números. Conceito em 02 Projeto/Chefe - Marretão. */
+  chefe: {
+    vida: 900,
+    /** Fase 2 começa abaixo desta fração da vida. */
+    limiarFase2: 0.5,
+    /** Dano no corpo vai multiplicado por isto enquanto ele está atordoado (caixa nas costas exposta). */
+    danoTriplo: 3,
+    /** Pausa entre um ataque e o próximo: fase 1 e fase 2 (s). */
+    pausaFase1: 1.6,
+    pausaFase2: 0.8,
+    /** Anda até ficar a esta distância do Kaze e a esta velocidade (m, m/s). */
+    distanciaAlvo: 6,
+    velocidadeAndar: 2.4,
+    /** Provocação de tempos em tempos (s). */
+    provocacaoIntervalo: 9,
+    /** Moedor: rajada longa. Pede o escudo. */
+    moedor: { aviso: 1.2, duracao: 2.6, intervaloTiro: 0.25, dano: 5, precisao: 7 },
+    /** Marretada: onda de choque em anel. Pede jetpack ou pulo. */
+    marretada: { aviso: 1.4, duracao: 1.0, alcance: 9, largura: 1.3, dano: 25, alturaPulo: 1.2 },
+    /** Investida: linha reta. Se bater numa parede, fica atordoado. */
+    investida: { aviso: 1.0, velocidade: 9, duracao: 2.2, alcancePego: 1.5, dano: 30, atordoado: 4 },
+    /** Barril de brasa (só na fase 2): arremessado; explode ao chegar, no chão ou no ar se for atingido. */
+    barril: { aviso: 1.2, velocidade: 11, dano: 30, tempoMax: 4, raioFogo: 2.5, duracaoFogo: 3, danoFogoPorSegundo: 25 },
+    /** Derrota: tempo da caixa piscando antes de ele cair de joelhos (s). */
+    tempoMorte: 3,
+  },
   grafico: {
     /** Limite de resolução para PCs mais fracos. */
     pixelRatioMaximo: 2,

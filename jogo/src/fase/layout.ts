@@ -120,6 +120,10 @@ export interface Trecho {
   dica?: { texto: string; de: number; ate: number };
   /** Ondas de inimigos do trecho, em ordem. */
   ondas?: Onda[];
+  /** Escolha no beco: caixa em que o Kaze para e a escolha aparece. */
+  escolha?: { gatilho: { centro: Vec3; tamanho: Vec3 } };
+  /** Trecho do chefe. */
+  chefe?: boolean;
   /** Caixa de gatilho: ao entrar nela, o Kaze passa para o próximo trecho. */
   gatilho?: { centro: Vec3; tamanho: Vec3 };
   blocos: Bloco[];
@@ -174,7 +178,7 @@ export interface Layout {
   trechos: Trecho[];
   coberturas: Cobertura[];
   inimigos: Inimigo[];
-  chefe: { posicao: Vec3; escala: number };
+  chefe: { posicao: Vec3; escala: number; entrada: { centro: Vec3; tamanho: Vec3 } };
 }
 
 export const LAYOUT = layoutJson as unknown as Layout;

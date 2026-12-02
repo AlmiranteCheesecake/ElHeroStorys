@@ -172,7 +172,7 @@ export class Combate {
    * Dano no Kaze vindo de `origem`. Tiro de frente é barrado pelo escudo; o indicador
    * na borda da tela mostra de onde veio.
    */
-  private acertarKaze(dano: number, origem: THREE.Vector3): void {
+  acertarKaze(dano: number, origem: THREE.Vector3): void {
     const k = this.o.kaze;
     const p = k.posicao;
     const dx = origem.x - p.x;

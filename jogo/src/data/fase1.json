@@ -526,8 +526,28 @@
           "largura": 6,
           "comprimento": 22,
           "altura": 4
+        },
+        {
+          "tipo": "destaque",
+          "nome": "cacamba",
+          "x": -10,
+          "z": -131.2
         }
-      ]
+      ],
+      "escolha": {
+        "gatilho": {
+          "centro": [
+            0,
+            2,
+            -114
+          ],
+          "tamanho": [
+            8,
+            4,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "chefe",
@@ -574,8 +594,41 @@
           "nome": "cacamba",
           "x": 8,
           "z": -198
+        },
+        {
+          "tipo": "cobertura",
+          "x": -12,
+          "y": 3,
+          "z": -182,
+          "largura": 3,
+          "altura": 0.5,
+          "profundidade": 3
+        },
+        {
+          "tipo": "cobertura",
+          "x": 12,
+          "y": 5,
+          "z": -200,
+          "largura": 3,
+          "altura": 0.5,
+          "profundidade": 3
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": -10,
+          "z": -186,
+          "aceso": true
+        },
+        {
+          "tipo": "destaque",
+          "nome": "barril",
+          "x": 10,
+          "z": -196,
+          "aceso": true
         }
-      ]
+      ],
+      "chefe": true
     }
   ],
   "inimigos": [
@@ -596,6 +649,24 @@
         0,
         -133
       ]
+    },
+    {
+      "trecho": 4,
+      "tipo": "capanga",
+      "posicao": [
+        2,
+        0,
+        -140
+      ]
+    },
+    {
+      "trecho": 4,
+      "tipo": "capanga",
+      "posicao": [
+        5,
+        0,
+        -144
+      ]
     }
   ],
   "chefe": {
@@ -604,7 +675,19 @@
       0,
       -190
     ],
-    "escala": 1.8
+    "escala": 1.8,
+    "entrada": {
+      "centro": [
+        0,
+        2,
+        -163
+      ],
+      "tamanho": [
+        30,
+        4,
+        2
+      ]
+    }
   },
   "coberturas": [
     {
