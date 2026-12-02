@@ -29,6 +29,8 @@ Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos gr�
 - [x] Capanga do taco: modelo gerado e preparado para o Mixamo (2026-12-02) → `04 Produção/arte/modelos-fonte/capanga_taco/capanga_taco_v1_mixamo.fbx` (29.998 triângulos, 1,75 m, 1 peça só, nada apagado), feito com `preparar_mixamo.py --tris 30000`. Rosto e textura um pouco borrados; refazer se incomodar no jogo
 - [x] Marretão: imagem (2026-12-02) → `04 Produção/arte/conceito/marretao/marretao_frente.jpg`, mais `marreta.jpg`, `moedor_minigun.jpg` e a arte-chave `marretao_arte_chave.jpg`
 - [x] Senhor: imagem (2026-12-02) → `04 Produção/arte/conceito/senhor/senhor_frente.jpg`
+- [x] Marretão: modelo gerado e preparado para o Mixamo (2026-12-02) → `04 Produção/arte/modelos-fonte/marretao/marretao_v1_mixamo.fbx` (30.000 triângulos, 2,3 m, caixa de munição nas costas inclusa), feito com `preparar_mixamo.py --altura 2.3`. O cordão de ouro do conceito não saiu no modelo
+- [x] Senhor: modelo gerado e preparado para o Mixamo (2026-12-02) → `04 Produção/arte/modelos-fonte/senhor/senhor_v1_mixamo.fbx` (30.000 triângulos, 1,65 m), feito com `preparar_mixamo.py --altura 1.65`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
 - [ ] Marretão: imagem → TRELLIS.2 → Mixamo (parado, andar, Moedor, Marretada, Investida, atordoado, arremessar, virada, dano, cair de joelhos) → `marretao.glb`
@@ -39,8 +41,8 @@ Escolhidos na página Aprovar Assets (01/12). Licenças e créditos em `jogo/pub
 - [x] Fuzil do Kaze → `fuzil_kaze.glb` (Quaternius Ultimate Gun Pack, AssaultRifle2_4, 0,85 m)
 - [x] Pistola dos capangas → `pistola_capanga.glb` (Quaternius, Pistol_5)
 - [x] Taco do capanga → `taco_capanga.glb` (Quaternius Zombie Kit, taco com arame)
-- [ ] Marreta do Marretão: nenhuma pronta ficou grandiosa o bastante → fazer sob medida (TRELLIS.2, prompt na nota do chefe)
-- [x] "Moedor" do Marretão → `moedor_base_torre.glb` (torre giratória CC-BY; falta tirar a base e deixar só o cano, Claude Code)
+- [x] Marreta do Marretão (2026-12-02) → `marreta_marretao.glb` (gerada com IA, 1,3 m, 8 mil triângulos, cabeça para a frente em +Z), feita com `04 Produção/arte/scripts/preparar_arma.py --comprimento 1.3 --ponta-mais-grossa --deitar`
+- [x] "Moedor" do Marretão (2026-12-02) → `moedor.glb` (gerado com IA, 1,5 m, 8 mil triângulos, canos para a frente em +Z), feito com `preparar_arma.py --comprimento 1.5`. Substitui `moedor_base_torre.glb`
 - [x] Jetpack do Kaze → `jetpack_kaze.glb` (CC-BY; falta recolorir em azul-petróleo, Claude Code)
 
 ## 3. Cenário → `modelos/cenario/` e `texturas/`

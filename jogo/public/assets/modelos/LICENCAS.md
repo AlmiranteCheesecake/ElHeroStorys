@@ -10,6 +10,8 @@ Baixados em 01/12/2026 e convertidos para GLB (centralizados, base no chão, alg
 | `armas/pistola_capanga.glb` | Pistol_5 (Ultimate Gun Pack) | Quaternius | https://quaternius.com/packs/ultimategun.html | CC0 |
 | `armas/taco_capanga.glb` | WoodenBat_Barbed (Zombie Apocalypse Kit) | Quaternius | https://quaternius.com/packs/zombieapocalypsekit.html | CC0 |
 | `armas/moedor_base_torre.glb` | Gatelng Gun Turret | Zsky | https://poly.pizza/m/T8ofhRSenf | CC-BY 3.0 |
+| `armas/marreta_marretao.glb` | Marreta do Marretão (02/12/2026) | Rubens (gerado com IA a partir de `conceito/marretao/marreta.jpg`) | próprio | do projeto |
+| `armas/moedor.glb` | Moedor do Marretão (02/12/2026) | Rubens (gerado com IA a partir de `conceito/marretao/moedor_minigun.jpg`) | próprio | do projeto |
 | `armas/jetpack_kaze.glb` | Jetpack | Poly by Google | https://poly.pizza/m/a19dX3Vgo3S | CC-BY 3.0 |
 | `cenario/barril.glb` | Barrel (Zombie Apocalypse Kit) | Quaternius | https://quaternius.com/packs/zombieapocalypsekit.html | CC0 |
 | `cenario/caixa_dagua.glb` | WaterTower (Zombie Apocalypse Kit) | Quaternius | https://quaternius.com/packs/zombieapocalypsekit.html | CC0 |
