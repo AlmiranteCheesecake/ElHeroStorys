@@ -1,0 +1,612 @@
+[
+  {
+    "arquivo": "audio/ambiente/amb_cidade_noite_loop.ogg",
+    "original": "City Ambience At Night 3.wav (Freesound #473699)",
+    "autor": "Joao_Janz",
+    "licenca": "CC0",
+    "link": "https://freesound.org/people/Joao_Janz/sounds/473699/",
+    "grupo": "Ambiente",
+    "obs": "Janela de apartamento em Lisboa; prévia hq do Freesound; loop de 38 s com crossfade de 2 s",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/ambiente/amb_fogo_loop.ogg",
+    "original": "Fireplace Sound loop (fire.wav)",
+    "autor": "PagDev",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/fireplace-sound-loop",
+    "grupo": "Ambiente",
+    "obs": "loop de 28 s com crossfade de 1 s",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/ambiente/amb_sirene_distante_loop.ogg",
+    "original": "Police Sirens.wav (Freesound #385867)",
+    "autor": "chimerical",
+    "licenca": "CC0",
+    "link": "https://freesound.org/people/chimerical/sounds/385867/",
+    "grupo": "Ambiente",
+    "obs": "Sirenes ao longe gravadas num quintal; passa-baixa 2,8 kHz para soar mais distante; prévia hq do Freesound; loop de 32 s com crossfade de 2 s",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/ambiente/amb_vento_loop.ogg",
+    "original": "windy ambient noise (windy_ambiance.ogg)",
+    "autor": "Some Weirdo",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/windy-ambient-noise",
+    "grupo": "Ambiente",
+    "obs": "loop de 45 s com crossfade de 3 s",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_arma_vazia.ogg",
+    "original": "Gun reload, lock or click sound",
+    "autor": "pauliuw",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/gun-reload-lock-or-click-sound",
+    "grupo": "Armas e combate",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_capsula_1.ogg",
+    "original": "Metal Impact Sounds: clink1.wav",
+    "autor": "BMacZero",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/metal-impact-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Não há cápsula caindo em CC0; usado tilintar metálico curto",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_capsula_2.ogg",
+    "original": "Metal Impact Sounds: clink2.wav",
+    "autor": "BMacZero",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/metal-impact-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Idem",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_capsula_3.ogg",
+    "original": "Metal Impact Sounds: clink3.wav",
+    "autor": "BMacZero",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/metal-impact-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Idem",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_explosao.ogg",
+    "original": "Sci-fi Sounds: lowFrequency_explosion_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/sci-fi-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Explosão grave (barril)",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_explosao_2.ogg",
+    "original": "25 CC0 bang / firework SFX: cannon_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "grupo": "Armas e combate",
+    "obs": "Estouro de canhão de fogos",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_investida.ogg",
+    "original": "Swishes Sound Pack: swish-7.wav",
+    "autor": "artisticdude",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/swishes-sound-pack",
+    "grupo": "Armas e combate",
+    "obs": "Não há 'investida' pronta em CC0; swish tocado a 55% da velocidade (mais grave e longo)",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_marreta_balanco.ogg",
+    "original": "Swishes Sound Pack: swish-9.wav",
+    "autor": "artisticdude",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/swishes-sound-pack",
+    "grupo": "Armas e combate",
+    "obs": "Balanço da marreta",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_marretada.ogg",
+    "original": "Metal Impact Sounds: thud2.wav",
+    "autor": "BMacZero",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/metal-impact-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Pancada metálica pesada",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_recarga_fuzil.ogg",
+    "original": "Gun reload sounds: assaultriflereload1.wav",
+    "autor": "SpringySpringo",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/gun-reload-sounds",
+    "grupo": "Armas e combate",
+    "obs": "Gravado de airsoft",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_recarga_pistola.ogg",
+    "original": "Handgun Reload Sound Effect: reload.wav",
+    "autor": "zer0_sol",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/handgun-reload-sound-effect",
+    "grupo": "Armas e combate",
+    "obs": "Autor pede uma mensagem se usar (não obrigatório)",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_tiro_fuzil.ogg",
+    "original": "The Free Firearm Sound Library: AR-15/D_32P.wav",
+    "autor": "bart (The Free Firearm Sound Library)",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "grupo": "Armas e combate",
+    "obs": "AR-15, 1 disparo com cauda de eco; recortado e normalizado a -1 dBFS",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_tiro_fuzil_2.ogg",
+    "original": "The Free Firearm Sound Library: AR-15/D_24P.wav",
+    "autor": "bart (The Free Firearm Sound Library)",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "grupo": "Armas e combate",
+    "obs": "AR-15, variação; recortado e normalizado a -1 dBFS",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_tiro_pistola.ogg",
+    "original": "The Free Firearm Sound Library: 1911/A_42P.wav",
+    "autor": "bart (The Free Firearm Sound Library)",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "grupo": "Armas e combate",
+    "obs": "Colt 1911, 1 disparo com cauda; recortado e normalizado a -1 dBFS",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_tiro_pistola_2.ogg",
+    "original": "The Free Firearm Sound Library: 1911/A_42P.wav",
+    "autor": "bart (The Free Firearm Sound Library)",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "grupo": "Armas e combate",
+    "obs": "Colt 1911, variação; recortado e normalizado a -1 dBFS",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_tiro_rajada.ogg",
+    "original": "The Free Firearm Sound Library: AK-47/C_29P.wav",
+    "autor": "bart (The Free Firearm Sound Library)",
+    "licenca": "CC0",
+    "link": "https://opengameart.org/content/the-free-firearm-sound-library",
+    "grupo": "Armas e combate",
+    "obs": "AK-47, rajada de 4 (chefe); recortado e normalizado a -1 dBFS",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "texturas/ceu_noite.hdr",
+    "original": "Moonless Golf (moonless_golf_2k.hdr)",
+    "autor": "Greg Zaal",
+    "licenca": "CC0",
+    "link": "https://polyhaven.com/a/moonless_golf",
+    "grupo": "Céu e texturas",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "texturas/ceu_noite.jpg",
+    "original": "Moonless Golf (moonless_golf_2k.hdr)",
+    "autor": "Greg Zaal",
+    "licenca": "CC0",
+    "link": "https://polyhaven.com/a/moonless_golf",
+    "grupo": "Céu e texturas",
+    "obs": "Convertido do .hdr: tone mapping ACES, 2048x1024",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/OFL_bangers.txt",
+    "original": "Texto da SIL Open Font License",
+    "autor": "Vernon Adams",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://github.com/google/fonts/tree/main/ofl/bangers",
+    "grupo": "Fontes",
+    "obs": "Precisa acompanhar a fonte",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/OFL_bebas_neue.txt",
+    "original": "Texto da SIL Open Font License",
+    "autor": "Dharma Type (Ryoichi Tsunekawa)",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://github.com/google/fonts/tree/main/ofl/bebasneue",
+    "grupo": "Fontes",
+    "obs": "Precisa acompanhar a fonte",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/OFL_inter_variavel.txt",
+    "original": "Texto da SIL Open Font License",
+    "autor": "Rasmus Andersson e The Inter Project Authors",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://github.com/google/fonts/tree/main/ofl/inter",
+    "grupo": "Fontes",
+    "obs": "Precisa acompanhar a fonte",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/bangers.woff2",
+    "original": "Bangers (Google Fonts, subconjunto latin)",
+    "autor": "Vernon Adams",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://fonts.google.com/specimen/Bangers",
+    "grupo": "Fontes",
+    "obs": "Texto da licença em fontes/OFL_bangers.txt",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/bebas_neue.woff2",
+    "original": "Bebas Neue (Google Fonts, subconjunto latin)",
+    "autor": "Dharma Type (Ryoichi Tsunekawa)",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://fonts.google.com/specimen/Bebas+Neue",
+    "grupo": "Fontes",
+    "obs": "Texto da licença em fontes/OFL_bebas_neue.txt",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "fontes/inter_variavel.woff2",
+    "original": "Inter (Google Fonts, subconjunto latin)",
+    "autor": "Rasmus Andersson e The Inter Project Authors",
+    "licenca": "SIL OFL 1.1",
+    "link": "https://fonts.google.com/specimen/Inter",
+    "grupo": "Fontes",
+    "obs": "Texto da licença em fontes/OFL_inter_variavel.txt",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/botoes/botao.png",
+    "original": "UI Pack: button_rectangle_depth_flat.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/ui-pack",
+    "grupo": "Interface",
+    "obs": "Versão Double (2x), dessaturado para cinza neutro",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/botoes/botao_apertado.png",
+    "original": "UI Pack: button_rectangle_flat.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/ui-pack",
+    "grupo": "Interface",
+    "obs": "Versão Double (2x), dessaturado para cinza neutro",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/botoes/painel.png",
+    "original": "UI Pack: button_square_flat.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/ui-pack",
+    "grupo": "Interface",
+    "obs": "Versão Double (2x), dessaturado para cinza neutro",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/botoes/slider_pegador.png",
+    "original": "UI Pack: slide_hangle.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/ui-pack",
+    "grupo": "Interface",
+    "obs": "Versão Double (2x), dessaturado para cinza neutro",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/botoes/slider_trilho.png",
+    "original": "UI Pack: slide_horizontal_grey.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/ui-pack",
+    "grupo": "Interface",
+    "obs": "Versão Double (2x), dessaturado para cinza neutro",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/mira/marcador_acerto.png",
+    "original": "Crosshair Pack: crosshair-148.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/crosshair-pack",
+    "grupo": "Interface",
+    "obs": "128x128, branco puro com alfa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/mira/mira_circulo.png",
+    "original": "Crosshair Pack: crosshair-087.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/crosshair-pack",
+    "grupo": "Interface",
+    "obs": "128x128, branco puro com alfa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/mira/mira_cruz.png",
+    "original": "Crosshair Pack: crosshair-020.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/crosshair-pack",
+    "grupo": "Interface",
+    "obs": "128x128, branco puro com alfa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "ui/mira/mira_cruz_ponto.png",
+    "original": "Crosshair Pack: crosshair-022.png",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/crosshair-pack",
+    "grupo": "Interface",
+    "obs": "128x128, branco puro com alfa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_escudo_acabar.ogg",
+    "original": "Digital Audio: phaserDown3.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/digital-audio",
+    "grupo": "Jetpack e escudo",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_escudo_ativar.ogg",
+    "original": "Sci-fi Sounds: forceField_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/sci-fi-sounds",
+    "grupo": "Jetpack e escudo",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_escudo_bloquear.ogg",
+    "original": "Sci-fi Sounds: impactMetal_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/sci-fi-sounds",
+    "grupo": "Jetpack e escudo",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_jetpack_desligar.ogg",
+    "original": "Digital Audio: lowDown.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/digital-audio",
+    "grupo": "Jetpack e escudo",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_jetpack_ligar.ogg",
+    "original": "Sci-fi Sounds: thrusterFire_001.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/sci-fi-sounds",
+    "grupo": "Jetpack e escudo",
+    "obs": "Primeiros 0,9 s, com fade",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_jetpack_loop.ogg",
+    "original": "Sci-fi Sounds: thrusterFire_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/sci-fi-sounds",
+    "grupo": "Jetpack e escudo",
+    "obs": "Loop sem emenda (crossfade de 0,5 s entre fim e começo)",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_ui_clique.ogg",
+    "original": "Interface Sounds: click_002.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/interface-sounds",
+    "grupo": "Sons de interface",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_ui_hover.ogg",
+    "original": "Interface Sounds: select_001.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/interface-sounds",
+    "grupo": "Sons de interface",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_ui_virar_quadro.ogg",
+    "original": "RPG Audio: bookFlip2.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/rpg-audio",
+    "grupo": "Sons de interface",
+    "obs": "Interface Sounds não tem virar página; usado o RPG Audio (mesmo autor, CC0)",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_ui_voltar.ogg",
+    "original": "Interface Sounds: back_001.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/interface-sounds",
+    "grupo": "Sons de interface",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_acerto.ogg",
+    "original": "Impact Sounds: impactPunch_medium_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_aterrissagem.ogg",
+    "original": "Impact Sounds: impactSoft_heavy_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_dano.ogg",
+    "original": "Impact Sounds: impactPunch_heavy_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_concreto_1.ogg",
+    "original": "Impact Sounds: footstep_concrete_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_concreto_2.ogg",
+    "original": "Impact Sounds: footstep_concrete_001.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_concreto_3.ogg",
+    "original": "Impact Sounds: footstep_concrete_002.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_concreto_4.ogg",
+    "original": "Impact Sounds: footstep_concrete_003.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_concreto_5.ogg",
+    "original": "Impact Sounds: footstep_concrete_004.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_metal_1.ogg",
+    "original": "Impact Sounds: impactPlate_light_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "Pacote não tem passo em metal; usado impacto leve em chapa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_metal_2.ogg",
+    "original": "Impact Sounds: impactPlate_light_001.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "Pacote não tem passo em metal; usado impacto leve em chapa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_metal_3.ogg",
+    "original": "Impact Sounds: impactPlate_light_002.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "Pacote não tem passo em metal; usado impacto leve em chapa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_metal_4.ogg",
+    "original": "Impact Sounds: impactPlate_light_003.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "Pacote não tem passo em metal; usado impacto leve em chapa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_passo_metal_5.ogg",
+    "original": "Impact Sounds: impactPlate_light_004.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "Pacote não tem passo em metal; usado impacto leve em chapa",
+    "data": "2026-12-02"
+  },
+  {
+    "arquivo": "audio/sfx/sfx_pulo.ogg",
+    "original": "Impact Sounds: impactGeneric_light_000.ogg",
+    "autor": "Kenney",
+    "licenca": "CC0",
+    "link": "https://kenney.nl/assets/impact-sounds",
+    "grupo": "Sons do jogador",
+    "obs": "",
+    "data": "2026-12-02"
+  }
+]

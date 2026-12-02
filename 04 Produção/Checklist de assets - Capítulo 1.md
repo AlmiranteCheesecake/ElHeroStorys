@@ -11,7 +11,9 @@ Caminho grátis dos **personagens** 3D: imagem (ChatGPT ou Gemini) → **TRELLIS
 
 Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos grátis: Kenney (kenney.nl, CC0), Quaternius (quaternius.com, CC0), Poly Pizza (poly.pizza, CC0 ou CC-BY), Poly Haven (polyhaven.com, CC0) e Sketchfab com filtro "Downloadable" + licença CC0/CC-BY. Conferir a licença de cada um e anotar autor no registro (CC-BY exige crédito).
 
-**Resumo (01/12, 11h15):** vozes prontas e aprovadas (36). Armas e objetos de cenário prontos (37 GLBs + kit Downtown), falta só a marreta do Marretão (sob medida no TRELLIS.2). Kaze 3D: v5 pronto, próximo passo é o Mixamo. Faltam os outros personagens (capangas, Marretão, senhor), quadrinhos, céu, sons, UI e baixar as 3 músicas.
+**Resumo (01/12, 11h15):** vozes prontas e aprovadas (36). Armas e objetos de cenário prontos (37 GLBs + kit Downtown), falta só a marreta do Marretão (sob medida no TRELLIS.2). Kaze 3D: v5 pronto, próximo passo é o Mixamo. Faltam os outros personagens (capangas, Marretão, senhor), quadrinhos e baixar as 3 músicas.
+
+**02/12:** céu, sons (61 arquivos no total com UI e fontes) e UI do Kenney baixados por scripts em `04 Produção/arte/scripts/`. Licenças em `jogo/public/assets/LICENCAS.md`.
 
 ## 1. Personagens 3D → `modelos/`
 - [x] Kaze: modelo gerado (`04 Produção/arte/modelos-fonte/kaze/kaze_v2.glb`)
@@ -49,7 +51,7 @@ Escolhidos na página Aprovar Assets (01/12). Licenças e créditos em `jogo/pub
 - [x] Alvo de treino → `alvo_boneco.glb`
 - [x] Extras → `hidrante`, `cone_1`, `cone_2`, `sofa_velho`, `pneus` + AC, bueiro e vaso do Downtown
 Texturas e céu (Poly Haven, CC0):
-- [ ] Céu noturno (HDRI)
+- [x] Céu noturno (HDRI) → `texturas/ceu_noite.hdr` + `ceu_noite.jpg` (moonless_golf, 02/12)
 - [ ] Grafite próprio para o muro (imagem por IA)
 
 ## 4. Quadrinhos → `quadrinhos/`
@@ -75,20 +77,21 @@ Texturas e céu (Poly Haven, CC0):
 
 ## 6. Música e sons → `audio/`
 - [x] Músicas escolhidas: menu, história, luta (falta baixar os arquivos)
-- [ ] Ambiente: vento, cidade à noite, fogo, sirene
-- [ ] Tiros: fuzil, pistola, rajada do Moedor
-- [ ] Recarga, cápsula caindo, arma vazia
-- [ ] Jetpack: ligar, manter, desligar
-- [ ] Escudo: ativar, bloquear bala, acabar
-- [ ] Acerto, dano, morte, pulo, aterrissagem, passos (telha e asfalto)
-- [ ] Marretada no chão, investida, explosão
-- [ ] Interface: passar o mouse, clicar, voltar, virar quadro
+- [x] Ambiente: vento, cidade à noite, fogo, sirene → `audio/ambiente/amb_*_loop.ogg`
+- [x] Tiros: fuzil, pistola, rajada do Moedor (tiros reais, Free Firearm Sound Library)
+- [x] Recarga, cápsula caindo, arma vazia (cápsula é um tilintar metálico substituto)
+- [x] Jetpack: ligar, manter, desligar
+- [x] Escudo: ativar, bloquear bala, acabar
+- [x] Acerto, dano, pulo, aterrissagem, passos (concreto e metal; metal é impacto em chapa)
+- [ ] Morte do jogador (não pedido no lote de 02/12)
+- [x] Marretada no chão, investida, explosão (investida é um swish desacelerado, substituto)
+- [x] Interface: passar o mouse, clicar, voltar, virar quadro
 
 ## 7. Interface → `ui/` e `fontes/`
 - [ ] Logo "El Hero: Storys" (próprio)
-- [ ] Mira e marcador de acerto (Kenney Crosshair Pack)
-- [ ] Botões e sliders (Kenney UI Pack, recolorido)
-- [ ] Fontes: Bangers, Bebas Neue, Inter (Google Fonts)
+- [x] Mira e marcador de acerto (Kenney Crosshair Pack) → `ui/mira/`
+- [x] Botões e sliders (Kenney UI Pack, cinza neutro) → `ui/botoes/`
+- [x] Fontes: Bangers, Bebas Neue, Inter (Google Fonts) → `fontes/*.woff2`
 - [ ] Ícone do site e imagem de capa
 
 Relacionado: [[Assets e licenças - Capítulo 1]], [[Guia de estilo visual]], [[Chefe - Marretão]]
