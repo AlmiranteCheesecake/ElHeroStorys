@@ -24,6 +24,7 @@ Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos gr�
 - [ ] Kaze: Mixamo, depois do v5 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
 - [x] Capanga atirador: imagem (2026-12-02) → `04 Produção/arte/conceito/capanga_atirador/capanga_atirador_frente.jpg`
 - [x] Capanga atirador: modelo gerado (2026-12-02) → `04 Produção/arte/modelos-fonte/capanga_atirador/capanga_atirador_v1.glb` (3,7 MB)
+- [x] Capanga atirador: preparado para o Mixamo (2026-12-02) → `capanga_atirador_v1_mixamo.fbx` (39.992 triângulos, 1,75 m, textura 2048 embutida, 2 farelos de 4 triângulos apagados), feito com `04 Produção/arte/scripts/preparar_mixamo.py --tris 40000 --dist-max 0.003`
 - [x] Capanga do taco: imagem (2026-12-02) → `04 Produção/arte/conceito/capanga_taco/capanga_taco_frente.jpg`
 - [x] Marretão: imagem (2026-12-02) → `04 Produção/arte/conceito/marretao/marretao_frente.jpg`, mais `marreta.jpg`, `moedor_minigun.jpg` e a arte-chave `marretao_arte_chave.jpg`
 - [x] Senhor: imagem (2026-12-02) → `04 Produção/arte/conceito/senhor/senhor_frente.jpg`
