@@ -22,6 +22,11 @@ Armas e objetos de cenário: **não usam TRELLIS.2**. Vêm prontos de bancos gr�
 - [x] Kaze v4 (2026-12-01): rosto projetado da folha (olhos, sobrancelhas, nariz e boca nítidos) → `kaze_v4_mixamo.fbx`
 - [x] Kaze v5 (2026-12-01): textura do corpo pela folha (jaqueta com espirais, calça com faixa, tênis) e faixa da testa visível → `kaze_v5_mixamo.fbx`. Retoques opcionais para depois: mãos em bloco (sem dedos separados), costas da jaqueta borradas, mechas laterais no rosto
 - [ ] Kaze: Mixamo, depois do v5 (parado, andar, correr, andar de lado, pular, cair, jetpack, mirar, atirar, recarregar, dano, morrer, escudo) → `kaze.glb`
+- [x] Capanga atirador: imagem (2026-12-02) → `04 Produção/arte/conceito/capanga_atirador/capanga_atirador_frente.jpg`
+- [x] Capanga atirador: modelo gerado (2026-12-02) → `04 Produção/arte/modelos-fonte/capanga_atirador/capanga_atirador_v1.glb` (3,7 MB)
+- [x] Capanga do taco: imagem (2026-12-02) → `04 Produção/arte/conceito/capanga_taco/capanga_taco_frente.jpg`
+- [x] Marretão: imagem (2026-12-02) → `04 Produção/arte/conceito/marretao/marretao_frente.jpg`, mais `marreta.jpg`, `moedor_minigun.jpg` e a arte-chave `marretao_arte_chave.jpg`
+- [x] Senhor: imagem (2026-12-02) → `04 Produção/arte/conceito/senhor/senhor_frente.jpg`
 - [ ] Capanga atirador: imagem → TRELLIS.2 → Mixamo (parado, andar, correr, atirar, cobertura, dano, morrer) → `capanga_atirador.glb`
 - [ ] Capanga do taco: imagem → TRELLIS.2 → Mixamo (parado, correr, golpe, dano, morrer) → `capanga_taco.glb`
 - [ ] Marretão: imagem → TRELLIS.2 → Mixamo (parado, andar, Moedor, Marretada, Investida, atordoado, arremessar, virada, dano, cair de joelhos) → `marretao.glb`
