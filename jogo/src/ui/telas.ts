@@ -4,7 +4,6 @@ import { apagarCheckpoint, lerCheckpoint } from '../core/progresso';
 import { config } from '../data/config';
 import { Precarga } from '../core/precarga';
 import { ASSETS_FASE1, ASSETS_TITULO, MUSICA_MENU } from '../data/assets';
-import { CenaTitulo } from './cenaTitulo';
 import { Configuracoes } from './configuracoes';
 import { Creditos } from './creditos';
 import { TelaQuadrinhos, type DadosQuadrinhos } from './quadrinhos';
@@ -96,10 +95,8 @@ class Carregando extends Tela {
   }
 }
 
-/** 1. Título: fundo 3D girando, título, botões e aviso de fan game fixo no rodapé. */
+/** 1. Título: imagem de fundo (CSS, assets/ui/fundo_titulo.jpg), título, botões e aviso de fan game. */
 class Titulo extends Tela {
-  private fundo: CenaTitulo | null = null;
-
   constructor(jogo: Jogo) {
     super('Titulo', jogo);
   }
@@ -120,25 +117,12 @@ class Titulo extends Tela {
   }
 
   entrar(dados?: unknown): void {
-    this.fundo ??= new CenaTitulo();
-    this.jogo.motor.trocarCena(this.fundo.cena);
+    // Sem cena 3D: o canvas fica vazio e a imagem de fundo aparece por CSS.
+    this.jogo.motor.trocarCena(null);
     this.jogo.motor.camera.fov = config.camera.fov;
     this.jogo.motor.camera.updateProjectionMatrix();
     if (this.jogo.audio.tem(MUSICA_MENU)) this.jogo.audio.tocarMusica(MUSICA_MENU);
     super.entrar(dados);
-  }
-
-  sair(): void {
-    super.sair();
-    this.jogo.motor.trocarCena(null);
-  }
-
-  atualizar(dt: number): void {
-    this.fundo?.atualizar(dt, this.jogo.motor.camera);
-  }
-
-  atualizarFundo(dt: number): void {
-    this.atualizar(dt);
   }
 }
 
