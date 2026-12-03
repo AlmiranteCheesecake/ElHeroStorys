@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { texturaBolinha } from '../core/textura';
 
 /**
  * Fumaça provisória do jetpack: pontos cinza que nascem no bocal e sobem devagar.
@@ -18,7 +19,10 @@ export class Fumaca {
   private geometria = new THREE.BufferGeometry();
   private material = new THREE.PointsMaterial({
     color: 0xc4cad8,
-    size: 0.35,
+    size: 0.42,
+    map: texturaBolinha(),
+    alphaTest: 0.02,
+    sizeAttenuation: true,
     transparent: true,
     opacity: 0.45,
     depthWrite: false,

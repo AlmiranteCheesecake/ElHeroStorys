@@ -196,6 +196,7 @@ export class Fase1 implements Estado {
     this.combate?.projeteis.liberar();
     this.combate = null;
     this.cena = null;
+    this.cidade?.liberarDecor();
     this.cidade = null;
     this.fisica?.liberar();
     this.fisica = null;

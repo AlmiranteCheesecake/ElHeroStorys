@@ -8,11 +8,12 @@ import { config } from '../data/config';
  * A simulação roda em coordenadas de mundo; os segmentos são desenhados no espaço do Kaze.
  */
 
-const SEGMENTOS = 6;
-const COMPRIMENTO = 0.085;
-const ANCORA_LOCAL = new THREE.Vector3(0, 1.5, 0.16); // pescoço, atrás do Kaze
+const SEGMENTOS = 7;
+const COMPRIMENTO = 0.11;
+// Nó do lenço: no pescoço, um pouco atrás e abaixo do topo da cápsula.
+const ANCORA_LOCAL = new THREE.Vector3(0, 1.22, 0.2);
 const UP = new THREE.Vector3(0, 1, 0);
-const GRAVIDADE = -6;
+const GRAVIDADE = -4; // tecido leve: cai devagar, sem virar uma haste
 
 export class Lenco {
   private atual: THREE.Vector3[] = [];
@@ -24,7 +25,9 @@ export class Lenco {
 
   constructor(pai: THREE.Object3D) {
     const material = new THREE.MeshStandardMaterial({ color: 0xb8212b, roughness: 0.7 });
-    const geometria = new THREE.CylinderGeometry(0.035, 0.028, 1, 6);
+    // Pano achatado (mais largo que grosso) para parecer tecido, não um bastão.
+    const geometria = new THREE.CylinderGeometry(0.075, 0.09, 1, 8, 1, true);
+    geometria.scale(1, 1, 0.3);
     geometria.translate(0, 0.5, 0); // a base fica na origem: o segmento cresce para cima
     for (let i = 0; i <= SEGMENTOS; i++) {
       this.atual.push(new THREE.Vector3());
@@ -55,7 +58,7 @@ export class Lenco {
     if (!this.iniciado || ancora.distanceTo(this.atual[0]) > 3) {
       // Primeiro quadro ou teleporte (checkpoint): a corrente começa esticada para trás.
       this.iniciado = true;
-      const atras = new THREE.Vector3(0, 0, 1).applyQuaternion(malha.quaternion);
+      const atras = new THREE.Vector3(0, -0.15, 1).normalize().applyQuaternion(malha.quaternion);
       for (let i = 0; i <= SEGMENTOS; i++) {
         const p = ancora.clone().addScaledVector(atras, i * COMPRIMENTO);
         this.atual[i].copy(p);
@@ -85,8 +88,8 @@ export class Lenco {
       const peso = i / SEGMENTOS;
       p.add(v);
       p.addScaledVector(velAncora, -dt * 0.35 * peso);
-      p.addScaledVector(vento, dt * dt * 9 * peso);
-      p.y += GRAVIDADE * dt * dt * peso * 0.5;
+      p.addScaledVector(vento, dt * dt * 4 * peso);
+      p.y += GRAVIDADE * dt * dt * peso;
     }
 
     // Restrições de comprimento: cada segmento mantém COMPRIMENTO em relação ao anterior.
@@ -111,7 +114,8 @@ export class Lenco {
       const len = dir.length() || 1e-6;
       m.position.copy(a);
       m.quaternion.setFromUnitVectors(UP, dir.divideScalar(len));
-      m.scale.set(1 - i * 0.05, len, 1 - i * 0.05);
+      // Afina e alarga um pouco ao longo do pano.
+      m.scale.set(1 - i * 0.06, len, 1);
     }
   }
 

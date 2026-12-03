@@ -20,13 +20,14 @@ export function transicaoHQ(trocar: () => void): void {
   painel.setAttribute('aria-hidden', 'true');
   document.body.append(painel);
 
+  // Corte inclinado (diagonal, como um quadro de HQ): entra pela esquerda e sai pela direita.
   const entra = [
-    { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' },
-    { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
+    { clipPath: 'polygon(0 0, 0 0, -15% 100%, -15% 100%)' },
+    { clipPath: 'polygon(0 0, 115% 0, 115% 100%, -15% 100%)' },
   ];
   const sai = [
-    { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
-    { clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)' },
+    { clipPath: 'polygon(0 0, 115% 0, 115% 100%, -15% 100%)' },
+    { clipPath: 'polygon(115% 0, 115% 0, 115% 100%, 115% 100%)' },
   ];
 
   const fim = () => {

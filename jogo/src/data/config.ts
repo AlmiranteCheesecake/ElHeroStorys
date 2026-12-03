@@ -317,7 +317,7 @@ export const config = {
    */
   feel: {
     /** Flash na boca da arma: luz e brilho, em segundos. */
-    flashBoca: { luz: 4, duracao: 0.05 },
+    flashBoca: { luz: 6, duracao: 0.07 },
     /** Recuo do fuzil (metros para trás na malha) e fator sobre o recuo da câmera (config.arma.recuo). */
     recuoFuzil: 0.06,
     recuoCamera: 1,

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Fisica } from '../../core/fisica';
 import type { AlvoTreino, Bloco, BlocoPredio, BlocoRampa, BlocoRua, Inimigo } from '../layout';
 import { Materiais } from './materiais';
+import { decorar, type Decor } from './decor';
 import { caixa, cilindro, novaParte, placeholderHumano, type Contexto, type Parte } from './pecas';
 
 /** Tamanhos padrão dos destaques (placeholder com o mesmo tamanho que o GLB terá). */
@@ -25,6 +26,7 @@ export class Cidade {
   readonly partes = new Map<string, Parte>();
   private ctx: Contexto;
   private mat = new Materiais();
+  private decor: Decor | null = null;
 
   constructor(cena: THREE.Scene, fisica: Fisica) {
     this.ctx = { cena, fisica, mat: this.mat };
@@ -35,6 +37,14 @@ export class Cidade {
       const parte = this.gerar(bloco);
       if (bloco.id) this.partes.set(bloco.id, parte);
     }
+    // Decoração visual (calçadas e telhados), sem colisão.
+    this.decor = decorar(this.ctx.cena, blocos);
+  }
+
+  /** Tira a decoração da cena (a fase saiu). */
+  liberarDecor(): void {
+    this.decor?.liberar();
+    this.decor = null;
   }
 
   /** Alvo de treino (garrafa ou placa), guardado com o id do layout. */

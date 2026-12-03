@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { config } from '../data/config';
+import { texturaBolinha } from '../core/textura';
 
 /**
  * Efeitos visuais de combate: flash na boca, cápsulas que caem com física simples,
@@ -67,7 +68,8 @@ export class Efeitos {
   private geoP = new THREE.BufferGeometry();
   private pontos: THREE.Points;
 
-  private geometriaCapsula = new THREE.CylinderGeometry(0.006, 0.006, 0.028, 6);
+  // Cápsula de cartucho, um pouco maior que a real para aparecer na tela.
+  private geometriaCapsula = new THREE.CylinderGeometry(0.009, 0.009, 0.04, 8);
   private materialCapsula = new THREE.MeshStandardMaterial({ color: 0xc9a23a, metalness: 0.8, roughness: 0.35 });
   private geometriaMarca = new THREE.CircleGeometry(1, 8);
   private materialMarca = new THREE.MeshBasicMaterial({ color: 0x15120e, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -109,7 +111,7 @@ export class Efeitos {
     this.pos.fill(-999);
     this.pontos = new THREE.Points(
       this.geoP,
-      new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.PointsMaterial({ size: 0.1, map: texturaBolinha(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
     );
     this.pontos.frustumCulled = false;
     cena.add(this.pontos);
@@ -123,7 +125,7 @@ export class Efeitos {
     const f = config.feel;
     // Flash: sprite e luz curtos na boca.
     this.flash.position.copy(boca);
-    this.flash.scale.setScalar(0.3 + Math.random() * 0.12);
+    this.flash.scale.setScalar(0.45 + Math.random() * 0.15);
     this.flash.material.rotation = Math.random() * Math.PI;
     this.flash.visible = true;
     this.flashVida = f.flashBoca.duracao;
