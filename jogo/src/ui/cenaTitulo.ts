@@ -3,43 +3,115 @@ import { novoModelo } from '../personagens/modelo';
 
 /**
  * Fundo 3D da tela de título (provisório): o Kaze (cápsula) parado num
- * telhado, cidade à noite com janelas acesas, lua e barris em chamas.
+ * telhado, cidade à noite com névoa roxa, lua e barris em chamas.
  * A câmera gira devagar em volta dele; o lenço balança com o vento.
- * Nenhum asset externo: tudo gerado no código.
+ * Os prédios e objetos vêm do kit downtown (CC0, Quaternius); o resto é gerado no código.
  */
 export class CenaTitulo {
   readonly cena = new THREE.Scene();
   private angulo = 0.6;
   private tempo = 0;
-  private lenco: THREE.Mesh;
+  /** Atribuído em montarTelhado(), que é chamado no construtor. */
+  private lenco!: THREE.Mesh;
   private fogos: THREE.PointLight[] = [];
   private alvo = new THREE.Vector3(0, 1.4, 0);
 
   constructor() {
     const cena = this.cena;
-    cena.background = new THREE.Color(COR_CEU);
-    cena.fog = new THREE.FogExp2(COR_CEU, 0.016);
+    cena.background = texturaCeu();
+    cena.fog = new THREE.FogExp2(COR_HORIZONTE, 0.011);
 
-    cena.add(new THREE.HemisphereLight(0x8090e0, 0x302018, 1.6));
-    const lua = new THREE.DirectionalLight(0xffe2a0, 2.4);
+    cena.add(new THREE.HemisphereLight(0x9a8fe8, 0x2a1c30, 1.4));
+    const lua = new THREE.DirectionalLight(0xffe2a0, 2.2);
     lua.position.set(-30, 40, -20);
     lua.castShadow = true;
     Object.assign(lua.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 120 });
     cena.add(lua);
+    // Luz de contorno rosa vinda de trás: separa os prédios e o telhado do céu.
+    const contorno = new THREE.DirectionalLight(0xff7ad9, 1.1);
+    contorno.position.set(40, 25, 30);
+    cena.add(contorno);
 
-    const discoLua = new THREE.Mesh(
-      new THREE.SphereGeometry(6, 24, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfff4d6 }),
+    this.montarCeu();
+    this.montarChao();
+    this.montarTelhado();
+    this.montarCidade();
+  }
+
+  /** Lua com halo (sempre de frente para a câmera) e estrelas no alto. */
+  private montarCeu(): void {
+    const halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: texturaHalo(),
+        color: 0xffe9b8,
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        blending: THREE.AdditiveBlending,
+      }),
     );
-    discoLua.position.set(-60, 55, -90);
-    cena.add(discoLua);
+    halo.position.set(-70, 30, -70);
+    halo.scale.setScalar(44);
+    this.cena.add(halo);
 
-    // Telhado onde o Kaze está.
-    const concreto = new THREE.MeshStandardMaterial({ color: 0x40444f, roughness: 0.95 });
+    const disco = new THREE.Mesh(
+      new THREE.CircleGeometry(4.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfff4d6, fog: false }),
+    );
+    disco.position.copy(halo.position);
+    disco.lookAt(0, 0, 0);
+    this.cena.add(disco);
+
+    const rnd = semente(11);
+    const pos = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) {
+      // Direção aleatória na metade de cima do céu.
+      const y = 0.08 + rnd() * 0.92;
+      const a = rnd() * Math.PI * 2;
+      const r = Math.sqrt(1 - y * y) * 180;
+      pos.set([Math.cos(a) * r, y * 180, Math.sin(a) * r], i * 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const estrelas = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({ color: 0xdcd6ff, size: 1.6, sizeAttenuation: false, fog: false }),
+    );
+    this.cena.add(estrelas);
+  }
+
+  /** Chão da rua lá embaixo: some na névoa, só evita um vazio escuro. */
+  private montarChao(): void {
+    const chao = new THREE.Mesh(
+      new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x1c1828, roughness: 0.9 }),
+    );
+    chao.position.y = -22.05;
+    chao.receiveShadow = true;
+    this.cena.add(chao);
+  }
+
+  /** Telhado onde o Kaze está, com textura de concreto, contorno e objetos do kit. */
+  private montarTelhado(): void {
+    const cena = this.cena;
+    const concreto = new THREE.MeshStandardMaterial({
+      color: 0x8a8fa3,
+      map: texturaConcreto(),
+      roughness: 0.92,
+    });
     const telhado = new THREE.Mesh(new THREE.BoxGeometry(12, 20, 12), concreto);
     telhado.position.y = -10;
     telhado.receiveShadow = true;
     cena.add(telhado);
+
+    // Borda luminosa no topo: a silhueta do prédio aparece contra o céu.
+    const borda = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(12.02, 0.02, 12.02)),
+      new THREE.LineBasicMaterial({ color: 0xb49cff, transparent: true, opacity: 0.55, fog: false }),
+    );
+    borda.position.y = 0.01;
+    cena.add(borda);
+
     for (const [x, z, w, d] of [
       [0, 6, 12, 0.4],
       [0, -6, 12, 0.4],
@@ -51,10 +123,27 @@ export class CenaTitulo {
       mureta.castShadow = mureta.receiveShadow = true;
       cena.add(mureta);
     }
-    const caixaDagua = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2, 16), concreto);
-    caixaDagua.position.set(-3.5, 1, -3);
-    caixaDagua.castShadow = true;
-    cena.add(caixaDagua);
+
+    // Objetos do kit espalhados pelo telhado, sem atrapalhar o centro (onde fica o Kaze).
+    const kit = [
+      { url: 'assets/modelos/cenario/caixa_dagua.glb', x: -4.4, z: -4.4, giro: 0.4, escala: 0.5 },
+      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 3.6, z: -3.8, giro: 0, escala: 1 },
+      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 4.2, z: 2.6, giro: Math.PI / 2, escala: 1 },
+      { url: 'assets/modelos/cenario/antena_parabolica.glb', x: -4.6, z: 4.6, giro: 0.8, escala: 0.9 },
+      { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.2, z: -1.2, giro: 1.2, escala: 1 },
+      { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -2.2, z: -5.4, giro: 2.0, escala: 1 },
+      { url: 'assets/modelos/cenario/pallet.glb', x: 1.6, z: 4.8, giro: 0.3, escala: 1 },
+    ];
+    for (const k of kit) {
+      novoModelo(k.url)
+        .then((m) => {
+          m.raiz.position.set(k.x, 0, k.z);
+          m.raiz.rotation.y = k.giro;
+          m.raiz.scale.setScalar(k.escala);
+          cena.add(m.raiz);
+        })
+        .catch((erro) => console.warn(`[titulo] Objeto indisponível: ${k.url}`, erro));
+    }
 
     // Kaze provisório: cápsula azul com visor e lenço vermelho.
     const kaze = new THREE.Group();
@@ -78,27 +167,38 @@ export class CenaTitulo {
     kaze.add(corpo, visor, this.lenco);
     kaze.rotation.y = Math.PI * 0.15;
     cena.add(kaze);
-
-    this.montarCidade();
   }
 
-  /** Prédios 3D do kit downtown em volta (base em y = -22, fora do alcance da câmera). */
+  /**
+   * Prédios de fundo em dois anéis. Cada um fica de frente para o centro (a fachada
+   * +Z aponta para o Kaze), com um pouco de variação, e os anéis são espaçados para
+   * não se atravessarem.
+   */
   private montarCidade(): void {
     const rnd = semente(7);
-    for (let i = 0; i < 26; i++) {
-      const ang = rnd() * Math.PI * 2;
-      const dist = 18 + rnd() * 70;
-      const alturaAlvo = 12 + rnd() * 26;
-      const url = PREDIOS_FUNDO[Math.floor(rnd() * PREDIOS_FUNDO.length)];
-      const giro = rnd() * Math.PI * 2;
-      novoModelo(url)
-        .then((m) => {
-          m.raiz.position.set(Math.cos(ang) * dist, -22, Math.sin(ang) * dist);
-          m.raiz.rotation.y = giro;
-          m.raiz.scale.setScalar(alturaAlvo / ALTURA_PREDIO[url]);
-          this.cena.add(m.raiz);
-        })
-        .catch((erro) => console.warn(`[titulo] Prédio indisponível: ${url}`, erro));
+    const aneis = [
+      { quantidade: 12, raio: 26, alturaMin: 20, alturaMax: 34 },
+      { quantidade: 18, raio: 58, alturaMin: 16, alturaMax: 40 },
+    ];
+    for (const anel of aneis) {
+      for (let i = 0; i < anel.quantidade; i++) {
+        const ang = (i / anel.quantidade) * Math.PI * 2 + (rnd() - 0.5) * 0.12;
+        const dist = anel.raio + (rnd() - 0.5) * 4;
+        const alturaAlvo = anel.alturaMin + rnd() * (anel.alturaMax - anel.alturaMin);
+        const url = PREDIOS_FUNDO[Math.floor(rnd() * PREDIOS_FUNDO.length)];
+        const x = Math.cos(ang) * dist;
+        const z = Math.sin(ang) * dist;
+        // A fachada (+Z) aponta para o centro; a pequena folga evita um alinhamento rígido.
+        const giro = Math.atan2(-x, -z) + (rnd() - 0.5) * 0.1;
+        novoModelo(url)
+          .then((m) => {
+            m.raiz.position.set(x, -22, z);
+            m.raiz.rotation.y = giro;
+            m.raiz.scale.setScalar(alturaAlvo / ALTURA_PREDIO[url]);
+            this.cena.add(m.raiz);
+          })
+          .catch((erro) => console.warn(`[titulo] Prédio indisponível: ${url}`, erro));
+      }
     }
 
     // Barris em chamas lá embaixo (território da gangue).
@@ -136,8 +236,8 @@ export class CenaTitulo {
   }
 }
 
-/** Paleta do fundo: roxo-noite (o amarelo fica nas luzes e no destaque do jogo). */
-const COR_CEU = 0x120e2b;
+/** Paleta do céu: roxo-noite no alto, com um brilho magenta no horizonte. */
+const COR_HORIZONTE = 0x3b2052;
 
 /** Prédios do kit downtown (CC0, Quaternius) e a altura de cada um, em metros. */
 const PREDIOS_FUNDO = [
@@ -150,6 +250,62 @@ const ALTURA_PREDIO: Record<string, number> = {
   [PREDIOS_FUNDO[1]]: 25,
   [PREDIOS_FUNDO[2]]: 17,
 };
+const DOWNTOWN = 'assets/modelos/cenario/downtown/';
+
+/** Céu em gradiente vertical: escuro no alto, brilho quente perto do horizonte. */
+function texturaCeu(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  const d = g.createLinearGradient(0, 0, 0, 512);
+  d.addColorStop(0, '#05041a');
+  d.addColorStop(0.35, '#130c2e');
+  d.addColorStop(0.6, '#3b2052');
+  d.addColorStop(0.72, '#5a2a5e');
+  d.addColorStop(1, '#1a1030');
+  g.fillStyle = d;
+  g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Halo radial suave para a lua. */
+function texturaHalo(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  d.addColorStop(0, 'rgba(255,240,200,0.9)');
+  d.addColorStop(0.2, 'rgba(255,220,160,0.35)');
+  d.addColorStop(1, 'rgba(255,200,140,0)');
+  g.fillStyle = d;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Concreto com grão e manchas, para o telhado não ser um bloco liso. */
+function texturaConcreto(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#9a9eb0';
+  g.fillRect(0, 0, 256, 256);
+  const rnd = semente(23);
+  for (let i = 0; i < 2200; i++) {
+    const v = rnd() < 0.5 ? 0 : 255;
+    g.fillStyle = `rgba(${v},${v},${v},${0.04 + rnd() * 0.08})`;
+    g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 3, 1 + rnd() * 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  return t;
+}
 
 /** Aleatório com semente, para a cidade ser sempre a mesma. */
 function semente(s: number): () => number {
