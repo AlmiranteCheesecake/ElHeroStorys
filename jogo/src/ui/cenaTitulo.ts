@@ -125,13 +125,14 @@ export class CenaTitulo {
     }
 
     // Objetos do kit espalhados pelo telhado, sem atrapalhar o centro (onde fica o Kaze).
+    // Tamanhos reais: o Kaze tem ~1,8 m. Caixa d'água ~2,6 m (a do kit mede 9,4 m, por isso 0,28).
     const kit = [
-      { url: 'assets/modelos/cenario/caixa_dagua.glb', x: -4.4, z: -4.4, giro: 0.4, escala: 0.5 },
-      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 3.6, z: -3.8, giro: 0, escala: 1 },
-      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 4.2, z: 2.6, giro: Math.PI / 2, escala: 1 },
-      { url: 'assets/modelos/cenario/antena_parabolica.glb', x: -4.6, z: 4.6, giro: 0.8, escala: 0.9 },
-      { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.2, z: -1.2, giro: 1.2, escala: 1 },
-      { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -2.2, z: -5.4, giro: 2.0, escala: 1 },
+      { url: 'assets/modelos/cenario/caixa_dagua.glb', x: -4.3, z: -4.3, giro: 0.4, escala: 0.28 },
+      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 3.2, z: -5.1, giro: 0, escala: 1.6 },
+      { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 5.1, z: 3.0, giro: -Math.PI / 2, escala: 1.6 },
+      { url: 'assets/modelos/cenario/sofa_velho.glb', x: -2.4, z: 2.4, giro: 0.6, escala: 1 },
+      { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.0, z: -1.6, giro: 1.2, escala: 1.6 },
+      { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -1.2, z: -5.4, giro: 2.0, escala: 1.5 },
       { url: 'assets/modelos/cenario/pallet.glb', x: 1.6, z: 4.8, giro: 0.3, escala: 1 },
     ];
     for (const k of kit) {
@@ -190,11 +191,22 @@ export class CenaTitulo {
         const z = Math.sin(ang) * dist;
         // A fachada (+Z) aponta para o centro; a pequena folga evita um alinhamento rígido.
         const giro = Math.atan2(-x, -z) + (rnd() - 0.5) * 0.1;
+        // Só três modelos no kit: a variedade vem de proporção, espelho e tom de cor.
+        const altura = alturaAlvo / ALTURA_PREDIO[url];
+        const sx = altura * (0.8 + rnd() * 0.4) * (rnd() < 0.5 ? -1 : 1);
+        const sz = altura * (0.8 + rnd() * 0.4);
+        const tom = TONS_PREDIO[Math.floor(rnd() * TONS_PREDIO.length)];
         novoModelo(url)
           .then((m) => {
             m.raiz.position.set(x, -22, z);
             m.raiz.rotation.y = giro;
-            m.raiz.scale.setScalar(alturaAlvo / ALTURA_PREDIO[url]);
+            m.raiz.scale.set(sx, altura, sz);
+            m.raiz.traverse((o) => {
+              if (!(o instanceof THREE.Mesh)) return;
+              for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+                if (mat instanceof THREE.MeshStandardMaterial) mat.color.multiply(tom);
+              }
+            });
             this.cena.add(m.raiz);
           })
           .catch((erro) => console.warn(`[titulo] Prédio indisponível: ${url}`, erro));
@@ -251,6 +263,16 @@ const ALTURA_PREDIO: Record<string, number> = {
   [PREDIOS_FUNDO[2]]: 17,
 };
 const DOWNTOWN = 'assets/modelos/cenario/downtown/';
+
+/** Tons multiplicados na cor de cada prédio, para não parecerem cópias. */
+const TONS_PREDIO = [
+  new THREE.Color(0xffffff),
+  new THREE.Color(0xd9c2b0),
+  new THREE.Color(0xa8b4d8),
+  new THREE.Color(0xc8a0a0),
+  new THREE.Color(0xb0c4b0),
+  new THREE.Color(0xe6d6a8),
+];
 
 /** Céu em gradiente vertical: escuro no alto, brilho quente perto do horizonte. */
 function texturaCeu(): THREE.CanvasTexture {
