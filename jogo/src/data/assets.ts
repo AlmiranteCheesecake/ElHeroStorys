@@ -1,5 +1,7 @@
 import type { ItemPrecarga } from '../core/precarga';
 import { arquivosDe, QUADRINHOS } from './quadrinhos';
+import { MODELOS } from '../personagens/modelo';
+import { itensDeSom } from '../core/sons';
 
 /**
  * Arquivos pré-carregados, em duas levas (nota de wireframes, seção 0):
@@ -28,8 +30,10 @@ const ASSETS_QUADRINHOS: ItemPrecarga[] = Object.values(QUADRINHOS).flatMap((q) 
 });
 
 export const ASSETS_FASE1: ItemPrecarga[] = [
+  ...Object.values(MODELOS).map((url): ItemPrecarga => ({ url, tipo: 'modelo', opcional: true })),
   { url: MUSICA_HISTORIA, tipo: 'audio', opcional: true },
   { url: MUSICA_LUTA, tipo: 'audio', opcional: true },
+  ...itensDeSom(),
   ...ASSETS_QUADRINHOS,
   // { url: 'assets/modelos/cenario/beco.glb', tipo: 'modelo' },
 ];

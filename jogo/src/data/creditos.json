@@ -1,5 +1,5 @@
 {
-  "_comentario": "Créditos do jogo. Fonte: 04 Produção/Assets e licenças - Capítulo 1.md. Valores marcados (exemplo) ainda precisam ser confirmados.",
+  "_comentario": "Créditos do jogo. Fonte: 04 Produção/Assets e licenças - Capítulo 1.md (registro de assets usados) e public/assets/LICENCAS.md e modelos/LICENCAS.md. Itens CC-BY exigem crédito.",
   "secoes": [
     {
       "titulo": "Criado por",
@@ -10,17 +10,32 @@
       "itens": [{ "nome": "El Hero e Super Hero Royale", "detalhe": "do El Gato e equipe" }]
     },
     {
-      "titulo": "Arte",
+      "titulo": "Personagens",
       "itens": [
-        { "nome": "Modelos 3D", "detalhe": "Tripo, Blender e Mixamo (exemplo)" },
-        { "nome": "Texturas e céu", "detalhe": "Poly Haven · CC0 (exemplo)" }
+        { "nome": "Modelos de personagem", "detalhe": "gerados com TRELLIS.2 e ajustados no Blender" },
+        { "nome": "Animações", "detalhe": "Mixamo (Adobe)" }
       ]
+    },
+    {
+      "titulo": "Cenário e armas",
+      "itens": [
+        { "nome": "Quaternius", "detalhe": "Ultimate Gun Pack, Zombie Apocalypse Kit e Downtown City · CC0" },
+        { "nome": "Poly by Google", "detalhe": "jetpack e letreiro · CC-BY 3.0" },
+        { "nome": "KolosStudios", "detalhe": "caçamba · CC-BY 3.0" },
+        { "nome": "J-Toastie", "detalhe": "escada de incêndio · CC-BY 3.0" }
+      ]
+    },
+    {
+      "titulo": "Céu e texturas",
+      "itens": [{ "nome": "Moonless Golf", "detalhe": "Greg Zaal · Poly Haven · CC0" }]
     },
     {
       "titulo": "Vozes",
       "itens": [
         { "nome": "Kaze", "detalhe": "\"Megumi Fushiguro\" (pt-BR), por Wizardzinho · Fish Audio" },
-        { "nome": "Capangas e Marretão", "detalhe": "\"Açougueirão\" · ElevenLabs (elevenlabs.io)" }
+        { "nome": "Senhor", "detalhe": "\"Carlos Alberto Gesteira\" · Fish Audio" },
+        { "nome": "Capangas", "detalhe": "\"Junkrat\" · ElevenLabs (elevenlabs.io)" },
+        { "nome": "Marretão", "detalhe": "\"Roadhog\" · ElevenLabs (elevenlabs.io)" }
       ]
     },
     {
@@ -32,15 +47,20 @@
       ]
     },
     {
-      "titulo": "Efeitos sonoros",
+      "titulo": "Efeitos sonoros e ambiente",
       "itens": [
-        { "nome": "Kenney Audio", "detalhe": "CC0 (exemplo)" },
-        { "nome": "Freesound", "detalhe": "licença por arquivo (exemplo)" }
+        { "nome": "Kenney", "detalhe": "Impact, Sci-fi, Digital Audio, RPG Audio e Interface Sounds · CC0" },
+        { "nome": "The Free Firearm Sound Library", "detalhe": "bart · CC0" },
+        { "nome": "OpenGameArt", "detalhe": "pauliuw, BMacZero, artisticdude, zer0_sol, SpringySpringo, rubberduck, PagDev, Some Weirdo · CC0" },
+        { "nome": "Freesound", "detalhe": "Joao_Janz e chimerical · CC0" }
       ]
     },
     {
-      "titulo": "Fontes",
-      "itens": [{ "nome": "Bangers e Inter", "detalhe": "Google Fonts · SIL Open Font License (exemplo)" }]
+      "titulo": "Interface e fontes",
+      "itens": [
+        { "nome": "Kenney", "detalhe": "UI Pack e Crosshair Pack · CC0" },
+        { "nome": "Bangers, Bebas Neue e Inter", "detalhe": "Google Fonts · SIL Open Font License" }
+      ]
     },
     {
       "titulo": "Feito com",

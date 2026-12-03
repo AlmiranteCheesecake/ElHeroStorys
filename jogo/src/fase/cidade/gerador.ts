@@ -1,3 +1,4 @@
+import { MODELOS, novoModelo } from '../../personagens/modelo';
 import * as THREE from 'three';
 import type { Fisica } from '../../core/fisica';
 import type { AlvoTreino, Bloco, BlocoPredio, BlocoRampa, BlocoRua, Inimigo } from '../layout';
@@ -57,6 +58,17 @@ export class Cidade {
       const material = this.mat.parede(i.tipo === 'civil' ? '#e0d060' : '#c23b3b');
       const [x, y, z] = i.posicao;
       placeholderHumano(this.ctx, p, x, y, z, material);
+      // Troca a cápsula pelo modelo (civil = senhor agachado; capanga = atirador parado).
+      const provisoria = p.malhas[p.malhas.length - 1];
+      const civil = i.tipo === 'civil';
+      novoModelo(civil ? MODELOS.senhor : MODELOS.capangaAtirador)
+        .then((m) => {
+          m.tocar(civil ? 'encolhido' : 'parado');
+          m.raiz.position.set(x, y, z);
+          this.ctx.cena.add(m.raiz);
+          provisoria.visible = false;
+        })
+        .catch((erro) => console.warn('[cidade] Modelo indisponível, segue a cápsula.', erro));
     }
   }
 
@@ -347,18 +359,44 @@ export class Cidade {
   }
 
   /** Destaque: barril, caixa d'água, carro ou caçamba. Placeholder com o tamanho do modelo final. */
+  /**
+   * Destaque: o colisor continua sendo a caixa ou o cilindro (mesmo tamanho), e o visual
+   * é o GLB do objeto, em escala real, com a base no chão. Enquanto não carrega, fica a peça provisória.
+   */
   private destaque(b: Extract<Bloco, { tipo: 'destaque' }>, p: Parte): void {
     const y = b.y ?? 0;
     const cor = b.cor;
+    let arquivo: string | null = null;
     if (b.nome === 'barril' || b.nome === 'caixa_dagua') {
       const t = b.tamanho ?? [TAMANHO_DESTAQUE[b.nome].raio, TAMANHO_DESTAQUE[b.nome].altura];
       const material = b.nome === 'caixa_dagua' ? this.mat.caixaDagua : b.aceso ? this.mat.barrilAceso : this.mat.barril;
       cilindro(this.ctx, p, { x: b.x, y, z: b.z, raio: t[0], altura: t[1], material });
-      return;
+      arquivo = b.nome;
+      if (b.nome === 'barril' && b.aceso) this.luzDeFogo(b.x, y, b.z);
+    } else {
+      const padrao = TAMANHO_DESTAQUE[b.nome];
+      const t = b.tamanho ?? [padrao.largura, padrao.altura, padrao.profundidade];
+      const material = b.nome === 'carro' ? this.mat.parede(cor ?? COR_CARRO[Math.abs(b.x * 7 + b.z * 3) % COR_CARRO.length]) : this.mat.metal;
+      caixa(this.ctx, p, { x: b.x, y, z: b.z, largura: t[0], altura: t[1], profundidade: t[2], material });
+      arquivo = b.nome === 'carro' ? (Math.abs(b.x * 7 + b.z * 3) % 2 ? 'carro_van' : 'carro_picape') : b.nome;
     }
-    const padrao = TAMANHO_DESTAQUE[b.nome];
-    const t = b.tamanho ?? [padrao.largura, padrao.altura, padrao.profundidade];
-    const material = b.nome === 'carro' ? this.mat.parede(cor ?? COR_CARRO[Math.abs(b.x * 7 + b.z * 3) % COR_CARRO.length]) : this.mat.metal;
-    caixa(this.ctx, p, { x: b.x, y, z: b.z, largura: t[0], altura: t[1], profundidade: t[2], material });
+    if (!arquivo) return;
+    const provisorias = [...p.malhas];
+    novoModelo(`assets/modelos/cenario/${arquivo}.glb`)
+      .then((m) => {
+        const caixaModelo = new THREE.Box3().setFromObject(m.raiz);
+        const centro = caixaModelo.getCenter(new THREE.Vector3());
+        m.raiz.position.set(b.x - centro.x, y - caixaModelo.min.y, b.z - centro.z);
+        this.ctx.cena.add(m.raiz);
+        for (const malha of provisorias) malha.visible = false;
+      })
+      .catch((erro) => console.warn(`[cidade] Modelo ${arquivo} indisponível, segue a peça provisória.`, erro));
+  }
+
+  /** Luz laranja de um barril em chamas (tremula de leve). */
+  private luzDeFogo(x: number, y: number, z: number): void {
+    const luz = new THREE.PointLight(0xff7a1a, 3, 9, 2);
+    luz.position.set(x, y + 1.3, z);
+    this.ctx.cena.add(luz);
   }
 }

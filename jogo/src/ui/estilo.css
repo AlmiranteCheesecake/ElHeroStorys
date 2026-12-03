@@ -1,3 +1,8 @@
+/* Fontes do jogo (OFL, em public/assets/fontes): Bangers para títulos e balões, Bebas Neue
+   para números e rótulos do HUD, Inter para o resto. */
+@font-face { font-family: 'Bangers'; src: url('/assets/fontes/bangers.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Bebas Neue'; src: url('/assets/fontes/bebas_neue.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/assets/fontes/inter_variavel.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 /* Menus, HUD e quadrinhos em HTML/CSS por cima do canvas. Visual provisório,
    seguindo o layout da nota de wireframes (base 1280 x 720, 16:9). */
 :root {
@@ -8,7 +13,7 @@
   --destaque-forte: #ff7a1a;
   --painel: rgba(10, 12, 24, 0.78);
   --linha: rgba(255, 255, 255, 0.18);
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
 }
 
@@ -785,3 +790,13 @@ body.em-derrota #tela-jogo { filter: grayscale(1) brightness(0.55); }
 .chefe-nome { display: block; font-size: 0.95rem; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
 .barra-chefe { position: relative; display: block; height: 1rem; background: rgba(255, 255, 255, 0.15); border-radius: 4px; overflow: hidden; }
 .barra-chefe i { position: absolute; inset: 0 auto 0 0; width: 100%; display: block; background: linear-gradient(90deg, #c23b3b, #ffb340); transition: width 0.2s linear; }
+
+/* Títulos e balões em Bangers; números e rótulos do HUD em Bebas Neue. */
+.titulo-jogo, .titulo-tela, .logo-pequeno, .card-titulo, .secao-creditos h2, .balao-quem, .balao-fala, .fala-destaque, .quadro-nome {
+  font-family: 'Bangers', 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+.hud-vida-num, .hud-municao, .hud-arma, .hud-objetivo-texto, .hud-hab-texto, .chefe-nome, .rotulo {
+  font-family: 'Bebas Neue', 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}

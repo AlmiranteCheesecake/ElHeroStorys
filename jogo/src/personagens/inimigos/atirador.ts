@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RAPIER, type Fisica } from '../../core/fisica';
 import { config } from '../../data/config';
 import { Inimigo, type Contexto, type Estado } from './inimigo';
+import { MODELOS } from '../modelo';
 
 const GRAU = Math.PI / 180;
 const cfg = config.inimigos.atirador;
@@ -25,6 +26,25 @@ export class Atirador extends Inimigo {
 
   constructor(fisica: Fisica, cena: THREE.Scene, pes: THREE.Vector3) {
     super(fisica, cena, pes, cfg.vida, cfg.tempoReacao);
+    this.anexarModelo(MODELOS.capangaAtirador);
+  }
+
+  /** Indo para a cobertura, corre; na cobertura, agachado; atirando, em pé com o rifle. */
+  protected animacao(): string {
+    switch (this.estado) {
+      case 'cobertura':
+        return 'correr';
+      case 'atacar':
+        return 'atirar';
+      case 'recuperar':
+        return 'cobertura';
+      case 'dano':
+        return 'dano';
+      case 'morrer':
+        return 'morrer';
+      default:
+        return 'parado';
+    }
   }
 
   protected estadoDepoisDoDano(): Estado {

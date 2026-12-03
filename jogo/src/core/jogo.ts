@@ -1,6 +1,7 @@
 import type { Vector3 } from 'three';
 import { Audio } from './audio';
 import { Carregador } from './carregador';
+import { definirCarregador } from '../personagens/modelo';
 import { Entrada } from './entrada';
 import { MaquinaEstados } from './estados';
 import { Motor } from './motor';
@@ -36,5 +37,6 @@ export class Jogo {
     this.motor = new Motor(canvas);
     this.entrada = new Entrada(canvas);
     this.carregador = new Carregador(this.motor.renderer);
+    definirCarregador(this.carregador);
   }
 }

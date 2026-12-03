@@ -1,8 +1,11 @@
+import type { Audio } from '../core/audio';
+import { SONS } from '../core/sons';
 import * as THREE from 'three';
 import { RAPIER, type Fisica } from '../core/fisica';
 import { config } from '../data/config';
 import type { Kaze } from '../personagens/kaze';
 import type { Projeteis } from '../personagens/inimigos/projeteis';
+import { MODELOS, novoModelo, type Modelo } from '../personagens/modelo';
 import type { Hud } from './hud';
 import type { Legenda } from './cinematica';
 
@@ -23,6 +26,8 @@ export interface OpcoesChefe {
   aoVirar(): void;
   /** Chefe caiu de joelhos: a Fase toca a cena final. */
   aoDerrotar(): void;
+  /** Áudio do jogo (sons 3D dos ataques e do dano). */
+  audio?: Audio;
 }
 
 type Estado = 'parado' | 'luta' | 'cena' | 'atordoado' | 'morrendo' | 'morto';
@@ -87,6 +92,9 @@ export class Chefe {
   private tempoMorte = 0;
   private morteAvisada = false;
   private pos = new THREE.Vector3();
+  private modelo: Modelo | null = null;
+  private andando = false;
+  private posAnterior = new THREE.Vector3();
 
   constructor(
     private o: OpcoesChefe,
@@ -123,6 +131,34 @@ export class Chefe {
     this.linha.rotation.x = -Math.PI / 2;
     this.linha.visible = false;
     o.cena.add(this.malha, this.anel, this.linha);
+
+    // Modelo animado do Marretão: troca a cápsula quando carregar. A caixa laranja (ponto fraco) fica.
+    novoModelo(MODELOS.marretao)
+      .then((m) => {
+        this.modelo = m;
+        this.malha.add(m.raiz);
+        corpoMalha.visible = false;
+        m.tocar('parado');
+      })
+      .catch((erro) => console.warn('[chefe] Modelo indisponível, segue a cápsula.', erro));
+  }
+
+  /** Animação para o que o chefe está fazendo agora. */
+  private animacao(): string {
+    switch (this.estado) {
+      case 'atordoado':
+        return 'atordoado';
+      case 'morrendo':
+      case 'morto':
+        return 'cair_de_joelhos';
+      case 'luta':
+        if (this.ataque && this.faseAtaque === 'exec') {
+          return { moedor: 'moedor', marretada: 'marretada', investida: 'investida', barril: 'arremessar' }[this.ataque];
+        }
+        return this.andando ? 'andar' : 'parado';
+      default:
+        return 'parado';
+    }
   }
 
   /** Pés do chefe no mundo. */
@@ -211,8 +247,14 @@ export class Chefe {
 
   /** Visual: posição, giro e os avisos. Rode a cada quadro. */
   atualizarVisual(dt: number): void {
+    this.andando = this.pos.distanceToSquared(this.posAnterior) > 1e-6;
+    this.posAnterior.copy(this.pos);
     this.malha.position.copy(this.pos);
     this.malha.rotation.y = this.yaw;
+    if (this.modelo) {
+      this.modelo.tocar(this.animacao(), { uma: this.estado === 'morrendo' || this.estado === 'morto' });
+      this.modelo.atualizar(dt);
+    }
     if (this.estado === 'morrendo' || this.estado === 'morto') {
       this.malha.rotation.x = Math.min(0.5, this.malha.rotation.x + dt * 0.5);
     }
@@ -246,6 +288,12 @@ export class Chefe {
     this.ataque = tipo;
     this.faseAtaque = 'aviso';
     this.acertou = false;
+    const som = this.o.audio;
+    if (som) {
+      if (tipo === 'marretada') som.tocarEm(SONS.marretaBalanco, this.pos, 0.9);
+      if (tipo === 'investida') som.tocarEm(SONS.investida, this.pos, 1);
+      if (tipo === 'moedor') som.tocarEm(SONS.tiroRajada, this.pos, 1);
+    }
     const p = this.pos;
     const k = this.o.kaze.posicao;
     if (tipo === 'moedor') {
@@ -329,6 +377,7 @@ export class Chefe {
         this.tempo = m.duracao;
         this.anel.visible = false;
         this.anelOnda(0);
+        this.o.audio?.tocarEm(SONS.marretada, this.pos, 1);
       }
       return;
     }

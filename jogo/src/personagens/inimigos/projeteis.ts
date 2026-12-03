@@ -64,10 +64,14 @@ export class Projeteis {
     }, n);
   }
 
+  /** Chamado quando uma bala sai (para o som). */
+  aoDisparar: ((origem: THREE.Vector3) => void) | null = null;
+
   /** Dispara uma bala de `origem` na direção `dir` (normalizada). Sem bala livre, não faz nada. */
   disparar(origem: THREE.Vector3, dir: THREE.Vector3, dano: number, dono: Collider): void {
     const b = this.balas.pegar();
     if (!b) return;
+    this.aoDisparar?.(origem);
     b.pos.copy(origem);
     b.origem.copy(origem);
     b.vel.copy(dir).multiplyScalar(config.projeteis.velocidade);

@@ -4,6 +4,7 @@ import { config } from '../../data/config';
 import type { Kaze } from '../kaze';
 import type { Grade } from './navegacao';
 import type { Projeteis } from './projeteis';
+import { novoModelo, type Modelo } from '../modelo';
 
 /** Estados da IA: parado/alerta, ir para cobertura, atacar, recuperar, tomar dano, morrer. */
 export type Estado = 'alerta' | 'cobertura' | 'atacar' | 'recuperar' | 'dano' | 'morrer';
@@ -52,6 +53,9 @@ export abstract class Inimigo {
   private replanejar = 0;
   protected yaw = 0;
   private tempoMorte = 0;
+  /** Modelo animado, quando já carregou (antes disso, segue a cápsula provisória). */
+  protected modelo: Modelo | null = null;
+  private corpoMalha: THREE.Mesh;
 
   constructor(
     protected fisica: Fisica,
@@ -77,11 +81,45 @@ export abstract class Inimigo {
       emissive: 0xff2a2a,
       emissiveIntensity: 0,
     });
-    const corpoMalha = new THREE.Mesh(new THREE.CapsuleGeometry(RAIO, MEIA_ALTURA * 2, 6, 12), this.material);
-    corpoMalha.position.y = CENTRO;
-    corpoMalha.castShadow = true;
-    this.malha.add(corpoMalha);
+    this.corpoMalha = new THREE.Mesh(new THREE.CapsuleGeometry(RAIO, MEIA_ALTURA * 2, 6, 12), this.material);
+    this.corpoMalha.position.y = CENTRO;
+    this.corpoMalha.castShadow = true;
+    this.malha.add(this.corpoMalha);
     cena.add(this.malha);
+  }
+
+  /**
+   * Troca a cápsula pelo modelo `url` quando ele carregar. A cápsula some, e o modelo
+   * fica com os pés na origem (como a cápsula, que tem os pés no chão).
+   */
+  protected anexarModelo(url: string): void {
+    novoModelo(url)
+      .then((m) => {
+        if (this.removido) return;
+        this.modelo = m;
+        this.malha.add(m.raiz);
+        this.corpoMalha.visible = false;
+        this.aoTrocarParaModelo();
+        m.tocar(this.animacao());
+      })
+      .catch((erro) => console.warn(`[inimigo] Modelo indisponível, segue a cápsula: ${url}`, erro));
+  }
+
+  /** Gancho: o tipo ajusta o que sobra da versão provisória (ex.: o taco desenhado). */
+  protected aoTrocarParaModelo(): void {}
+
+  /** Nome da animação para o estado atual. Cada tipo pode trocar o mapeamento. */
+  protected animacao(): string {
+    switch (this.estado) {
+      case 'cobertura':
+        return 'andar';
+      case 'dano':
+        return 'dano';
+      case 'morrer':
+        return 'morrer';
+      default:
+        return 'parado';
+    }
   }
 
   /** Pés no chão, lidos do corpo físico. */
@@ -132,6 +170,10 @@ export abstract class Inimigo {
     const p = this.pos;
     this.malha.position.set(p.x, p.y, p.z);
     this.malha.rotation.y = this.yaw;
+    if (this.modelo) {
+      this.modelo.tocar(this.animacao(), { uma: this.estado === 'dano' || this.estado === 'morrer' });
+      this.modelo.atualizar(dt);
+    }
     if (this.morto) {
       this.malha.rotation.x = Math.min(Math.PI / 2, this.malha.rotation.x + dt * 4);
       this.tempoMorte -= dt;

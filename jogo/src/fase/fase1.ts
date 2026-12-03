@@ -17,6 +17,9 @@ import { Tutorial } from './tutorial';
 import { Cinematica, Legenda, type Roteiro } from './cinematica';
 import { Chefe } from './chefe';
 import { settings } from '../core/settings';
+import { MUSICA_LUTA } from '../data/assets';
+import { SonsFase } from './sonsFase';
+import { aplicarCeu } from './ceu';
 import { apagarCheckpoint, salvarCheckpoint } from '../core/progresso';
 import { Fumaca } from '../personagens/fumaca';
 
@@ -53,6 +56,7 @@ export class Fase1 implements Estado {
   private kaze: Kaze | null = null;
   private camera: CameraOmbro | null = null;
   private arma: Arma | null = null;
+  private sons: SonsFase | null = null;
   private hud: Hud | null = null;
   private tutorial: Tutorial | null = null;
   private ui: HTMLElement | null = null;
@@ -134,6 +138,9 @@ export class Fase1 implements Estado {
     this.aplicarTrecho();
     this.criarCombate(onda ?? 0);
     this.criarChefe();
+    this.sons = new SonsFase(this.jogo.audio);
+    const barril = LAYOUT.trechos[this.trecho].blocos.find((b) => b.tipo === 'destaque' && b.nome === 'barril' && b.aceso);
+    this.sons.iniciarAmbiente(barril && barril.tipo === 'destaque' ? new THREE.Vector3(barril.x, barril.y ?? 0, barril.z) : undefined);
     this.hud?.mostrarObjetivo(LAYOUT.trechos[this.trecho].objetivo);
 
     if (this.trecho === 0 && !this.tutorialFeito) {
@@ -170,6 +177,8 @@ export class Fase1 implements Estado {
     });
     this.fumaca?.liberar();
     this.fumaca = null;
+    this.sons?.pararAmbiente();
+    this.sons = null;
     this.combate?.projeteis.liberar();
     this.combate = null;
     this.cena = null;
@@ -222,12 +231,14 @@ export class Fase1 implements Estado {
     this.kaze.aplicarConfig();
     if (jogando) {
       this.kaze.passo(dt, entrada, this.camera.yaw, mirando);
+      this.sons?.aoPasso(dt, this.kaze);
       this.arma.passo(dt, entrada, this.jogo.motor.camera, {
         mirando,
         correndo: this.kaze.correndo,
         andando: this.kaze.andando,
         boca: this.kaze.boca(this.camera.yaw),
       });
+      this.sons?.aoArma(this.arma);
     } else {
       this.kaze.congelar();
     }
@@ -282,6 +293,9 @@ export class Fase1 implements Estado {
 
     this.combate?.atualizarVisual(dt);
     this.chefe?.atualizarVisual(dt);
+    // Ouvinte do áudio 3D: a câmera.
+    const cam = this.jogo.motor.camera;
+    this.jogo.audio.atualizarOuvinte(cam.position, cam.getWorldDirection(new THREE.Vector3()));
     this.legenda?.atualizar(dt);
     this.cinematica?.atualizar(dt);
     if (this.cinematica?.segurada && this.escolhaEmCurso && !this.escolhaUI) this.mostrarEscolha();
@@ -351,8 +365,10 @@ export class Fase1 implements Estado {
   private criarChefe(): void {
     this.chefe = null;
     if (!LAYOUT.trechos[this.trecho].chefe || !this.combate || !this.cena || !this.fisica || !this.kaze || !this.hud || !this.legenda) return;
+    if (this.jogo.audio.tem(MUSICA_LUTA)) this.jogo.audio.tocarMusica(MUSICA_LUTA);
     this.chefe = new Chefe(
       {
+        audio: this.jogo.audio,
         fisica: this.fisica,
         cena: this.cena,
         kaze: this.kaze,
@@ -598,8 +614,10 @@ export class Fase1 implements Estado {
     for (const b of t.blocos) {
       if (b.tipo === 'destaque' && b.nome === 'barril' && b.aceso) barris.push([b.x, b.y ?? 0, b.z]);
     }
+    if (this.jogo.audio.tem(MUSICA_LUTA)) this.jogo.audio.tocarMusica(MUSICA_LUTA);
     this.combate = new Combate(
       {
+        audio: this.jogo.audio,
         cena: this.cena,
         fisica: this.fisica,
         kaze: this.kaze,
@@ -609,7 +627,7 @@ export class Fase1 implements Estado {
         barris,
         // Área da rua do tiroteio, onde a grade de navegação é montada.
         limites: { minX: -12, maxX: 12, minZ: -106, maxZ: -62 },
-        aoBloquearTiro: () => this.jogo.audio.bip('escudo'),
+        aoBloquearTiro: () => this.sons?.aoBloquearTiro(),
         aoIniciarOnda: (n, total) => this.iniciarOnda(n, total, t.objetivo),
         aoConcluirOnda: (proxima) => {
           this.hud?.mostrarObjetivo(
@@ -717,6 +735,7 @@ export class Fase1 implements Estado {
   private montarCena(fisica: Fisica): THREE.Scene {
     const cena = new THREE.Scene();
     cena.background = new THREE.Color(0x10142a);
+    aplicarCeu(cena, this.jogo.motor.renderer);
     cena.fog = new THREE.Fog(0x10142a, 50, 170);
 
     cena.add(new THREE.HemisphereLight(0x8aa0ff, 0x302020, 0.8));

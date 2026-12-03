@@ -49,8 +49,12 @@ export class Arma {
     private colisorDono: Collider,
   ) {}
 
+  /** O que aconteceu neste passo, para o som: 'tiro', 'recarga', 'vazia' ou null. */
+  evento: 'tiro' | 'recarga' | 'vazia' | null = null;
+
   passo(dt: number, entrada: Entrada, camera: THREE.Camera, estado: EstadoTiro): void {
     const a = config.arma;
+    this.evento = null;
     this.desdeUltimoTiro += dt;
     this.abertura = Math.max(0, this.abertura - a.recuperacaoAbertura * dt);
     this.dispersao = this.dispersaoBase(estado) + this.abertura;
@@ -80,6 +84,7 @@ export class Arma {
     const precisaRecarregar = this.pente === 0 || entrada.apertou('KeyR');
     if (precisaRecarregar && this.pente < a.pente && this.reserva > 0) {
       this.recarregando = a.tempoRecarga;
+      this.evento = 'recarga';
       return;
     }
 
@@ -88,6 +93,9 @@ export class Arma {
       this.pente--;
       this.abertura = Math.min(a.aberturaMaxima, this.abertura + a.aberturaPorTiro);
       this.atirar(camera, estado);
+      this.evento = 'tiro';
+    } else if (entrada.apertou('Mouse0') && this.pente === 0 && this.reserva === 0) {
+      this.evento = 'vazia';
     }
   }
 

@@ -1,3 +1,5 @@
+import { Audio } from '../core/audio';
+import { SONS, umDe } from '../core/sons';
 import * as THREE from 'three';
 import type { Fisica } from '../core/fisica';
 import { config } from '../data/config';
@@ -27,6 +29,8 @@ export interface OpcoesCombate {
   aoBloquearTiro(): void;
   aoIniciarOnda(numero: number, total: number): void;
   aoConcluirOnda(proxima: number): void;
+  /** Áudio do jogo, para os sons de tiro inimigo (3D), acerto e dano. */
+  audio?: Audio;
 }
 
 /**
@@ -56,6 +60,10 @@ export class Combate {
     this.proxima = inicio;
     this.grade = new Grade(o.fisica, o.limites, o.kaze.colisor);
     this.projeteis = new Projeteis(o.cena, o.fisica, (h) => this.porColisor.has(h));
+    if (o.audio) {
+      const audio = o.audio;
+      this.projeteis.aoDisparar = (origem) => audio.tocarEm(umDe(SONS.tiroPistola), origem, 0.7);
+    }
     this.coberturas = o.coberturas.map((c) => new THREE.Vector3(c.posicao[0], c.posicao[1], c.posicao[2]));
   }
 
@@ -165,6 +173,7 @@ export class Combate {
     if (!i || i.morto) return { inimigo: false, cabeca: false };
     const cabeca = acerto.ponto.y - i.pos.y >= config.inimigos.cabeca.altura;
     i.receberDano(acerto.dano * (cabeca ? config.inimigos.cabeca.multiplicador : 1));
+    this.o.audio?.tocar(SONS.acerto, 'efeitos', 0.6);
     return { inimigo: true, cabeca };
   }
 
@@ -184,6 +193,7 @@ export class Combate {
     const frente = dx * fx + dz * fz;
     const lado = dx * rx + dz * rz;
     k.receberDano(dano, frente >= 0);
+    this.o.audio?.tocar(SONS.dano, 'efeitos', 0.8);
     this.o.hud.indicarDano(Math.atan2(lado, frente));
   }
 

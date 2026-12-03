@@ -1,4 +1,8 @@
+import * as THREE from 'three';
 import { config } from '../data/config';
+
+/** Tempo do fade da música (s). */
+const FADE_MUSICA = 1.2;
 
 export type Canal = 'musica' | 'efeitos' | 'voz';
 
@@ -20,6 +24,7 @@ export class Audio {
   private canais: Record<Canal, GainNode>;
   private buffers = new Map<string, AudioBuffer>();
   private musicaAtual: AudioBufferSourceNode | null = null;
+  private ganhoMusica: GainNode | null = null;
 
   constructor() {
     this.geral = this.contexto.createGain();
@@ -132,21 +137,82 @@ export class Audio {
     return fonte;
   }
 
-  /** Toca em loop. Se já está tocando a mesma, não reinicia. */
+  /**
+   * Toca um som na posição `pos` do mundo (áudio 3D): fica mais baixo ao longe e vem
+   * do lado certo. Usa o ouvinte definido por `atualizarOuvinte`.
+   */
+  tocarEm(url: string, pos: THREE.Vector3, volume = 1, canal: Canal = 'efeitos'): AudioBufferSourceNode | null {
+    const buffer = this.buffers.get(url);
+    if (!buffer) return null;
+    const ctx = this.contexto;
+    const fonte = ctx.createBufferSource();
+    const ganho = ctx.createGain();
+    const painel = ctx.createPanner();
+    ganho.gain.value = volume;
+    painel.panningModel = 'HRTF';
+    painel.distanceModel = 'inverse';
+    painel.refDistance = 4;
+    painel.rolloffFactor = 1.2;
+    painel.positionX.value = pos.x;
+    painel.positionY.value = pos.y;
+    painel.positionZ.value = pos.z;
+    fonte.buffer = buffer;
+    fonte.connect(ganho).connect(painel).connect(this.canais[canal]);
+    fonte.start();
+    return fonte;
+  }
+
+  /** Posição e direção para onde o ouvinte (a câmera) está olhando. Chame a cada quadro. */
+  atualizarOuvinte(pos: THREE.Vector3, frente: THREE.Vector3): void {
+    const l = this.contexto.listener;
+    l.positionX.value = pos.x;
+    l.positionY.value = pos.y;
+    l.positionZ.value = pos.z;
+    l.forwardX.value = frente.x;
+    l.forwardY.value = frente.y;
+    l.forwardZ.value = frente.z;
+    l.upX.value = 0;
+    l.upY.value = 1;
+    l.upZ.value = 0;
+  }
+
+  /**
+   * Toca em loop (ambiente, música). Se já está tocando a mesma música, não reinicia.
+   * Troca com transição: a anterior desce e a nova sobe em ~1,2 s.
+   */
   tocarMusica(url: string): void {
     if (this.musicaUrl === url && this.musicaAtual) return;
     this.pararMusica();
     this.musicaUrl = url;
-    const fonte = this.tocar(url, 'musica');
-    if (fonte) {
-      fonte.loop = true;
-      this.musicaAtual = fonte;
-    }
+    const buffer = this.buffers.get(url);
+    if (!buffer) return;
+    const ctx = this.contexto;
+    const fonte = ctx.createBufferSource();
+    const ganho = ctx.createGain();
+    fonte.buffer = buffer;
+    fonte.loop = true;
+    ganho.gain.setValueAtTime(0, ctx.currentTime);
+    ganho.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE_MUSICA);
+    fonte.connect(ganho).connect(this.canais.musica);
+    fonte.start();
+    this.musicaAtual = fonte;
+    this.ganhoMusica = ganho;
   }
 
+  /** Para a música com fade (a fonte é descartada no fim do fade). */
   pararMusica(): void {
-    this.musicaAtual?.stop();
+    const fonte = this.musicaAtual;
+    const ganho = this.ganhoMusica;
+    if (fonte && ganho) {
+      const ctx = this.contexto;
+      const t = ctx.currentTime;
+      ganho.gain.cancelScheduledValues(t);
+      ganho.gain.setValueAtTime(ganho.gain.value, t);
+      ganho.gain.linearRampToValueAtTime(0, t + FADE_MUSICA);
+      fonte.stop(t + FADE_MUSICA + 0.05);
+    }
     this.musicaAtual = null;
+    this.ganhoMusica = null;
     this.musicaUrl = '';
   }
   private musicaUrl = '';

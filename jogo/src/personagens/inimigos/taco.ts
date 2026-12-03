@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { type Fisica } from '../../core/fisica';
 import { config } from '../../data/config';
 import { Inimigo, type Contexto, type Estado } from './inimigo';
+import { MODELOS } from '../modelo';
 
 const cfg = config.inimigos.taco;
 
@@ -21,6 +22,26 @@ export class Taco extends Inimigo {
     );
     this.bastao.position.set(0.42, 1.0, 0.1);
     this.malha.add(this.bastao);
+    this.anexarModelo(MODELOS.capangaTaco);
+  }
+
+  protected aoTrocarParaModelo(): void {
+    // O modelo já tem o taco na mão: some o bastão provisório.
+    this.bastao.visible = false;
+  }
+
+  /** Corre até o Kaze; com o taco levantado (aviso), faz o golpe. */
+  protected animacao(): string {
+    switch (this.estado) {
+      case 'atacar':
+        return this.fase === 'aviso' ? 'golpe' : 'correr';
+      case 'dano':
+        return 'dano';
+      case 'morrer':
+        return 'morrer';
+      default:
+        return 'parado';
+    }
   }
 
   protected estadoDepoisDoDano(): Estado {
