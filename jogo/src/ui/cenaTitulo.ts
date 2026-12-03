@@ -78,6 +78,14 @@ export class CenaTitulo {
       new THREE.PointsMaterial({ color: 0xdcd6ff, size: 1.6, sizeAttenuation: false, fog: false }),
     );
     this.cena.add(estrelas);
+
+    // Cúpula do céu: nuvens de ruído e brilho da cidade no horizonte (textura gerada no código).
+    const ceu = new THREE.Mesh(
+      new THREE.SphereGeometry(300, 64, 32),
+      new THREE.MeshBasicMaterial({ map: texturaCeuNoturno(), side: THREE.BackSide, fog: false, depthWrite: false }),
+    );
+    ceu.renderOrder = -1;
+    this.cena.add(ceu);
   }
 
   /** Chão da rua lá embaixo: some na névoa, só evita um vazio escuro. */
@@ -320,6 +328,96 @@ function texturaCeu(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+/**
+ * Céu noturno em equirretângulo (1024x512): gradiente roxo, brilho da cidade perto do
+ * horizonte e nuvens de ruído fractal. O ruído é amostrado num cilindro, então a
+ * emenda entre a esquerda e a direita da imagem não aparece.
+ */
+function texturaCeuNoturno(): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 512;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(W, H);
+  const d = img.data;
+  const ruido = ruidoFractal(7);
+  const hz = 0.6; // altura do horizonte na imagem (0 = topo, 1 = base)
+  const topo = [4, 3, 16];
+  const meio = [52, 28, 78];
+  const brilho = [170, 86, 120];
+  const baixo = [18, 12, 34];
+  const mistura = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+  for (let y = 0; y < H; y++) {
+    const v = y / (H - 1);
+    const cor0 = v < hz ? mistura(topo, meio, Math.pow(v / hz, 1.6)) : mistura(brilho, baixo, (v - hz) / (1 - hz));
+    for (let x = 0; x < W; x++) {
+      const ang = (x / W) * Math.PI * 2;
+      const n = ruido(Math.cos(ang) * 1.4, v * 2.6, Math.sin(ang) * 1.4);
+      // Nuvens: mais escuras e densas perto do horizonte, onde a cidade ilumina por baixo.
+      const perto = Math.max(0, 1 - Math.abs(v - hz) * 3.2);
+      const nuvem = smoothstep(0.47, 0.72, n) * (0.55 + perto * 0.45);
+      const detalhe = ruido(Math.cos(ang) * 6, v * 9, Math.sin(ang) * 6);
+      const halo = perto * (0.25 + detalhe * 0.5);
+      const cor = mistura(cor0, [70, 40, 96], halo);
+      const k = (y * W + x) * 4;
+      // Nuvem: borda clara (luz da cidade) e miolo escuro, com detalhe fino por cima.
+      const borda = smoothstep(0.6, 0.72, n) * (1 - smoothstep(0.72, 0.8, n));
+      const claro = mistura(cor, [120, 70, 150], borda * 0.7 * (0.5 + perto));
+      const escuro = mistura(claro, [22, 14, 44], nuvem * (0.55 + detalhe * 0.3));
+      d[k] = escuro[0];
+      d[k + 1] = escuro[1];
+      d[k + 2] = escuro[2];
+      d[k + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function smoothstep(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Ruído de valor 3D com 5 oitavas, em 0..1. */
+function ruidoFractal(seed: number): (x: number, y: number, z: number) => number {
+  const hash = (x: number, y: number, z: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + seed * 19.19) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const ruido = (x: number, y: number, z: number) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const iz = Math.floor(z);
+    const fx = smoothstep(0, 1, x - ix);
+    const fy = smoothstep(0, 1, y - iy);
+    const fz = smoothstep(0, 1, z - iz);
+    const l = (a: number, b: number, t: number) => a + (b - a) * t;
+    const c00 = l(hash(ix, iy, iz), hash(ix + 1, iy, iz), fx);
+    const c10 = l(hash(ix, iy + 1, iz), hash(ix + 1, iy + 1, iz), fx);
+    const c01 = l(hash(ix, iy, iz + 1), hash(ix + 1, iy, iz + 1), fx);
+    const c11 = l(hash(ix, iy + 1, iz + 1), hash(ix + 1, iy + 1, iz + 1), fx);
+    return l(l(c00, c10, fy), l(c01, c11, fy), fz);
+  };
+  return (x, y, z) => {
+    let soma = 0;
+    let amp = 0.5;
+    let norm = 0;
+    let f = 1;
+    for (let o = 0; o < 5; o++) {
+      soma += amp * ruido(x * f, y * f, z * f);
+      norm += amp;
+      amp *= 0.5;
+      f *= 2.1;
+    }
+    return soma / norm;
+  };
 }
 
 /** Halo radial suave para a lua. */
