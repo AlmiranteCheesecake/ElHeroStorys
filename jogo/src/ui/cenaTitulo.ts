@@ -130,9 +130,10 @@ export class CenaTitulo {
       { url: 'assets/modelos/cenario/caixa_dagua.glb', x: -4.3, z: -4.3, giro: 0.4, escala: 0.28 },
       { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 3.2, z: -5.1, giro: 0, escala: 1.6 },
       { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 5.1, z: 3.0, giro: -Math.PI / 2, escala: 1.6 },
-      { url: 'assets/modelos/cenario/sofa_velho.glb', x: -2.4, z: 2.4, giro: 0.6, escala: 1 },
+      // Sofá encostado no parapeito (lado -Z), de costas para a mureta, como um canto de descanso.
+      { url: 'assets/modelos/cenario/sofa_velho.glb', x: -2.2, z: -4.9, giro: 0, escala: 1 },
       { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.0, z: -1.6, giro: 1.2, escala: 1.6 },
-      { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -1.2, z: -5.4, giro: 2.0, escala: 1.5 },
+      { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -4.6, z: -5.2, giro: 2.0, escala: 1.5 },
       { url: 'assets/modelos/cenario/pallet.glb', x: 1.6, z: 4.8, giro: 0.3, escala: 1 },
     ];
     for (const k of kit) {
