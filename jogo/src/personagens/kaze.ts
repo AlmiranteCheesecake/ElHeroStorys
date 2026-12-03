@@ -75,17 +75,20 @@ export class Kaze {
 
   private criarMalha(): void {
     const k = config.kaze;
+    // Visual escalado em torno do chão (os pés ficam no mesmo lugar); o colisor não muda.
+    const s = k.escalaVisual;
     const corpo = new THREE.Mesh(
       new THREE.CapsuleGeometry(k.raio, k.meiaAltura * 2, 6, 16),
       new THREE.MeshStandardMaterial({ color: 0x2f8cff, roughness: 0.5 }),
     );
-    corpo.position.y = k.meiaAltura + k.raio;
+    corpo.scale.setScalar(s);
+    corpo.position.y = (k.meiaAltura + k.raio) * s;
     corpo.castShadow = true;
     const visor = new THREE.Mesh(
       new THREE.BoxGeometry(0.5, 0.15, 0.2),
       new THREE.MeshStandardMaterial({ color: 0x9ff7ff, emissive: 0x4fe0ff, emissiveIntensity: 2 }),
     );
-    visor.position.set(0, k.meiaAltura * 2 + k.raio * 0.8, -k.raio);
+    visor.position.set(0, (k.meiaAltura * 2 + k.raio * 0.8) * s, -k.raio * s);
 
     // Fuzil provisório: um bloco e um cano, na mão direita, apontando para -Z.
     const fuzil = new THREE.Mesh(

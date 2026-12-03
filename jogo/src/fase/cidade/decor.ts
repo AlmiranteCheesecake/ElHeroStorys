@@ -27,6 +27,23 @@ const CALCADA = [
   'barreira_plastica',
 ] as const;
 
+/** Carros estacionados nas bordas da rua (visual). */
+const CARROS = ['carro_picape', 'carro_van'] as const;
+
+/** Objetos encostados na frente dos prédios (vida de rua, sem colisão). */
+const FRENTE = [
+  'sofa_velho',
+  'caixa_militar',
+  'canos',
+  'escada_mao',
+  'bloco_concreto',
+  'lixeira_metal',
+  'barril',
+  'cacamba',
+  'pallet_quebrado',
+  'cavalete',
+] as const;
+
 /** Objetos de telhado. */
 const TELHADO = ['antena_simples', 'antena_parabolica', 'antena_alta', 'conteiner'] as const;
 
@@ -81,6 +98,14 @@ export function decorar(cena: THREE.Scene, blocos: Bloco[]): Decor {
 type Colocar = (arquivo: string, x: number, y: number, z: number, giro: number) => void;
 
 function decorarRua(b: BlocoRua, r: () => number, colocar: Colocar): void {
+  // Carros estacionados colados na calçada, com chance, em cada lado.
+  for (const lado of [-1, 1]) {
+    if (r() > 0.6) continue;
+    const z = b.z + (r() - 0.5) * (b.comprimento - 8);
+    const x = b.x + lado * (b.largura / 2 - 1.4);
+    const nome = CARROS[Math.floor(r() * CARROS.length)];
+    colocar(PASTA + nome + '.glb', x, 0, z, lado > 0 ? Math.PI / 2 : -Math.PI / 2);
+  }
   // Calçadas nos dois lados, de 3 em 3 m, com chance de ter um objeto (e nem sempre no mesmo).
   for (const lado of [-1, 1]) {
     const x = b.x + lado * (b.largura / 2 + b.calcada * 0.5);
@@ -92,7 +117,19 @@ function decorarRua(b: BlocoRua, r: () => number, colocar: Colocar): void {
   }
 }
 
+/** Frente do prédio (lado -Z, de onde o jogador chega): objetos encostados no chão. */
+function decorarFrente(b: BlocoPredio, r: () => number, colocar: Colocar): void {
+  const n = 2 + Math.floor(r() * 3);
+  const z = b.z - b.profundidade / 2 - 1.2;
+  for (let i = 0; i < n; i++) {
+    const x = b.x + (r() - 0.5) * (b.largura - 2);
+    const nome = FRENTE[Math.floor(r() * FRENTE.length)];
+    colocar(PASTA + nome + '.glb', x, b.y ?? 0, z, r() < 0.5 ? 0 : Math.PI);
+  }
+}
+
 function decorarTelhado(b: BlocoPredio, r: () => number, colocar: Colocar): void {
+  decorarFrente(b, r, colocar);
   const topo = (b.y ?? 0) + b.altura;
   // Ar-condicionado (peça do kit downtown) perto das bordas, para não atrapalhar o centro.
   const unidades = 2 + Math.floor(r() * 2);

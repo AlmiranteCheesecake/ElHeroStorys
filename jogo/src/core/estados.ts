@@ -9,7 +9,6 @@
 export type NomeEstado =
   | 'Carregando'
   | 'Titulo'
-  | 'SelecaoCapitulo'
   | 'Configuracoes'
   | 'Creditos'
   | 'Quadrinhos'

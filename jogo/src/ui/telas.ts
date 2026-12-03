@@ -1,8 +1,7 @@
 import { iniciarRapier } from '../core/fisica';
 import type { Jogo } from '../core/jogo';
-import { apagarCheckpoint, lerCheckpoint } from '../core/progresso';
+import { lerCheckpoint } from '../core/progresso';
 import { config } from '../data/config';
-import fase1 from '../data/fase1.json';
 import { Precarga } from '../core/precarga';
 import { ASSETS_FASE1, ASSETS_TITULO, MUSICA_MENU } from '../data/assets';
 import { CenaTitulo } from './cenaTitulo';
@@ -10,7 +9,7 @@ import { Configuracoes } from './configuracoes';
 import { Creditos } from './creditos';
 import { TelaQuadrinhos, type DadosQuadrinhos } from './quadrinhos';
 import type { Camera3d } from '../data/quadrinhos';
-import { botao, botaoVoltar, botoes, el, Tela, TelaSimples } from './tela';
+import { botoes, el, Tela, TelaSimples } from './tela';
 
 /**
  * Telas de menu, na ordem do fluxo da nota [[Wireframes - Capítulo 1]].
@@ -100,6 +99,7 @@ class Carregando extends Tela {
 /** 1. Título: fundo 3D girando, título, botões e aviso de fan game fixo no rodapé. */
 class Titulo extends Tela {
   private fundo: CenaTitulo | null = null;
+  private iniciando = false;
 
   constructor(jogo: Jogo) {
     super('Titulo', jogo);
@@ -112,7 +112,7 @@ class Titulo extends Tela {
       el('h1', 'titulo-jogo', 'EL HERO: STORYS'),
       el('p', 'subtitulo', 'Capítulo 1 · Um novo herói...'),
       botoes(this.jogo, [
-        { texto: 'Jogar', acao: () => m.trocar('SelecaoCapitulo') },
+        { texto: 'Jogar', acao: () => this.jogar() },
         { texto: 'Configurações', acao: () => m.empilhar('Configuracoes') },
         { texto: 'Créditos', acao: () => m.empilhar('Creditos') },
       ]),
@@ -120,7 +120,27 @@ class Titulo extends Tela {
     raiz.append(bloco, el('p', 'aviso-fan-game', AVISO_FAN_GAME));
   }
 
+  /**
+   * Um capítulo só: com checkpoint salvo, o jogo volta de onde parou; sem ele, começa
+   * pela abertura. Espera a pré-carga da fase terminar, se ainda não terminou.
+   */
+  private jogar(): void {
+    if (this.iniciando) return;
+    this.iniciando = true;
+    const salvo = lerCheckpoint();
+    const pronto = this.jogo.precargaFase?.pronto ?? Promise.resolve();
+    pronto.finally(() => {
+      if (this.jogo.maquina.atual !== this) return;
+      if (salvo) {
+        this.jogo.maquina.trocar('Fase1', { trecho: salvo.trecho, onda: salvo.onda, tutorialFeito: salvo.tutorialFeito } satisfies DadosFase);
+      } else {
+        this.jogo.maquina.trocar('Quadrinhos', { qual: 'abertura' } satisfies DadosQuadrinhos);
+      }
+    });
+  }
+
   entrar(dados?: unknown): void {
+    this.iniciando = false;
     this.fundo ??= new CenaTitulo();
     this.jogo.motor.trocarCena(this.fundo.cena);
     this.jogo.motor.camera.fov = config.camera.fov;
@@ -143,94 +163,10 @@ class Titulo extends Tela {
   }
 }
 
-const CADEADO = `<svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14Z"/></svg>`;
-
-/** 2. Seleção de capítulo: Capítulo 1 liberado e dois "Em breve" com cadeado. */
-class SelecaoCapitulo extends Tela {
-  private status: HTMLElement | null = null;
-  private comecar: HTMLButtonElement | null = null;
-  private iniciando = false;
-
-  constructor(jogo: Jogo) {
-    super('SelecaoCapitulo', jogo);
-  }
-
-  protected montar(raiz: HTMLElement): void {
-    this.iniciando = false;
-    const cards = el('div', 'cards');
-
-    const card1 = botao(this.jogo, { texto: '', acao: () => this.iniciar(lerCheckpoint() !== null), classe: 'card card-liberado' });
-    card1.dataset.principal = '';
-    card1.append(el('div', 'card-arte', 'KAZE'), el('strong', 'card-titulo', 'Capítulo 1'), el('span', 'card-sub', 'Um novo herói...'));
-    this.status = el('span', 'card-status');
-    card1.append(this.status);
-    cards.append(card1);
-
-    for (const n of [2, 3]) {
-      const bloqueado = el('button', 'card card-bloqueado');
-      bloqueado.type = 'button';
-      bloqueado.disabled = true;
-      bloqueado.setAttribute('aria-label', `Capítulo ${n}, em breve`);
-      const arte = el('div', 'card-arte card-cadeado');
-      arte.innerHTML = CADEADO;
-      bloqueado.append(arte, el('strong', 'card-titulo', `Capítulo ${n}`), el('span', 'card-sub', 'Em breve'));
-      cards.append(bloqueado);
-    }
-
-    // Checkpoint salvo (aba fechada no meio da fase): Continuar vai direto para ele, sem quadrinhos.
-    const salvo = lerCheckpoint();
-    const acoes = el('div', 'botoes botoes-selecao');
-    if (salvo) {
-      const nome = fase1.trechos[salvo.trecho]?.nome ?? `trecho ${salvo.trecho + 1}`;
-      const continuar = botao(this.jogo, { texto: `Continuar: ${nome}`, acao: () => this.iniciar(true), classe: 'botao-comecar' });
-      continuar.dataset.principal = '';
-      delete card1.dataset.principal;
-      acoes.append(continuar);
-    }
-    this.comecar = botao(this.jogo, {
-      texto: salvo ? 'Começar do início' : 'Começar',
-      acao: () => this.iniciar(false),
-      classe: 'botao-comecar',
-    });
-    acoes.append(this.comecar);
-    raiz.append(botaoVoltar(this.jogo, () => this.voltar()), el('h1', 'titulo-tela', 'Escolha o capítulo'), cards, acoes);
-  }
-
-  /** Espera a pré-carga da fase terminar, se ainda não terminou. `continuar` = do checkpoint salvo. */
-  private iniciar(continuar = false): void {
-    if (this.iniciando) return;
-    this.iniciando = true;
-    const pronto = this.jogo.precargaFase?.pronto ?? Promise.resolve();
-    this.raiz?.querySelectorAll<HTMLButtonElement>('.botao-comecar').forEach((b) => (b.disabled = true));
-    const salvo = continuar ? lerCheckpoint() : null;
-    if (!continuar) apagarCheckpoint();
-    pronto.finally(() => {
-      if (this.jogo.maquina.atual !== this) return;
-      if (salvo) {
-        this.jogo.maquina.trocar('Fase1', { trecho: salvo.trecho, onda: salvo.onda, tutorialFeito: salvo.tutorialFeito } satisfies DadosFase);
-      } else {
-        this.jogo.maquina.trocar('Quadrinhos', { qual: 'abertura' } satisfies DadosQuadrinhos);
-      }
-    });
-  }
-
-  atualizar(): void {
-    const p = this.jogo.precargaFase;
-    if (!this.status) return;
-    this.status.textContent = !p || p.concluida ? 'Pronto para jogar' : `Carregando fase... ${Math.round(p.progresso * 100)}%`;
-  }
-
-  voltar(): void {
-    this.jogo.audio.bip('voltar');
-    this.jogo.maquina.trocar('Titulo');
-  }
-}
-
 export function criarTelas(jogo: Jogo) {
   return [
     new Carregando(jogo),
     new Titulo(jogo),
-    new SelecaoCapitulo(jogo),
     new Configuracoes(jogo),
     new Creditos(jogo),
 

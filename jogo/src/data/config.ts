@@ -18,6 +18,8 @@ export const config = {
     /** Cápsula provisória. */
     raio: 0.4,
     meiaAltura: 0.5,
+    /** Tamanho só do visual (o colisor continua o mesmo). Menor = Kaze menos "pílula gigante". */
+    escalaVisual: 0.7,
     /** Velocidade andando (m/s). [ESTIMATIVA] */
     velocidadeAndar: 5,
     /** Velocidade correndo com Shift (m/s). [ESTIMATIVA] */
@@ -185,6 +187,8 @@ export const config = {
 
   /** Inimigos (Capítulo 1, tiroteio). Números de combate; a IA está em src/personagens/inimigos/. */
   inimigos: {
+    /** Tamanho do modelo visual dos inimigos (só visual, o colisor não muda). Estavam pequenos. */
+    escalaModelo: 1.25,
     atirador: {
       /** Vida (dano da arma: 12; tiro na cabeça multiplica). [ESTIMATIVA] */
       vida: 60,

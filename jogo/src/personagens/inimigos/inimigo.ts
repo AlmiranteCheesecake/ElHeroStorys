@@ -99,6 +99,7 @@ export abstract class Inimigo {
       .then((m) => {
         if (this.removido) return;
         this.modelo = m;
+        m.raiz.scale.setScalar(config.inimigos.escalaModelo);
         this.malha.add(m.raiz);
         this.corpoMalha.visible = false;
         this.aoTrocarParaModelo();
