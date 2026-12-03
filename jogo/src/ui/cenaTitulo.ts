@@ -126,22 +126,43 @@ export class CenaTitulo {
 
     // Objetos do kit espalhados pelo telhado, sem atrapalhar o centro (onde fica o Kaze).
     // Tamanhos reais: o Kaze tem ~1,8 m. Caixa d'água ~2,6 m (a do kit mede 9,4 m, por isso 0,28).
+    // Móveis: Kenney Furniture Kit (CC0), no mesmo canto de descanso encostado no parapeito (-Z).
+    const M = 'assets/modelos/cenario/mobilia/';
     const kit = [
       { url: 'assets/modelos/cenario/caixa_dagua.glb', x: -4.3, z: -4.3, giro: 0.4, escala: 0.28 },
       { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 3.2, z: -5.1, giro: 0, escala: 1.6 },
       { url: DOWNTOWN + 'Prop_ACUnit.gltf', x: 5.1, z: 3.0, giro: -Math.PI / 2, escala: 1.6 },
-      // Sofá encostado no parapeito (lado -Z), de costas para a mureta, como um canto de descanso.
-      { url: 'assets/modelos/cenario/sofa_velho.glb', x: -2.2, z: -4.9, giro: 0, escala: 1 },
-      { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.0, z: -1.6, giro: 1.2, escala: 1.6 },
+      // Canto de descanso: sofá no parapeito, tapete e mesa de centro na frente, poltrona ao lado.
+      { url: M + 'loungeSofaLong.glb', x: -2.4, z: -4.6, giro: 0, escala: 2.0 },
+      { url: M + 'rugRectangle.glb', x: -2.4, z: -2.4, giro: 0, escala: 1.8 },
+      { url: M + 'tableCoffee.glb', x: -2.4, z: -2.4, giro: 0, escala: 2.0 },
+      { url: M + 'loungeChairRelax.glb', x: 0.6, z: -3.4, giro: Math.PI, escala: 2.0 },
+      { url: M + 'lampSquareFloor.glb', x: -4.6, z: -1.4, giro: 0, escala: 1.8 },
+      { url: M + 'pottedPlant.glb', x: 4.9, z: -4.9, giro: 0, escala: 2.5 },
+      { url: M + 'pottedPlant.glb', x: 4.9, z: 4.9, giro: 0.5, escala: 2.5 },
+      { url: M + 'sideTable.glb', x: 2.0, z: 3.4, giro: 0, escala: 2.0 },
+      { url: M + 'radio.glb', x: 2.0, z: 3.4, giro: 0, escala: 2.0 },
+      { url: 'assets/modelos/cenario/lixeira_metal.glb', x: 2.0, z: -0.8, giro: 1.2, escala: 1.6 },
       { url: 'assets/modelos/cenario/saco_lixo_1.glb', x: -4.6, z: -5.2, giro: 2.0, escala: 1.5 },
       { url: 'assets/modelos/cenario/pallet.glb', x: 1.6, z: 4.8, giro: 0.3, escala: 1 },
     ];
+    // Móveis do Kenney saem rosa-claros: escurecidos para combinar com a noite roxa.
+    const TOM_MOVEIS = new THREE.Color(0x6a6078);
     for (const k of kit) {
+      const tom = k.url.startsWith(M) ? TOM_MOVEIS : null;
       novoModelo(k.url)
         .then((m) => {
           m.raiz.position.set(k.x, 0, k.z);
           m.raiz.rotation.y = k.giro;
           m.raiz.scale.setScalar(k.escala);
+          if (tom) {
+            m.raiz.traverse((o) => {
+              if (!(o instanceof THREE.Mesh)) return;
+              for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+                if (mat instanceof THREE.MeshStandardMaterial) mat.color.multiply(tom);
+              }
+            });
+          }
           cena.add(m.raiz);
         })
         .catch((erro) => console.warn(`[titulo] Objeto indisponível: ${k.url}`, erro));
@@ -237,8 +258,15 @@ export class CenaTitulo {
     this.tempo += dt;
     this.angulo += dt * 0.06;
     const raio = 6.5;
-    camera.position.set(Math.sin(this.angulo) * raio, 2.6 + Math.sin(this.tempo * 0.2) * 0.3, Math.cos(this.angulo) * raio);
-    camera.lookAt(this.alvo);
+    const inspecao = vistaDeInspecao();
+    if (inspecao) {
+      // Vista fixa para conferir a cena (?cam=x,y,z&alvo=x,y,z): sem giro.
+      camera.position.copy(inspecao.cam);
+      camera.lookAt(inspecao.alvo);
+    } else {
+      camera.position.set(Math.sin(this.angulo) * raio, 2.6 + Math.sin(this.tempo * 0.2) * 0.3, Math.cos(this.angulo) * raio);
+      camera.lookAt(this.alvo);
+    }
 
     // Vento no lenço.
     this.lenco.rotation.x = 0.9 + Math.sin(this.tempo * 6) * 0.15;
@@ -328,6 +356,23 @@ function texturaConcreto(): THREE.CanvasTexture {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(2, 2);
   return t;
+}
+
+/**
+ * Vista fixa para inspeção, lida da URL: ?cam=x,y,z&alvo=x,y,z.
+ * Sem os parâmetros, a câmera gira normalmente. Serve para conferir a cena de ângulos fixos.
+ */
+function vistaDeInspecao(): { cam: THREE.Vector3; alvo: THREE.Vector3 } | null {
+  const p = new URLSearchParams(location.search);
+  const cam = p.get('cam');
+  if (!cam) return null;
+  const ler = (s: string | null, padrao: number[]) => {
+    const v = (s ?? '').split(',').map(Number);
+    return v.length === 3 && v.every(Number.isFinite) ? v : padrao;
+  };
+  const c = ler(cam, [0, 4, 8]);
+  const a = ler(p.get('alvo'), [0, 1.4, 0]);
+  return { cam: new THREE.Vector3(...c), alvo: new THREE.Vector3(...a) };
 }
 
 /** Aleatório com semente, para a cidade ser sempre a mesma. */

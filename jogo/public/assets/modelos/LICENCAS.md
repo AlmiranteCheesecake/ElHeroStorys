@@ -59,3 +59,28 @@ Texturas do Downtown reduzidas para 1024 px e convertidas para JPG. As peças us
 - "Trash Can" por Zoe XR, Poly Pizza (https://poly.pizza/m/3n-T6f35rdm), CC-BY
 
 Modelos CC0 de Quaternius (quaternius.com): crédito opcional, mas vale agradecer.
+
+## Mobília (Kenney Furniture Kit 2.0)
+
+Baixado em 02/12/2026 por `04 Produção/arte/scripts/kenney.py` (furniture-kit). Usado na tela de título (canto de descanso no telhado).
+
+| Arquivo | Original | Autor | Fonte | Licença |
+|---|---|---|---|---|
+| `cenario/mobilia/cardboardBoxClosed.glb` | cardboardBoxClosed (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/lampRoundFloor.glb` | lampRoundFloor (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/lampSquareFloor.glb` | lampSquareFloor (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/loungeChair.glb` | loungeChair (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/loungeChairRelax.glb` | loungeChairRelax (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/loungeSofa.glb` | loungeSofa (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/loungeSofaLong.glb` | loungeSofaLong (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/plantSmall1.glb` | plantSmall1 (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/pottedPlant.glb` | pottedPlant (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/radio.glb` | radio (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/rugRectangle.glb` | rugRectangle (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/sideTable.glb` | sideTable (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/speakerSmall.glb` | speakerSmall (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/stoolBar.glb` | stoolBar (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/tableCoffee.glb` | tableCoffee (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/tableRound.glb` | tableRound (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/toaster.glb` | toaster (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
+| `cenario/mobilia/trashcan.glb` | trashcan (Furniture Kit) | Kenney | https://kenney.nl/assets/furniture-kit | CC0 |
