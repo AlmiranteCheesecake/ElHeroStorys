@@ -7,6 +7,7 @@ import { Fase1 } from './fase/fase1';
 import { Depuracao } from './ui/depuracao';
 import { ligarNavegacao } from './ui/navegacao';
 import { criarTelas } from './ui/telas';
+import { transicaoHQ } from './ui/transicao';
 
 // Ponto de entrada: cria o contexto, registra as telas e liga o loop.
 const canvas = document.querySelector<HTMLCanvasElement>('#tela-jogo')!;
@@ -15,6 +16,9 @@ const ui = document.querySelector<HTMLElement>('#ui')!;
 const jogo = new Jogo(canvas, ui);
 const m = jogo.maquina;
 m.registrar(...criarTelas(jogo), new Fase1(jogo));
+// Trocar de tela passa pela transição em estilo HQ (ui/transicao.ts). Empilhar (pausa) é direto.
+const trocarDireto = m.trocar.bind(m);
+m.trocar = (nome, dados) => transicaoHQ(() => trocarDireto(nome, dados));
 
 const depuracao = new Depuracao(jogo);
 ligarNavegacao(jogo);

@@ -56,6 +56,8 @@ export abstract class Inimigo {
   /** Modelo animado, quando já carregou (antes disso, segue a cápsula provisória). */
   protected modelo: Modelo | null = null;
   private corpoMalha: THREE.Mesh;
+  /** Tempo restante do flash branco no acerto (s). */
+  private flashTempo = 0;
 
   constructor(
     protected fisica: Fisica,
@@ -147,6 +149,7 @@ export abstract class Inimigo {
 
   receberDano(dano: number): void {
     if (this.morto) return;
+    this.flashTempo = config.feel.piscadaAcerto;
     this.vida -= dano;
     if (this.vida <= 0) {
       this.morrer();
@@ -170,9 +173,13 @@ export abstract class Inimigo {
     const p = this.pos;
     this.malha.position.set(p.x, p.y, p.z);
     this.malha.rotation.y = this.yaw;
+    this.flashTempo = Math.max(0, this.flashTempo - dt);
+    const flash = this.flashTempo > 0;
+    if (flash) this.material.emissiveIntensity = 3;
     if (this.modelo) {
       this.modelo.tocar(this.animacao(), { uma: this.estado === 'dano' || this.estado === 'morrer' });
       this.modelo.atualizar(dt);
+      this.modelo.piscar(flash ? 1 : 0);
     }
     if (this.morto) {
       this.malha.rotation.x = Math.min(Math.PI / 2, this.malha.rotation.x + dt * 4);

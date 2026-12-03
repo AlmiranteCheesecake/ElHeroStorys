@@ -26,6 +26,7 @@ uniform vec3 uCor;
 uniform float uAlpha;
 uniform vec3 uImpacto;
 uniform float uTempoImpacto;
+uniform float uBrilho;
 varying vec3 vNormal;
 varying vec3 vView;
 varying vec3 vLocal;
@@ -33,8 +34,8 @@ void main() {
   float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 3.0);
   float d = distance(vLocal, uImpacto);
   float onda = max(sin(d * 18.0 - uTempoImpacto * 22.0), 0.0) * exp(-d * 3.0) * exp(-uTempoImpacto * 4.0);
-  float a = (0.12 + fresnel * 0.8 + onda * 0.6) * uAlpha;
-  vec3 cor = uCor + vec3(fresnel) * 0.6 + vec3(onda);
+  float a = (0.12 + fresnel * 0.8 + onda * 0.6 + uBrilho * 0.6) * uAlpha;
+  vec3 cor = uCor + vec3(fresnel) * 0.6 + vec3(onda) + uBrilho * vec3(0.5, 0.9, 1.0);
   gl_FragColor = vec4(cor, clamp(a, 0.0, 1.0));
 }
 `;
@@ -43,6 +44,8 @@ export class EscudoVisual {
   readonly malha: THREE.Mesh;
   private material: THREE.ShaderMaterial;
   private tempoImpacto = 10;
+  /** Brilho ao ativar: 1 no instante, cai até 0 em `brilhoEscudoDuracao`. */
+  private brilho = 0;
 
   constructor() {
     const r = config.escudo.raio;
@@ -58,6 +61,7 @@ export class EscudoVisual {
         uAlpha: { value: 0 },
         uImpacto: { value: new THREE.Vector3() },
         uTempoImpacto: { value: this.tempoImpacto },
+        uBrilho: { value: 0 },
       },
       transparent: true,
       depthWrite: false,
@@ -66,6 +70,11 @@ export class EscudoVisual {
     this.malha = new THREE.Mesh(geo, this.material);
     this.malha.position.set(0, 1.0, 0);
     this.malha.visible = false;
+  }
+
+  /** Flash de brilho quando o escudo liga. */
+  acender(): void {
+    this.brilho = 1;
   }
 
   /** Ondulação no ponto `local` (coordenadas do escudo). */
@@ -77,6 +86,8 @@ export class EscudoVisual {
   /** `forca` vai de 0 (escudo apagado) a 1 (ativo). */
   atualizar(dt: number, forca: number): void {
     this.tempoImpacto += dt;
+    this.brilho = Math.max(0, this.brilho - dt / Math.max(0.01, config.feel.brilhoEscudoDuracao));
+    this.material.uniforms.uBrilho.value = this.brilho * config.feel.brilhoEscudo;
     this.material.uniforms.uTempoImpacto.value = this.tempoImpacto;
     this.material.uniforms.uAlpha.value = forca;
     this.malha.visible = forca > 0.01;

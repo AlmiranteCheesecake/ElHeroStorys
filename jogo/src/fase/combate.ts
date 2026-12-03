@@ -42,6 +42,11 @@ export class Combate {
   readonly grade: Grade;
   readonly projeteis: Projeteis;
   private inimigos: Inimigo[] = [];
+
+  /** Malhas dos inimigos vivos (para o contorno opcional dos personagens). */
+  get malhasVivas(): THREE.Object3D[] {
+    return this.inimigos.filter((i) => !i.morto).map((i) => i.malha);
+  }
   private porColisor = new Map<number, Inimigo>();
   private coberturas: THREE.Vector3[];
   private ocupadas: THREE.Vector3[] = [];
@@ -168,13 +173,15 @@ export class Combate {
   }
 
   /** Um tiro do Kaze acertou algo. Devolve se foi inimigo e se foi na cabeça. */
-  aoAcertar(acerto: Acerto): { inimigo: boolean; cabeca: boolean } {
+  aoAcertar(acerto: Acerto): { inimigo: boolean; cabeca: boolean; abateu: boolean } {
     const i = this.porColisor.get(acerto.colisor.handle);
-    if (!i || i.morto) return { inimigo: false, cabeca: false };
+    if (!i || i.morto) return { inimigo: false, cabeca: false, abateu: false };
     const cabeca = acerto.ponto.y - i.pos.y >= config.inimigos.cabeca.altura;
     i.receberDano(acerto.dano * (cabeca ? config.inimigos.cabeca.multiplicador : 1));
-    this.o.audio?.tocar(SONS.acerto, 'efeitos', 0.6);
-    return { inimigo: true, cabeca };
+    const abateu = i.morto;
+    // Tiro na cabeça: som mais agudo, para ler o acerto de ouvido.
+    this.o.audio?.tocar(SONS.acerto, 'efeitos', 0.6, cabeca ? config.feel.tomCabeca : 1);
+    return { inimigo: true, cabeca, abateu };
   }
 
   /**

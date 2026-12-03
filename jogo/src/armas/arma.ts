@@ -10,6 +10,8 @@ export interface Acerto {
   ponto: THREE.Vector3;
   colisor: Collider;
   dano: number;
+  /** Normal da superfície no ponto, virada para quem atirou (para as faíscas e a marca). */
+  normal: THREE.Vector3;
 }
 
 /** Como o Kaze está agora, para a dispersão e a origem do tiro. */
@@ -41,7 +43,13 @@ export class Arma {
   /** Segundos sem nenhuma bala (pente e reserva vazios), para a reserva de emergência. */
   private semBalas = 0;
 
+  /** Um tiro saiu (recuo da câmera e do fuzil). */
   aoAtirar: () => void = () => {};
+  /**
+   * Visual do tiro: `boca` é a ponta do cano, `fim` onde a bala parou (ou o alcance),
+   * `acerto` é o que foi atingido (ou null).
+   */
+  aoTiro: (boca: THREE.Vector3, fim: THREE.Vector3, acerto: Acerto | null) => void = () => {};
   aoAcertar: (acerto: Acerto) => void = () => {};
 
   constructor(
@@ -131,12 +139,15 @@ export class Arma {
     ate.divideScalar(distancia);
     const raio = new RAPIER.Ray(boca, ate);
     const hit = this.fisica.mundo.castRay(raio, distancia + 0.05, true, undefined, undefined, this.colisorDono);
-    if (hit) {
-      this.aoAcertar({
-        ponto: boca.clone().addScaledVector(ate, hit.timeOfImpact),
-        colisor: hit.collider,
-        dano: a.dano,
-      });
-    }
+    const acerto: Acerto | null = hit
+      ? {
+          ponto: boca.clone().addScaledVector(ate, hit.timeOfImpact),
+          colisor: hit.collider,
+          dano: a.dano,
+          normal: ate.clone().negate(),
+        }
+      : null;
+    this.aoTiro(boca, acerto ? acerto.ponto : ponto, acerto);
+    if (acerto) this.aoAcertar(acerto);
   }
 }

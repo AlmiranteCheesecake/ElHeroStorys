@@ -125,23 +125,41 @@ export class Audio {
   }
 
   /** Toca um som já carregado. Retorna o nó, para parar se precisar. */
-  tocar(url: string, canal: Canal = 'efeitos', volume = 1): AudioBufferSourceNode | null {
+  tocar(url: string, canal: Canal = 'efeitos', volume = 1, taxa = 1): AudioBufferSourceNode | null {
     const buffer = this.buffers.get(url);
     if (!buffer) return null;
     const fonte = this.contexto.createBufferSource();
     const ganho = this.contexto.createGain();
     ganho.gain.value = volume;
     fonte.buffer = buffer;
+    fonte.playbackRate.value = taxa; // tom: mais alto com taxa > 1
     fonte.connect(ganho).connect(this.canais[canal]);
     fonte.start();
     return fonte;
   }
 
   /**
+   * Loop com ganho próprio (ex.: jetpack, que acompanha o combustível). Devolve a fonte e o
+   * ganho: mude `ganho.gain.value` para ajustar o volume. Pare com `fonte.stop()`.
+   */
+  tocarLoop(url: string, canal: Canal = 'efeitos', volume = 1): { fonte: AudioBufferSourceNode; ganho: GainNode } | null {
+    const buffer = this.buffers.get(url);
+    if (!buffer) return null;
+    const fonte = this.contexto.createBufferSource();
+    const ganho = this.contexto.createGain();
+    ganho.gain.value = volume;
+    fonte.buffer = buffer;
+    fonte.loop = true;
+    fonte.connect(ganho).connect(this.canais[canal]);
+    fonte.start();
+    return { fonte, ganho };
+  }
+
+  /**
    * Toca um som na posição `pos` do mundo (áudio 3D): fica mais baixo ao longe e vem
    * do lado certo. Usa o ouvinte definido por `atualizarOuvinte`.
    */
-  tocarEm(url: string, pos: THREE.Vector3, volume = 1, canal: Canal = 'efeitos'): AudioBufferSourceNode | null {
+  tocarEm(url: string, pos: THREE.Vector3, volume = 1, canal: Canal = 'efeitos', taxa = 1): AudioBufferSourceNode | null {
     const buffer = this.buffers.get(url);
     if (!buffer) return null;
     const ctx = this.contexto;
@@ -157,6 +175,7 @@ export class Audio {
     painel.positionY.value = pos.y;
     painel.positionZ.value = pos.z;
     fonte.buffer = buffer;
+    fonte.playbackRate.value = taxa;
     fonte.connect(ganho).connect(painel).connect(this.canais[canal]);
     fonte.start();
     return fonte;

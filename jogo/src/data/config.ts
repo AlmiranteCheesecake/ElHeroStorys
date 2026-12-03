@@ -296,6 +296,67 @@ export const config = {
       media: { escala: 1, tamanhoSombra: 1024, posProcessamento: true },
       alta: { escala: 1, tamanhoSombra: 2048, posProcessamento: true },
     },
+    /**
+     * Pós-processamento de "game feel" (ligado só nas qualidades com pós).
+     * Tom: tons frios na noite e quentes perto do fogo (0 = desligado, 1 = forte).
+     * Vinheta: escurece as bordas ao tomar dano, por `vinhetaDuracao` segundos.
+     * Contorno: linha fina nos personagens. Liga/desliga aqui (custa um passe extra).
+     */
+    tomForca: 0.35,
+    tomSombra: [0.55, 0.7, 1.0] as [number, number, number],
+    tomLuz: [1.0, 0.8, 0.55] as [number, number, number],
+    vinhetaDano: 0.75,
+    vinhetaDuracao: 0.35,
+    contorno: false,
+    contornoForca: 1.2,
+  },
+
+  /**
+   * Game feel: tiro, acerto, morte, tremor e lenço. Cada valor é a intensidade do efeito
+   * (0 = desligado). Tremor de tela também obedece à opção "Tremor de tela" das Configurações.
+   */
+  feel: {
+    /** Flash na boca da arma: luz e brilho, em segundos. */
+    flashBoca: { luz: 4, duracao: 0.05 },
+    /** Recuo do fuzil (metros para trás na malha) e fator sobre o recuo da câmera (config.arma.recuo). */
+    recuoFuzil: 0.06,
+    recuoCamera: 1,
+    /** Cápsulas: quantas por tiro (0 = nenhuma) e tempo de vida (s). */
+    capsulasPorTiro: 1,
+    capsulaVida: 2.5,
+    /** Partículas de fumaça do jetpack por segundo no máximo de combustível (escala com o combustível). */
+    fumacaTaxa: 1,
+    /** Rastro (traçante): tempo de vida (s) e quantos tiros têm rastro (1 em N). */
+    rastroVida: 0.09,
+    rastroCada: 3,
+    /** Faíscas por impacto e marca de bala (tamanho em m). */
+    faiscas: 10,
+    marcaTamanho: 0.12,
+    /** Hit stop: pausa do combate no acerto (s) e no abate (s). 2 a 3 quadros a 60 Hz. */
+    pausaAcerto: 0.04,
+    pausaAbate: 0.06,
+    /** Inimigo pisca de branco no acerto (s). */
+    piscadaAcerto: 0.1,
+    /** Tom do som de acerto na cabeça e variação de tom (+/- semitons) do som de abate. */
+    tomCabeca: 1.45,
+    variacaoTomAbate: 0.12,
+    /** Partículas de morte por inimigo abatido. */
+    particulasAbate: 22,
+    /** Tremor de câmera (força de impactar): tiro, explosão, golpe do chefe e dano no Kaze. */
+    tremorTiro: 0.005,
+    tremorExplosao: 0.35,
+    tremorChefe: 0.25,
+    tremorDano: 0.12,
+    /** Jetpack: aviso quando o combustível cai abaixo desta fração. */
+    avisoCombustivel: 0.25,
+    /** Escudo: brilho extra ao ativar (0 a 1) e duração do brilho (s). */
+    brilhoEscudo: 0.8,
+    brilhoEscudoDuracao: 0.5,
+    /** Lenço: quanto o vento e o movimento do Kaze o empurram (0 = parado, 1 = forte) e amortecimento (0 a 1). */
+    lencoVento: 0.6,
+    lencoAmortecimento: 0.9,
+    /** Transição em estilo HQ entre telas (s). 0 = corte seco. */
+    transicaoHQ: 0.45,
   },
 };
 

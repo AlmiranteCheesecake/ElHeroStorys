@@ -22,6 +22,8 @@ import { SonsFase } from './sonsFase';
 import { aplicarCeu } from './ceu';
 import { apagarCheckpoint, salvarCheckpoint } from '../core/progresso';
 import { Fumaca } from '../personagens/fumaca';
+import { Efeitos } from './efeitos';
+import { SONS } from '../core/sons';
 
 /** Direção da frente da câmera, no plano. */
 function frente(yaw: number): THREE.Vector3 {
@@ -64,7 +66,11 @@ export class Fase1 implements Estado {
   private alvos = new Map<number, string>();
   private alvosVivos = new Set<string>();
   private barreiraAberta = false;
-  private marcas: THREE.Mesh[] = [];
+  private efeitos: Efeitos | null = null;
+  /** Tempo de pausa do combate (hit stop, s): o mundo para, os efeitos seguem. */
+  private pausaImpacto = 0;
+  /** Vida no quadro anterior, para saber quando o Kaze tomou dano. */
+  private vidaAnterior = 0;
   private fumaca: Fumaca | null = null;
   private combate: Combate | null = null;
   /** Tempo de jogo na fase, em segundos (só conta com o mouse travado). */
@@ -102,6 +108,7 @@ export class Fase1 implements Estado {
     this.fisica = new Fisica();
     this.cena = this.montarCena(this.fisica);
     this.fumaca = new Fumaca(this.cena);
+    this.efeitos = new Efeitos(this.cena);
 
     const onda = (dados as DadosFase | undefined)?.onda;
     this.kaze = new Kaze(this.fisica, this.checkpointDe(this.trecho, onda));
@@ -109,7 +116,12 @@ export class Fase1 implements Estado {
     this.cena.add(this.kaze.malha);
     this.camera = new CameraOmbro(this.jogo.motor.camera, this.fisica, this.kaze.colisor);
     this.arma = new Arma(this.fisica, this.kaze.colisor);
-    this.arma.aoAtirar = () => this.camera?.recuar(config.arma.recuo);
+    this.arma.aoAtirar = () => {
+      this.camera?.recuar(config.arma.recuo * config.feel.recuoCamera);
+      this.kaze?.recuarFuzil(config.feel.recuoFuzil);
+      this.tremor(config.feel.tremorTiro);
+    };
+    this.arma.aoTiro = (boca, fim, acerto) => this.aoTiro(boca, fim, acerto);
     this.arma.aoAcertar = (acerto) => this.aoAcertar(acerto);
 
     // Vindo da abertura: a câmera começa no enquadramento do último quadro.
@@ -177,6 +189,8 @@ export class Fase1 implements Estado {
     });
     this.fumaca?.liberar();
     this.fumaca = null;
+    this.efeitos?.liberar();
+    this.efeitos = null;
     this.sons?.pararAmbiente();
     this.sons = null;
     this.combate?.projeteis.liberar();
@@ -188,7 +202,6 @@ export class Fase1 implements Estado {
     this.kaze = null;
     this.camera = null;
     this.arma = null;
-    this.marcas = [];
     this.avisoClique = null;
     this.jogo.telemetria.fase = null;
     this.jogo.posicaoKaze = null;
@@ -218,6 +231,11 @@ export class Fase1 implements Estado {
 
   passoFixo(dt: number): void {
     if (!this.fisica || !this.kaze || !this.camera || !this.arma) return;
+    // Hit stop: no acerto o mundo para por 2 a 3 quadros (os efeitos visuais continuam em atualizar).
+    if (this.pausaImpacto > 0) {
+      this.pausaImpacto -= dt;
+      return;
+    }
     const entrada = this.jogo.entrada;
     const jogando = this.jogando;
     const mirando = jogando && entrada.segurando('Mouse2');
@@ -275,6 +293,13 @@ export class Fase1 implements Estado {
       });
     }
 
+    // Dano no Kaze (de qualquer fonte): tremor e vinheta.
+    if (this.kaze.vida < this.vidaAnterior) {
+      this.tremor(config.feel.tremorDano);
+      this.jogo.motor.vinheta();
+    }
+    this.vidaAnterior = this.kaze.vida;
+
     if (this.kaze.vida <= 0 || this.kaze.posicao.y < LIMITE_QUEDA) {
       this.morrer();
       return;
@@ -305,13 +330,17 @@ export class Fase1 implements Estado {
     if (this.cinematica?.ativo) this.cinematica.aplicar(this.jogo.motor.camera);
     // Fumaça saindo do bocal, para trás do Kaze.
     const yaw = this.camera.yaw;
-    this.fumaca?.emitir(this.kaze.escapamento(yaw), new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), dt, this.kaze.usandoJetpack);
+    this.fumaca?.emitir(this.kaze.escapamento(yaw), new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), dt, this.kaze.usandoJetpack, this.kaze.intensidadeJetpack * config.feel.fumacaTaxa);
     this.fumaca?.atualizar(dt);
     // Câmera encostada no Kaze (quina, parede): some o corpo dele para não tapar a mira.
     this.kaze.malha.visible = this.camera.distanciaAtual >= config.camera.distanciaOcultarKaze;
 
     // Marcas de tiro somem aos poucos.
-    for (const m of this.marcas) m.scale.multiplyScalar(Math.exp(-dt * 1.5));
+    this.efeitos?.atualizar(dt);
+    // Contorno opcional: Kaze e inimigos vivos (só se a opção estiver ligada).
+    if (config.grafico.contorno && this.combate && this.kaze) {
+      this.jogo.motor.definirContorno([this.kaze.malha, ...this.combate.malhasVivas]);
+    }
 
     const k = this.kaze;
     const a = this.arma;
@@ -369,6 +398,7 @@ export class Fase1 implements Estado {
     this.chefe = new Chefe(
       {
         audio: this.jogo.audio,
+        tremor: (f: number) => this.tremor(f),
         fisica: this.fisica,
         cena: this.cena,
         kaze: this.kaze,
@@ -794,29 +824,58 @@ export class Fase1 implements Estado {
   }
 
   private aoAcertar(acerto: Acerto): void {
-    const { ponto, colisor } = acerto;
+    const { ponto, colisor, normal } = acerto;
     // Chefe: o tiro no corpo dele dá dano; no barril, explode o barril no ar.
     if (this.chefe && colisor.handle === this.chefe.colisor.handle) {
-      this.marcar(ponto);
+      this.marcar(ponto, normal);
       this.hud?.marcarAcerto(false);
+      this.pausarMundo(config.feel.pausaAcerto);
       this.chefe.receberDano(acerto.dano);
       return;
     }
     if (this.chefe && colisor.handle === this.chefe.handleBarril) {
-      this.marcar(ponto);
+      this.marcar(ponto, normal);
       this.chefe.explodirBarril();
       return;
     }
     const inimigo = this.combate?.aoAcertar(acerto);
     if (inimigo?.inimigo) {
-      this.marcar(ponto);
+      this.marcar(ponto, normal);
       this.hud?.marcarAcerto(inimigo.cabeca);
+      if (inimigo.abateu) {
+        // Morte: partículas e um estalo com variação de tom (cada abate soa um pouco diferente).
+        this.efeitos?.morte(ponto);
+        this.jogo.audio.tocarEm(SONS.dano, ponto, 0.8, 'efeitos', 0.8 + Math.random() * 0.3);
+        this.pausarMundo(config.feel.pausaAbate);
+      } else {
+        this.pausarMundo(config.feel.pausaAcerto);
+      }
       return;
     }
-    this.marcar(ponto);
+    this.marcar(ponto, normal);
     this.hud?.marcarAcerto();
     const id = this.alvos.get(colisor.handle);
     if (id && this.alvosVivos.has(id)) this.abaterAlvo(id);
+  }
+
+  /** Para o mundo por `segundos` (hit stop). Pegar a pausa maior se já houver uma. */
+  private pausarMundo(segundos: number): void {
+    this.pausaImpacto = Math.max(this.pausaImpacto, segundos);
+  }
+
+  /** Tremor de câmera, se a opção "Tremor de tela" estiver ligada. */
+  private tremor(forca: number): void {
+    if (forca > 0 && settings.obter('tremorDeTela')) this.camera?.impactar(forca);
+  }
+
+  /** Visual de um tiro: flash, cápsula e rastro. `fim` é onde a bala parou. */
+  private aoTiro(boca: THREE.Vector3, fim: THREE.Vector3, _acerto: Acerto | null): void {
+    if (!this.kaze || !this.camera || !this.efeitos) return;
+    const yaw = this.camera.yaw;
+    // Direita da câmera (de onde a cápsula sai) e o chão sob os pés do Kaze.
+    const direita = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const ejecao = this.kaze.posicao.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(direita, 0.15);
+    this.efeitos.tiro(boca, fim, ejecao, direita, this.kaze.posicao.y);
   }
 
   private abaterAlvo(id: string): void {
@@ -896,20 +955,8 @@ export class Fase1 implements Estado {
     };
   }
 
-  private marcar(ponto: THREE.Vector3): void {
-    if (!this.cena) return;
-    const marca = new THREE.Mesh(
-      new THREE.SphereGeometry(0.08, 6, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffee88 }),
-    );
-    marca.position.copy(ponto);
-    this.cena.add(marca);
-    this.marcas.push(marca);
-    if (this.marcas.length > 40) {
-      const velha = this.marcas.shift()!;
-      this.cena.remove(velha);
-      velha.geometry.dispose();
-      (velha.material as THREE.Material).dispose();
-    }
+  /** Marca de bala e faíscas no ponto do impacto, viradas para a superfície. */
+  private marcar(ponto: THREE.Vector3, normal: THREE.Vector3): void {
+    this.efeitos?.impacto(ponto, normal);
   }
 }

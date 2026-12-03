@@ -27,6 +27,7 @@ export class Modelo {
   private mixer: THREE.AnimationMixer;
   private acoes = new Map<string, THREE.AnimationAction>();
   private atual: THREE.AnimationAction | null = null;
+  private materiais: THREE.MeshStandardMaterial[] = [];
 
   constructor(gltf: GLTF) {
     this.raiz = clone(gltf.scene);
@@ -34,6 +35,11 @@ export class Modelo {
       if (o instanceof THREE.Mesh) {
         o.castShadow = true;
         o.receiveShadow = true;
+        // Material próprio desta cópia, para o flash de acerto não afetar os outros inimigos.
+        o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          if (m instanceof THREE.MeshStandardMaterial) this.materiais.push(m);
+        }
       }
     });
     this.mixer = new THREE.AnimationMixer(this.raiz);
@@ -65,6 +71,14 @@ export class Modelo {
 
   atualizar(dt: number): void {
     this.mixer.update(dt);
+  }
+
+  /** Flash branco na cópia (0 = normal, 1 = branco total). Usado no acerto. */
+  piscar(intensidade: number): void {
+    for (const m of this.materiais) {
+      m.emissive.setRGB(1, 1, 1);
+      m.emissiveIntensity = intensidade;
+    }
   }
 }
 

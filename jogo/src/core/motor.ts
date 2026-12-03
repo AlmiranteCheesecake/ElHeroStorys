@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import {
   BloomEffect,
+  BlendFunction,
   EffectComposer,
   EffectPass,
+  OutlineEffect,
   RenderPass,
   SMAAEffect,
   ToneMappingEffect,
@@ -10,6 +12,7 @@ import {
 } from 'postprocessing';
 import { config } from '../data/config';
 import type { Qualidade } from './settings';
+import { EfeitoFeel } from './efeitoFeel';
 
 /**
  * Renderer do Three.js, câmera única e pós-processamento (pmndrs/postprocessing).
@@ -21,6 +24,12 @@ export class Motor {
   readonly camera: THREE.PerspectiveCamera;
   readonly composer: EffectComposer;
   readonly bloom: BloomEffect;
+  /** Tom dividido e vinheta (game feel). Só aparece nas qualidades com pós-processamento. */
+  readonly feel = new EfeitoFeel();
+  private vinhetaAtual = 0;
+  /** Contorno opcional dos personagens: fica ligado com config.grafico.contorno e é refeito a cada cena. */
+  private contorno: OutlineEffect | null = null;
+  private passoContorno: EffectPass | null = null;
   private passoRender: RenderPass;
   /** Cena vazia, usada pelas telas sem 3D. */
   readonly cenaVazia = new THREE.Scene();
@@ -54,7 +63,7 @@ export class Motor {
     });
     this.composer.addPass(this.passoRender);
     this.composer.addPass(
-      new EffectPass(this.camera, this.bloom, new SMAAEffect(), new ToneMappingEffect({ mode: ToneMappingMode.AGX })),
+      new EffectPass(this.camera, this.bloom, this.feel, new SMAAEffect(), new ToneMappingEffect({ mode: ToneMappingMode.AGX })),
     );
 
     window.addEventListener('resize', () => this.redimensionar());
@@ -68,6 +77,7 @@ export class Motor {
   aplicarQualidade(q: Qualidade): void {
     this.qualidade = q;
     const p = this.preset;
+    this.montarContorno();
     this.renderer.shadowMap.enabled = p.tamanhoSombra > 0;
     // Com pós, o tone mapping é do ToneMappingEffect; sem pós, do próprio renderer.
     this.renderer.toneMapping = p.posProcessamento ? THREE.NoToneMapping : THREE.AgXToneMapping;
@@ -96,6 +106,36 @@ export class Motor {
     this.cena = cena ?? this.cenaVazia;
     this.passoRender.mainScene = this.cena;
     this.ajustarCena(this.cena);
+    this.montarContorno();
+  }
+
+  /** O contorno guarda a cena no construtor, então é refeito quando a cena muda. */
+  private montarContorno(): void {
+    if (this.passoContorno) {
+      this.composer.removePass(this.passoContorno);
+      this.passoContorno.dispose();
+      this.passoContorno = null;
+      this.contorno = null;
+    }
+    if (!config.grafico.contorno || !this.preset.posProcessamento) return;
+    this.contorno = new OutlineEffect(this.cena, this.camera, {
+      blendFunction: BlendFunction.ALPHA,
+      edgeStrength: config.grafico.contornoForca,
+      visibleEdgeColor: 0x14101a,
+      hiddenEdgeColor: 0x14101a,
+    });
+    this.passoContorno = new EffectPass(this.camera, this.contorno);
+    this.composer.addPass(this.passoContorno, 1);
+  }
+
+  /** Personagens que levam contorno (inimigos vivos e o Kaze). Chame a cada quadro se o contorno estiver ligado. */
+  definirContorno(objetos: THREE.Object3D[]): void {
+    this.contorno?.selection.set(objetos);
+  }
+
+  /** Dano no Kaze: escurece as bordas, que voltam sozinhas (config.grafico.vinhetaDano). */
+  vinheta(): void {
+    this.vinhetaAtual = Math.max(this.vinhetaAtual, config.grafico.vinhetaDano);
   }
 
   redimensionar(): void {
@@ -113,6 +153,9 @@ export class Motor {
     if (this.preset.posProcessamento) {
       this.bloom.intensity = config.grafico.bloom;
       this.bloom.luminanceMaterial.threshold = config.grafico.bloomLimiar;
+      const g = config.grafico;
+      this.vinhetaAtual *= Math.exp(-dt / Math.max(0.01, g.vinhetaDuracao));
+      this.feel.definir(g.tomForca, g.tomSombra, g.tomLuz, this.vinhetaAtual);
       this.composer.render(dt);
     } else {
       this.renderer.render(this.cena, this.camera);

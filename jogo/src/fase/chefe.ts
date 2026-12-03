@@ -28,6 +28,8 @@ export interface OpcoesChefe {
   aoDerrotar(): void;
   /** Áudio do jogo (sons 3D dos ataques e do dano). */
   audio?: Audio;
+  /** Tremor de câmera (força): golpes e explosões do chefe. A Fase respeita a opção de tremor. */
+  tremor?: (forca: number) => void;
 }
 
 type Estado = 'parado' | 'luta' | 'cena' | 'atordoado' | 'morrendo' | 'morto';
@@ -378,6 +380,7 @@ export class Chefe {
         this.anel.visible = false;
         this.anelOnda(0);
         this.o.audio?.tocarEm(SONS.marretada, this.pos, 1);
+        this.o.tremor?.(config.feel.tremorChefe);
       }
       return;
     }
@@ -415,6 +418,7 @@ export class Chefe {
     const passo = inv.velocidade * dt;
     const bloqueado = this.mover(this.dirInvestida.x * passo, this.dirInvestida.z * passo, passo);
     if (bloqueado) {
+      this.o.tremor?.(config.feel.tremorChefe);
       // Bateu na parede: atordoado, com a caixa exposta.
       this.estado = 'atordoado';
       this.tempo = inv.atordoado;
@@ -469,6 +473,7 @@ export class Chefe {
   private explodir(): void {
     const b = this.barril;
     if (!b) return;
+    this.o.tremor?.(config.feel.tremorExplosao);
     const malha = new THREE.Mesh(
       new THREE.CylinderGeometry(cfg.barril.raioFogo, cfg.barril.raioFogo, 0.1, 24),
       new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.55 }),

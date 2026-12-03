@@ -35,9 +35,10 @@ export class Fumaca {
   /**
    * Emite enquanto `ligada`: `origem` é o bocal e `para_tras` a direção em que a fumaça sai.
    */
-  emitir(origem: THREE.Vector3, paraTras: THREE.Vector3, dt: number, ligada: boolean): void {
-    if (!ligada) return;
-    this.acumulado += dt * TAXA;
+  emitir(origem: THREE.Vector3, paraTras: THREE.Vector3, dt: number, ligada: boolean, intensidade = 1): void {
+    if (!ligada || intensidade <= 0) return;
+    // A taxa acompanha a intensidade (combustível alto = mais fumaça).
+    this.acumulado += dt * TAXA * intensidade;
     while (this.acumulado >= 1) {
       this.acumulado -= 1;
       const i = this.cursor;

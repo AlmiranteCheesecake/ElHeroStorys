@@ -3,6 +3,7 @@ import { config } from '../data/config';
 import type { Entrada } from '../core/entrada';
 import { RAPIER, type Fisica } from '../core/fisica';
 import { EscudoVisual } from './escudo';
+import { Lenco } from './lenco';
 
 /** Ponta do cano da arma, em coordenadas locais do Kaze (x direita, y alto, z frente = -Z). */
 const BOCA_LOCAL = new THREE.Vector3(0.35, 1.2, -0.85);
@@ -93,6 +94,7 @@ export class Kaze {
     );
     fuzil.position.set(BOCA_LOCAL.x, BOCA_LOCAL.y, BOCA_LOCAL.z + 0.35);
     fuzil.castShadow = true;
+    this.fuzilMalha = fuzil;
 
     // Jetpack provisório: mochila nas costas, dois bocais que brilham e a luz do bocal.
     const mochila = new THREE.Mesh(
@@ -110,10 +112,48 @@ export class Kaze {
     }
     this.materialBocal = materialBocal;
 
+    // Chamas do jetpack: um cone por bocal, apontando para baixo (a escala Y é a intensidade).
+    const geoChama = new THREE.ConeGeometry(0.07, 0.5, 8);
+    geoChama.translate(0, -0.25, 0);
+    this.materialChama = new THREE.MeshBasicMaterial({
+      color: 0xff9a3c,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    for (const lado of [-0.12, 0.12]) {
+      const chama = new THREE.Mesh(geoChama, this.materialChama);
+      chama.position.set(lado, BOCAL_JETPACK_LOCAL.y - 0.07, BOCAL_JETPACK_LOCAL.z);
+      chama.visible = false;
+      this.malha.add(chama);
+      this.chamas.push(chama);
+    }
+
     this.malha.add(corpo, visor, fuzil, mochila, this.luzBocal, this.escudoVisual.malha);
+    this.lenco = new Lenco(this.malha);
   }
 
   private materialBocal: THREE.MeshStandardMaterial | null = null;
+  private materialChama: THREE.MeshBasicMaterial | null = null;
+  private chamas: THREE.Mesh[] = [];
+  /** Intensidade atual das chamas (0 a 1), suavizada para não piscar. */
+  private intensidadeChama = 0;
+  private fuzilMalha: THREE.Mesh | null = null;
+  /** Recuo atual do fuzil (m), que volta sozinho. */
+  private recuoFuzil = 0;
+  private escudoAntes = 0;
+  private lenco: Lenco | null = null;
+
+  /** Quanto o jetpack está ligado e com combustível (0 = desligado): chama, fumaça e som acompanham. */
+  get intensidadeJetpack(): number {
+    return this.intensidadeChama;
+  }
+
+  /** Empurra o fuzil para trás (tiro). Volta sozinho em alguns quadros. */
+  recuarFuzil(metros: number): void {
+    this.recuoFuzil = Math.min(0.15, this.recuoFuzil + metros);
+  }
 
   /** Relê do config o que o controlador guarda internamente. */
   aplicarConfig(): void {
@@ -280,6 +320,28 @@ export class Kaze {
       this.luzBocal.intensity = 0;
     }
     if (this.materialBocal) this.materialBocal.emissiveIntensity = this.usandoJetpack ? 2.5 : 0;
+
+    // Chamas: crescem com o combustível e tremulam.
+    const frac = this.combustivel / config.jetpack.combustivelMaximo;
+    const alvo = this.usandoJetpack ? (0.35 + 0.65 * frac) * (0.85 + 0.15 * Math.sin(this.tempoLuz * 60)) : 0;
+    this.intensidadeChama += (alvo - this.intensidadeChama) * Math.min(1, dt * 18);
+    for (const c of this.chamas) {
+      c.visible = this.intensidadeChama > 0.02;
+      c.scale.set(1, 0.2 + this.intensidadeChama * 1.2, 1);
+    }
+
+    // Escudo: brilho ao ativar (quando o tempo sobe do zero).
+    if (this.escudoAtivo > 0 && this.escudoAntes <= 0) this.escudoVisual.acender();
+    this.escudoAntes = this.escudoAtivo;
+
+    // Fuzil: recuo volta à posição com mola simples.
+    this.recuoFuzil *= Math.exp(-dt * 16);
+    if (this.fuzilMalha) {
+      this.fuzilMalha.position.z = BOCA_LOCAL.z + 0.35 - this.recuoFuzil;
+      this.fuzilMalha.rotation.x = this.recuoFuzil * 2;
+    }
+
+    this.lenco?.atualizar(dt, this.malha);
   }
 
   /** Centro e direção da frente do escudo, no mundo (para a bala bater nele). */

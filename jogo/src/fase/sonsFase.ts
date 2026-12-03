@@ -3,6 +3,7 @@ import type { Audio } from '../core/audio';
 import { SONS, umDe } from '../core/sons';
 import type { Kaze } from '../personagens/kaze';
 import type { Arma } from '../armas/arma';
+import { config } from '../data/config';
 
 /** Passos do Kaze: intervalo entre um passo e outro, andando e correndo (s). */
 const PASSO_ANDAR = 0.5;
@@ -15,7 +16,9 @@ const PASSO_CORRER = 0.33;
  */
 export class SonsFase {
   private jetpackAntes = false;
-  private loopJetpack: AudioBufferSourceNode | null = null;
+  private loopJetpack: { fonte: AudioBufferSourceNode; ganho: GainNode } | null = null;
+  /** Tempo até o próximo bip de aviso de combustível baixo (s). */
+  private tempoAviso = 0;
   private escudoAntes = 0;
   private tempoPasso = 0;
   private ambientes: AudioBufferSourceNode[] = [];
@@ -29,14 +32,30 @@ export class SonsFase {
     // Jetpack: ligar, manter em loop enquanto voa, desligar ao pousar.
     if (kaze.usandoJetpack && !this.jetpackAntes) {
       this.audio.tocar(SONS.jetpackLigar, 'efeitos', 0.7);
-      this.loopJetpack = this.audio.tocar(SONS.jetpackLoop, 'efeitos', 0.4);
-      if (this.loopJetpack) this.loopJetpack.loop = true;
+      this.loopJetpack = this.audio.tocarLoop(SONS.jetpackLoop, 'efeitos', 0.4);
     } else if (!kaze.usandoJetpack && this.jetpackAntes) {
-      this.loopJetpack?.stop();
+      this.loopJetpack?.fonte.stop();
       this.loopJetpack = null;
       this.audio.tocar(SONS.jetpackDesligar, 'efeitos', 0.6);
     }
     this.jetpackAntes = kaze.usandoJetpack;
+
+    // O som do jetpack acompanha o combustível (mais grave e mais fraco quando está acabando).
+    const frac = kaze.combustivel / config.jetpack.combustivelMaximo;
+    if (this.loopJetpack && kaze.usandoJetpack) {
+      this.loopJetpack.ganho.gain.value = 0.2 + 0.4 * frac; // o canal de efeitos já aplica o volume das Configurações
+      this.loopJetpack.fonte.playbackRate.value = 0.85 + 0.25 * frac;
+    }
+    // Aviso: um bip a cada 0,7 s enquanto voa com pouco combustível.
+    if (kaze.usandoJetpack && frac < config.feel.avisoCombustivel) {
+      this.tempoAviso -= dt;
+      if (this.tempoAviso <= 0) {
+        this.tempoAviso = 0.7;
+        this.audio.tocar(SONS.armaVazia, 'efeitos', 0.35, 1.5);
+      }
+    } else {
+      this.tempoAviso = 0;
+    }
 
     // Escudo: ativar quando o tempo sobe do zero; acabar quando volta a zero.
     if (kaze.escudoAtivo > 0 && this.escudoAntes <= 0) this.audio.tocar(SONS.escudoAtivar, 'efeitos', 0.7);
@@ -59,7 +78,8 @@ export class SonsFase {
   aoArma(arma: Arma): void {
     switch (arma.evento) {
       case 'tiro':
-        this.audio.tocar(umDe(SONS.tiroFuzil), 'efeitos', 0.8);
+        // Variação de tom pequena: cada tiro soa um pouco diferente.
+        this.audio.tocar(umDe(SONS.tiroFuzil), 'efeitos', 0.8, 0.94 + Math.random() * 0.12);
         break;
       case 'recarga':
         this.audio.tocar(SONS.recargaFuzil, 'efeitos', 0.8);
@@ -102,7 +122,7 @@ export class SonsFase {
   pararAmbiente(): void {
     for (const f of this.ambientes) f.stop();
     this.ambientes = [];
-    this.loopJetpack?.stop();
+    this.loopJetpack?.fonte.stop();
     this.loopJetpack = null;
     this.jetpackAntes = false;
   }

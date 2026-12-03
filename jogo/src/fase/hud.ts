@@ -128,6 +128,8 @@ export class Hud {
     this.vidaFill.style.width = `${Math.round(d.vida * 100)}%`;
     this.vidaNum.textContent = String(Math.ceil(d.vida * config.kaze.vidaMaxima));
     this.jetpackFill.style.width = `${Math.round(d.jetpack * 100)}%`;
+    // Combustível acabando: a barra pisca (o som de aviso fica em sonsFase).
+    this.habJetpack.classList.toggle('aviso', d.jetpack > 0 && d.jetpack < config.feel.avisoCombustivel);
     this.escudo.textContent = d.escudo;
     this.escudoFill.style.width = `${Math.round(d.escudoFracao * 100)}%`;
     this.municao.textContent = d.recarregando ? 'recarregando...' : `${d.pente} / ${d.reserva}`;
