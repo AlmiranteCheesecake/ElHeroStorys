@@ -27,6 +27,9 @@ const CALCADA = [
   'barreira_plastica',
 ] as const;
 
+/** Prédios do kit downtown usados como fundo das ruas. */
+const PREDIOS_RUA = ['Building_Large_2.gltf', 'Building_Medium_2_001.gltf', 'Building_Small_1.gltf'] as const;
+
 /** Carros estacionados nas bordas da rua (visual). */
 const CARROS = ['carro_picape', 'carro_van'] as const;
 
@@ -71,13 +74,14 @@ export function decorar(cena: THREE.Scene, blocos: Bloco[]): Decor {
   cena.add(grupo);
   const aleatorio = semente(7);
 
-  const colocar = (arquivo: string, x: number, y: number, z: number, giro: number) => {
+  const colocar = (arquivo: string, x: number, y: number, z: number, giro: number, escala = 1) => {
     novoModelo(arquivo)
       .then((m) => {
         // O grupo pode ter sido removido (a cena saiu) antes de o GLB carregar.
         if (!grupo.parent) return;
         m.raiz.position.set(x, y, z);
         m.raiz.rotation.y = giro;
+        m.raiz.scale.setScalar(escala);
         grupo.add(m.raiz);
       })
       .catch((erro) => console.warn(`[decor] Modelo indisponível: ${arquivo}`, erro));
@@ -95,9 +99,18 @@ export function decorar(cena: THREE.Scene, blocos: Bloco[]): Decor {
   };
 }
 
-type Colocar = (arquivo: string, x: number, y: number, z: number, giro: number) => void;
+type Colocar = (arquivo: string, x: number, y: number, z: number, giro: number, escala?: number) => void;
 
 function decorarRua(b: BlocoRua, r: () => number, colocar: Colocar): void {
+  // Prédios de fundo nas duas laterais, além da calçada (visual; não entram no caminho).
+  for (const lado of [-1, 1]) {
+    const x = b.x + lado * (b.largura / 2 + b.calcada + 4);
+    for (let z = b.z - b.comprimento / 2 + 6; z < b.z + b.comprimento / 2 - 6; z += 28) {
+      const url = PREDIOS_RUA[Math.floor(r() * PREDIOS_RUA.length)];
+      // A frente do modelo fica em +Z; gira para olhar para a rua.
+      colocar(DOWNTOWN + url, x, 0, z + (r() - 0.5) * 6, lado < 0 ? Math.PI / 2 : -Math.PI / 2, 0.8);
+    }
+  }
   // Carros estacionados colados na calçada, com chance, em cada lado.
   for (const lado of [-1, 1]) {
     if (r() > 0.6) continue;
@@ -142,6 +155,6 @@ function decorarTelhado(b: BlocoPredio, r: () => number, colocar: Colocar): void
   if (r() < 0.6) {
     const nome = TELHADO[Math.floor(r() * TELHADO.length)];
     const sinal = r() < 0.5 ? -1 : 1;
-    colocar(PASTA + nome + '.glb', b.x + sinal * (b.largura / 2 - 2), topo, b.z - b.profundidade / 2 + 2, r() * Math.PI * 2);
+    colocar(PASTA + nome + '.glb', b.x + sinal * (b.largura / 2 - 2), topo, b.z - b.profundidade / 2 + 2, r() * Math.PI * 2, 0.35);
   }
 }

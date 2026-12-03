@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { novoModelo } from '../personagens/modelo';
 
 /**
  * Fundo 3D da tela de título (provisório): o Kaze (cápsula) parado num
@@ -19,8 +20,8 @@ export class CenaTitulo {
     cena.background = new THREE.Color(COR_CEU);
     cena.fog = new THREE.FogExp2(COR_CEU, 0.016);
 
-    cena.add(new THREE.HemisphereLight(0x6070c0, 0x201010, 0.6));
-    const lua = new THREE.DirectionalLight(0xffe2a0, 1.2);
+    cena.add(new THREE.HemisphereLight(0x8090e0, 0x302018, 1.6));
+    const lua = new THREE.DirectionalLight(0xffe2a0, 2.4);
     lua.position.set(-30, 40, -20);
     lua.castShadow = true;
     Object.assign(lua.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 120 });
@@ -81,35 +82,24 @@ export class CenaTitulo {
     this.montarCidade();
   }
 
-  /** Prédios em volta, com janelas acesas (textura desenhada num canvas). */
+  /** Prédios 3D do kit downtown em volta (base em y = -22, fora do alcance da câmera). */
   private montarCidade(): void {
-    const janelas = criarTexturaJanelas();
     const rnd = semente(7);
-    const predios = new THREE.Group();
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 26; i++) {
       const ang = rnd() * Math.PI * 2;
       const dist = 18 + rnd() * 70;
-      const w = 5 + rnd() * 8;
-      const h = 8 + rnd() * 35;
-      const tex = janelas.clone();
-      // Repetição em metros (≈ 1 janela por 5 m), para a grade não ficar visível.
-      tex.repeat.set(Math.max(1, Math.round(w / 5)), Math.max(1, Math.round(h / 5)));
-      tex.offset.set(rnd(), rnd());
-      tex.needsUpdate = true;
-      const predio = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, w),
-        new THREE.MeshStandardMaterial({
-          color: COR_PREDIO,
-          roughness: 0.9,
-          emissive: COR_JANELA,
-          emissiveMap: tex,
-          emissiveIntensity: 1.1,
-        }),
-      );
-      predio.position.set(Math.cos(ang) * dist, h / 2 - 22, Math.sin(ang) * dist);
-      predios.add(predio);
+      const alturaAlvo = 12 + rnd() * 26;
+      const url = PREDIOS_FUNDO[Math.floor(rnd() * PREDIOS_FUNDO.length)];
+      const giro = rnd() * Math.PI * 2;
+      novoModelo(url)
+        .then((m) => {
+          m.raiz.position.set(Math.cos(ang) * dist, -22, Math.sin(ang) * dist);
+          m.raiz.rotation.y = giro;
+          m.raiz.scale.setScalar(alturaAlvo / ALTURA_PREDIO[url]);
+          this.cena.add(m.raiz);
+        })
+        .catch((erro) => console.warn(`[titulo] Prédio indisponível: ${url}`, erro));
     }
-    this.cena.add(predios);
 
     // Barris em chamas lá embaixo (território da gangue).
     for (const [x, z] of [
@@ -146,34 +136,20 @@ export class CenaTitulo {
   }
 }
 
-/** Paleta do fundo: roxo-noite com janelas amarelas (as cores de destaque do jogo). */
+/** Paleta do fundo: roxo-noite (o amarelo fica nas luzes e no destaque do jogo). */
 const COR_CEU = 0x120e2b;
-const COR_PREDIO = 0x221c3d;
-const COR_JANELA = 0xffc04a;
 
-/** Janelas acesas em faixas de andar: poucas, espaçadas e irregulares (sem grade de quadrados). */
-function criarTexturaJanelas(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 128;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, 128, 128);
-  const rnd = semente(3);
-  for (let y = 0; y < 6; y++) {
-    for (let x = 0; x < 4; x++) {
-      if (rnd() < 0.3) {
-        const v = 170 + Math.floor(rnd() * 85);
-        g.fillStyle = `rgb(${v}, ${Math.floor(v * 0.8)}, ${Math.floor(v * 0.35)})`;
-        g.fillRect(x * 32 + 8, y * 21 + 5, 14 + Math.floor(rnd() * 6), 9);
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.NearestFilter;
-  return tex;
-}
+/** Prédios do kit downtown (CC0, Quaternius) e a altura de cada um, em metros. */
+const PREDIOS_FUNDO = [
+  'assets/modelos/cenario/downtown/Building_Large_2.gltf',
+  'assets/modelos/cenario/downtown/Building_Medium_2_001.gltf',
+  'assets/modelos/cenario/downtown/Building_Small_1.gltf',
+] as const;
+const ALTURA_PREDIO: Record<string, number> = {
+  [PREDIOS_FUNDO[0]]: 28,
+  [PREDIOS_FUNDO[1]]: 25,
+  [PREDIOS_FUNDO[2]]: 17,
+};
 
 /** Aleatório com semente, para a cidade ser sempre a mesma. */
 function semente(s: number): () => number {
