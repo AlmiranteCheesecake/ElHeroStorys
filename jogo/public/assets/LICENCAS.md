@@ -116,3 +116,9 @@ Os modelos 3D têm registro próprio em [`modelos/LICENCAS.md`](modelos/LICENCAS
 - **Sonniss GDC Bundle**: Não foi preciso: tiros reais CC0 achados na Free Firearm Sound Library.
 
 Atualizado em 2026-12-02.
+
+## Fundo da tela de título
+
+| Arquivo | Original | Autor | Fonte | Licença |
+|---|---|---|---|---|
+| `ui/fundo_titulo.jpg` | Foto de cidade noturna com neon (recortada 16:9, 1920x1080) | Busalpa Ernest | https://www.pexels.com/photo/city-lights-night-neon-14976666/ | Pexels License (uso livre, sem crédito obrigatório) |
